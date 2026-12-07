@@ -344,6 +344,12 @@
     const cap = { left: "", right: "" };
     let lastGoodTitle = "";
 
+    // Bullet reformats (Tab/Shift+Tab, Ctrl+Shift+8) only reformat one
+    // line, they never add a line, so the page-cap logic must never
+    // undo them, even on a full page. setLine sets this flag for them,
+    // and watchCap below takes the change as-is when it sees it.
+    let bulletReformat = false;
+
     // What was added in one edit: the new text between the shared start
     // and the shared end of the old and new values.
     function insertedText(oldVal, newVal) {
@@ -356,6 +362,11 @@
 
     function watchCap(ta, key) {
       ta.addEventListener("input", () => {
+        if (bulletReformat) {
+          bulletReformat = false;
+          cap[key] = ta.value;  // a reformat is always fine, even full
+          return;
+        }
         if (ta.value.length < cap[key].length) {
           cap[key] = ta.value;  // deleting is always fine
           return;
@@ -395,7 +406,9 @@
     // The line the cursor is on: where it starts/ends in the textarea,
     // its text, and (if it is a bullet) its level and prefix length.
     // The level comes from the marker itself, so older bullets with a
-    // narrower indent still read at the right level.
+    // narrower indent still read at the right level. The marker counts
+    // even on its own (a bare "•" with no words after it yet), because
+    // saving trims the trailing space off an empty bullet line.
     function lineInfo(ta) {
       const pos = ta.selectionStart;
       const value = ta.value;
@@ -403,7 +416,7 @@
       let end = value.indexOf("\n", pos);
       if (end === -1) end = value.length;
       const text = value.slice(start, end);
-      const m = text.match(/^(\s*)(•|●|○|◯|▪|■) /);
+      const m = text.match(/^(\s*)(•|●|○|◯|▪|■)( |$)/);
       let level = -1, prefixLen = 0;
       if (m) {
         const marker = m[2];
@@ -416,11 +429,16 @@
 
     // Replace the current line with `newText`, cursor at `cursorInLine`.
     // Fires an input event so the page-cap logic re-checks the page.
-    function setLine(ta, info, newText, cursorInLine) {
+    // When `reformat` is true (a bullet indent/toggle), the page-cap
+    // logic takes the change as-is and never undoes it, even on a full
+    // page, because reformatting one line never adds a line.
+    function setLine(ta, info, newText, cursorInLine, reformat) {
       ta.value = ta.value.slice(0, info.start) + newText + ta.value.slice(info.end);
       const at = info.start + Math.max(0, Math.min(cursorInLine, newText.length));
       ta.setSelectionRange(at, at);
+      if (reformat) bulletReformat = true;
       ta.dispatchEvent(new Event("input", { bubbles: true }));
+      bulletReformat = false;
     }
 
     // Toggle a bullet on the line the cursor is on (Ctrl+Shift+8).
@@ -429,11 +447,11 @@
       if (info.level >= 0) {
         // Already a bullet: take the marker off, keep the words.
         setLine(ta, info, info.text.slice(info.prefixLen),
-          Math.max(0, info.cursor - info.prefixLen));
+          Math.max(0, info.cursor - info.prefixLen), true);
       } else {
         // Not a bullet: put one on (level 0), cursor stays with the words.
         const prefix = bulletPrefix(0);
-        setLine(ta, info, prefix + info.text, info.cursor + prefix.length);
+        setLine(ta, info, prefix + info.text, info.cursor + prefix.length, true);
       }
     }
 
@@ -447,7 +465,7 @@
       const prefix = bulletPrefix(newLevel);
       const textOffset = Math.max(0, info.cursor - info.prefixLen);
       setLine(ta, info, prefix + info.text.slice(info.prefixLen),
-        prefix.length + textOffset);
+        prefix.length + textOffset, true);
       return true;
     }
 
