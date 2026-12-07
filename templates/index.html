@@ -2,33 +2,361 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daily Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; }
-    button { margin-top: 0.5rem; padding: 0.5rem 1rem; font: inherit; cursor: pointer; }
-    .entry { border-top: 1px solid #ccc; padding: 0.75rem 0; }
-    .entry p { white-space: pre-wrap; margin: 0.25rem 0 0; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 2rem 1rem 3rem;
+      font-family: 'Caveat', cursive; color: #2b2b2b;
+      background: linear-gradient(160deg, #4a3a2e, #2e2620 70%);
+      display: flex; flex-direction: column; align-items: center;
+    }
+    h1 { color: #f5ead9; font-size: 2.6rem; margin: 0 0 1rem; font-weight: 700; }
+    .done-banner {
+      background: #dff0d8; color: #2f6b2f; border-radius: 10px;
+      padding: 0.6rem 1.2rem; font-size: 1.6rem; margin-bottom: 1rem;
+    }
+
+    /* the book: two dot-grid pages, open like a real book */
+    .book {
+      position: relative; display: flex; width: min(920px, 96vw);
+      perspective: 2000px; border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .page {
+      flex: 1; height: 560px; padding: 24px 22px;
+      display: flex; flex-direction: column;
+      background-color: #fffef7;
+      background-image: radial-gradient(circle, #c3cfdb 1.1px, transparent 1.3px);
+      background-size: 26px 26px;
+    }
+    .page.left {
+      border-radius: 12px 0 0 12px;
+      border-right: 1px solid #e8dfc9;
+      box-shadow: inset -20px 0 28px -20px rgba(0, 0, 0, 0.4);
+    }
+    .page.right {
+      border-radius: 0 12px 12px 0;
+      box-shadow: inset 20px 0 28px -20px rgba(0, 0, 0, 0.4);
+    }
+    .page-head { margin-bottom: 6px; }
+    .highlight {
+      background: #ffd9c0; padding: 2px 8px; border-radius: 3px;
+      font-size: 1.7rem; font-weight: 600; line-height: 1.4;
+    }
+    #title-input {
+      font: inherit; font-size: 1.7rem; font-weight: 600;
+      background: transparent; border: none; outline: none;
+      border-bottom: 2px dashed #d8a077; width: 9em; color: inherit;
+    }
+    .page textarea {
+      flex: 1; width: 100%; min-height: 0;
+      border: none; outline: none; resize: none; background: transparent;
+      font-family: 'Caveat', cursive; font-size: 1.65rem; line-height: 2rem;
+      color: #222; padding: 0 4px;
+    }
+    .page textarea[readonly] { color: #333; }
+
+    /* the sheet that swings over the spine when a page turns.
+       It has two faces: the page being turned, and the page underneath. */
+    .flipper {
+      position: absolute; top: 0; bottom: 0; width: 50%; z-index: 5;
+      display: none; pointer-events: none; transform-style: preserve-3d;
+    }
+    .flipper.right { left: 50%; transform-origin: left center; }
+    .flipper.left { left: 0; transform-origin: right center; }
+    .flipper.animating { transition: transform 0.7s ease-in-out; }
+    .flipper .face {
+      position: absolute; inset: 0; backface-visibility: hidden;
+      background-color: #fffef7;
+      background-image: radial-gradient(circle, #c3cfdb 1.1px, transparent 1.3px);
+      background-size: 26px 26px;
+      padding: 24px 22px; font-size: 1.65rem; line-height: 2rem;
+      white-space: pre-wrap; overflow: hidden; color: #222;
+    }
+    .flipper.right .face { border-radius: 0 12px 12px 0; }
+    .flipper.left .face { border-radius: 12px 0 0 12px; }
+    .flipper .face.back { transform: rotateY(180deg); }
+
+    /* controls under the book */
+    .controls { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0 0.6rem; }
+    .controls button, .done-btn, .entry-row button {
+      font-family: 'Caveat', cursive; font-size: 1.4rem; cursor: pointer;
+      border: none; border-radius: 10px; padding: 0.35rem 1rem;
+      background: #f5ead9; color: #3a2e24;
+    }
+    .controls button:disabled { opacity: 0.4; cursor: default; }
+    #page-label { color: #f5ead9; font-size: 1.5rem; min-width: 13rem; text-align: center; }
+    .done-btn { background: #5b8c5a; color: white; font-size: 1.6rem; padding: 0.5rem 1.4rem; margin-top: 0.4rem; }
+    .hint { color: #d8cbb8; font-size: 1.3rem; margin-top: 0.8rem; }
+
+    /* list of older days, under the book */
+    .list-title { color: #f5ead9; font-size: 2rem; margin: 2.5rem 0 0.5rem; }
+    #entry-list { width: min(920px, 96vw); }
+    .entry-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+      background: rgba(255, 254, 247, 0.92); border-radius: 10px;
+      padding: 0.6rem 1rem; margin-bottom: 0.6rem;
+    }
+    .entry-row p { margin: 0.1rem 0 0; font-size: 1.35rem; color: #555; }
+    .entry-row strong { font-size: 1.5rem; }
+
+    /* small screens: pages stack instead of sitting side by side */
+    @media (max-width: 700px) {
+      .book { flex-direction: column; }
+      .page { height: 440px; border-radius: 12px !important; box-shadow: none !important; }
+      .flipper { display: none !important; }
+      #page-label { min-width: 0; }
+    }
   </style>
 </head>
 <body>
   <h1>Daily Journal</h1>
 
-  <h2>Today &mdash; {{ today }}</h2>
-  <form action="/save" method="post">
-    <textarea name="content" rows="6" placeholder="What happened today?">{{ today_content }}</textarea>
-    <br>
-    <button type="submit">Save today's entry</button>
-  </form>
+  {% if saved %}
+  <div class="done-banner">Done! Your entry is saved. ✍️</div>
+  {% endif %}
 
-  <h2>Past entries</h2>
-  {% for entry in entries %}
-    <div class="entry">
-      <strong>{{ entry.entry_date }}</strong>
-      <p>{{ entry.content }}</p>
+  <div class="book" id="book">
+    <div class="page left">
+      <div class="page-head" id="page-head">
+        <span class="highlight">
+          <span id="date-text"></span>
+          <input id="title-input" type="text" placeholder="title this day..." maxlength="60">
+          <span id="title-text" hidden></span>
+        </span>
+      </div>
+      <textarea id="ta-left" placeholder="Start writing..."></textarea>
     </div>
-  {% else %}
-    <p>No entries yet. Write your first one above.</p>
-  {% endfor %}
+    <div class="page right">
+      <textarea id="ta-right" placeholder="...keep going over here"></textarea>
+    </div>
+    <div class="flipper" id="flipper">
+      <div class="face front"></div>
+      <div class="face back"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prev-btn" type="button">← Previous</button>
+    <span id="page-label"></span>
+    <button id="next-btn" type="button">Next →</button>
+  </div>
+  <button class="done-btn" id="done-btn" type="button">Done with today's entry</button>
+  <p class="hint">A blank line starts a new page. Flip back to read older days.</p>
+
+  <h2 class="list-title">All entries</h2>
+  <div id="entry-list"></div>
+
+  <script>
+    // Days from the server: today first (editable), then older days.
+    const DAYS = {{ days | tojson }};
+
+    const taLeft = document.getElementById("ta-left");
+    const taRight = document.getElementById("ta-right");
+    const headEl = document.getElementById("page-head");
+    const dateText = document.getElementById("date-text");
+    const titleInput = document.getElementById("title-input");
+    const titleText = document.getElementById("title-text");
+    const pageLabel = document.getElementById("page-label");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const doneBtn = document.getElementById("done-btn");
+    const flipper = document.getElementById("flipper");
+    const faceFront = flipper.querySelector(".face.front");
+    const faceBack = flipper.querySelector(".face.back");
+    const narrowMQ = window.matchMedia("(max-width: 700px)");
+
+    let dayIdx = 0;    // 0 = today, 1 = yesterday, 2 = the day before...
+    let spread = 0;    // 0 = pages 1-2, 1 = pages 3-4, ...
+    let flipping = false;
+    let pagesByDay = [];  // each day's text, split into pages
+
+    // A blank line starts a new page. No writing yet = one blank spread.
+    function splitPages(content) {
+      const parts = content.trim() === "" ? [] : content.split(/\n\s*\n/);
+      while (parts.length < 2) parts.push("");
+      if (parts.length % 2 === 1) parts.push("");
+      return parts;
+    }
+    function pagesFor(i) {
+      if (!pagesByDay[i]) pagesByDay[i] = splitPages(DAYS[i].content);
+      return pagesByDay[i];
+    }
+    function lastSpread(i) {
+      return Math.ceil(pagesFor(i).length / 2) - 1;
+    }
+
+    // Copy what is on screen right now into the stored pages, so nothing
+    // is lost when you turn the page.
+    function saveCurrent() {
+      const pages = pagesFor(dayIdx);
+      pages[spread * 2] = taLeft.value;
+      pages[spread * 2 + 1] = taRight.value;
+      if (dayIdx === 0) DAYS[0].title = titleInput.value;
+    }
+
+    // Draw the current spread on screen.
+    function render() {
+      const day = DAYS[dayIdx];
+      const pages = pagesFor(dayIdx);
+      while (pages.length < spread * 2 + 2) pages.push("");
+      taLeft.value = pages[spread * 2] || "";
+      taRight.value = pages[spread * 2 + 1] || "";
+      taLeft.readOnly = !day.editable;
+      taRight.readOnly = !day.editable;
+      // The date + title only live on the first spread.
+      headEl.style.display = spread === 0 ? "" : "none";
+      dateText.textContent = day.display;
+      if (day.editable) {
+        titleInput.hidden = false;
+        titleText.hidden = true;
+        titleInput.value = day.title || "";
+      } else {
+        titleInput.hidden = true;
+        titleText.hidden = false;
+        titleText.textContent = day.title ? " " + day.title : " Untitled";
+      }
+      pageLabel.textContent =
+        day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
+      prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
+      nextBtn.disabled = !day.editable && spread >= lastSpread(dayIdx);
+      doneBtn.style.display = dayIdx === 0 ? "" : "none";
+    }
+
+    // Turn one page. dir is "forward" (to the right) or "back" (to the left).
+    // The flipper is a sheet with two faces: the page being turned, and the
+    // page it lands on. The real pages swap underneath, mid-flip.
+    function flipTo(newDay, newSpread, dir) {
+      if (flipping) return;
+      if (narrowMQ.matches) {
+        dayIdx = newDay; spread = newSpread; render();
+        return;
+      }
+      flipping = true;
+      const turningText = dir === "forward" ? taRight.value : taLeft.value;
+      const landingText = pagesFor(newDay)[newSpread * 2 + 1] || "";
+      faceFront.textContent = turningText;
+      faceBack.textContent = landingText;
+      flipper.className = "flipper " + (dir === "forward" ? "right" : "left");
+      flipper.style.display = "block";
+      flipper.style.transform = "rotateY(0deg)";
+      void flipper.offsetWidth;  // make the browser notice the starting spot
+      flipper.classList.add("animating");
+      flipper.style.transform =
+        dir === "forward" ? "rotateY(-180deg)" : "rotateY(180deg)";
+      dayIdx = newDay;
+      spread = newSpread;
+      render();
+      setTimeout(() => {
+        flipper.style.display = "none";
+        flipper.classList.remove("animating");
+        flipper.style.transform = "";
+        flipping = false;
+      }, 720);
+    }
+
+    function nextPage() {
+      if (flipping) return;
+      saveCurrent();
+      if (spread < lastSpread(dayIdx)) {
+        flipTo(dayIdx, spread + 1, "forward");
+      } else if (dayIdx > 0) {
+        flipTo(dayIdx - 1, 0, "forward");  // back to a newer day
+      } else {
+        pagesFor(0).push("", "");  // today: add a fresh blank spread
+        flipTo(0, spread + 1, "forward");
+      }
+    }
+
+    function prevPage() {
+      if (flipping) return;
+      saveCurrent();
+      if (spread > 0) {
+        flipTo(dayIdx, spread - 1, "back");
+      } else if (dayIdx < DAYS.length - 1) {
+        flipTo(dayIdx + 1, lastSpread(dayIdx + 1), "back");  // to an older day
+      }
+    }
+
+    function jumpToDay(i) {
+      if (flipping) return;
+      saveCurrent();
+      dayIdx = i;
+      spread = 0;
+      render();
+      document.getElementById("book").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // Done: gather every page, join them with blank lines, and send it
+    // to the server the same way the old save button did.
+    doneBtn.addEventListener("click", () => {
+      if (flipping || dayIdx !== 0) return;
+      saveCurrent();
+      const content = pagesFor(0)
+        .map((p) => p.trim())
+        .filter((p) => p !== "")
+        .join("\n\n");
+      if (!content) {
+        alert("Write something first!");
+        return;
+      }
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = "/save";
+      const titleField = document.createElement("input");
+      titleField.type = "hidden";
+      titleField.name = "title";
+      titleField.value = titleInput.value.trim();
+      const contentField = document.createElement("input");
+      contentField.type = "hidden";
+      contentField.name = "content";
+      contentField.value = content;
+      form.appendChild(titleField);
+      form.appendChild(contentField);
+      document.body.appendChild(form);
+      form.submit();
+    });
+
+    // The list of older days under the book. "Open" jumps the book there.
+    function renderList() {
+      const box = document.getElementById("entry-list");
+      box.innerHTML = "";
+      const written = DAYS.map((d, i) => ({ d, i })).filter(
+        (x) => x.d.content.trim() !== ""
+      );
+      if (written.length === 0) {
+        box.innerHTML = "<p class='hint'>No entries yet. Write your first one above.</p>";
+        return;
+      }
+      written.forEach(({ d, i }) => {
+        const row = document.createElement("div");
+        row.className = "entry-row";
+        const text = document.createElement("div");
+        const head = document.createElement("strong");
+        head.textContent = d.display + (d.title ? " — " + d.title : "");
+        const prev = document.createElement("p");
+        prev.textContent = d.content.replace(/\s+/g, " ").slice(0, 90);
+        text.appendChild(head);
+        text.appendChild(prev);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Open →";
+        btn.addEventListener("click", () => jumpToDay(i));
+        row.appendChild(text);
+        row.appendChild(btn);
+        box.appendChild(row);
+      });
+    }
+
+    prevBtn.addEventListener("click", prevPage);
+    nextBtn.addEventListener("click", nextPage);
+    render();
+    renderList();
+  </script>
 </body>
 </html>

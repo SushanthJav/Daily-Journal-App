@@ -1,7 +1,17 @@
 # Daily Journal
 
-A simple daily journal app. Open it every day, write what happened, save it,
-read old entries later.
+A daily journal that looks like a paper book. Open it every day, write what
+happened, save it, flip back and read old days later.
+
+The book opens on today: two dot-grid pages side by side, date and title at
+the top of the first page (the title is yours to name), handwriting font.
+Keep writing across as many pages as you want — **Next** turns the page with
+a flip, **Previous** goes back. **Previous** from today's first page takes
+you to yesterday, and older days before that, read-only. **Done with today's
+entry** saves the whole day and says Done!
+
+One rule: a blank line starts a new page. So press Enter once for a new line,
+Enter twice to start a fresh page.
 
 ## Run it
 
@@ -23,13 +33,24 @@ Then open http://127.0.0.1:5000 in your browser.
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
-  - `GET /` (`index`) shows today's writing box plus all past entries.
-  - `POST /save` (`save`) stores what you wrote. Saving again the same day
-    updates today's entry instead of making a second one.
+  - `GET /` (`index`) opens the book on today, with every older day loaded
+    behind it so you can flip back and read them.
+  - `POST /save` (`save`) stores today's title and all its pages, joined
+    with blank lines. Saving again the same day updates today's entry
+    instead of making a second one. After saving it sends you back with
+    `?saved=1`, which shows the "Done!" message.
   - Entries live in `journal.db`, a SQLite database — one file on your
-    computer, no separate database server to install.
-- `templates/index.html` — the page you see. The `{{ }}` bits are placeholders
-  Flask fills in with real data (today's date, your entries).
+    computer, no separate database server to install. The `title` column
+    was added later; `init_db` adds it to older databases automatically
+    so nothing already written is lost.
+- `templates/index.html` — the page you see: the book, the flip animation,
+  and the list of older days. The `{{ }}` bits are placeholders Flask fills
+  in with real data (today's date, your entries).
+  - The JavaScript keeps one list of pages per day. A blank line in your
+    writing splits one page from the next.
+  - The flip is a sheet with two faces (the page turning, and the page it
+    lands on) that rotates around the book's spine. The real pages swap
+    underneath, mid-flip.
 - `requirements.txt` — the Python packages the app needs (just Flask for now).
 
 ## What's next

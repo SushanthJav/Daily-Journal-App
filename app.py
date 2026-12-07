@@ -1,13 +1,17 @@
-"""Daily Journal - v1.
+"""Daily Journal - v2, the book.
 
-A tiny journal app. One entry per day: write it, save it, read old ones.
+A tiny journal app that looks like a paper book: dot-grid pages, handwriting
+font, two pages open at a time. Flip forward to keep writing, flip back to
+read older days. One entry per day: write it, hit Done, read old ones later.
+
+A blank line starts a new page. That is the only rule.
 
 Run it:
     python app.py
 Then open http://127.0.0.1:5000 in your browser.
 """
 import sqlite3
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from flask import Flask, redirect, render_template, request, url_for
@@ -25,19 +29,32 @@ def get_db():
     return conn
 
 
+def display_date(iso_day):
+    """'2026-12-06' -> '12 06 26 Sunday', like the top of a journal page."""
+    return datetime.strptime(iso_day, "%Y-%m-%d").strftime("%m %d %y %A")
+
+
 def init_db():
-    """Create the entries table if it doesn't exist yet."""
+    """Create the entries table if it doesn't exist yet.
+
+    Adds a title column to older databases that were made before titles
+    existed, so nothing already written is lost.
+    """
     with get_db() as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS entries (
                 id INTEGER PRIMARY KEY,
                 entry_date TEXT UNIQUE NOT NULL,
+                title TEXT NOT NULL DEFAULT '',
                 content TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
             """
         )
+        cols = [row[1] for row in conn.execute("PRAGMA table_info(entries)")]
+        if "title" not in cols:
+            conn.execute("ALTER TABLE entries ADD COLUMN title TEXT NOT NULL DEFAULT ''")
 
 
 init_db()
@@ -45,20 +62,43 @@ init_db()
 
 @app.route("/", methods=["GET"])
 def index():
-    """Home page: today's writing box + all past entries, newest first."""
+    """Home page: the book, opened on today, plus the list of all entries."""
     today = date.today().isoformat()
     with get_db() as conn:
         rows = conn.execute(
-            "SELECT entry_date, content FROM entries ORDER BY entry_date DESC"
+            "SELECT entry_date, title, content FROM entries ORDER BY entry_date DESC"
         ).fetchall()
-        today_row = conn.execute(
-            "SELECT content FROM entries WHERE entry_date = ?", (today,)
-        ).fetchone()
+    by_date = {row["entry_date"]: row for row in rows}
+    today_row = by_date.get(today)
+
+    # The book's days: today first (editable), then every older day.
+    days = [
+        {
+            "date": today,
+            "display": display_date(today),
+            "title": today_row["title"] if today_row else "",
+            "content": today_row["content"] if today_row else "",
+            "editable": True,
+        }
+    ]
+    for row in rows:
+        if row["entry_date"] == today:
+            continue
+        days.append(
+            {
+                "date": row["entry_date"],
+                "display": display_date(row["entry_date"]),
+                "title": row["title"],
+                "content": row["content"],
+                "editable": False,
+            }
+        )
     return render_template(
         "index.html",
         entries=rows,
+        days=days,
         today=today,
-        today_content=today_row["content"] if today_row else "",
+        saved=request.args.get("saved") == "1",
     )
 
 
@@ -66,18 +106,21 @@ def index():
 def save():
     """Save today's entry. Saving again the same day updates it."""
     today = date.today().isoformat()
+    title = request.form.get("title", "").strip()
     content = request.form.get("content", "").strip()
     if content:
         with get_db() as conn:
             conn.execute(
                 """
-                INSERT INTO entries (entry_date, content)
-                VALUES (?, ?)
-                ON CONFLICT(entry_date) DO UPDATE SET content = excluded.content
+                INSERT INTO entries (entry_date, title, content)
+                VALUES (?, ?, ?)
+                ON CONFLICT(entry_date) DO UPDATE SET
+                    title = excluded.title,
+                    content = excluded.content
                 """,
-                (today, content),
+                (today, title, content),
             )
-    return redirect(url_for("index"))
+    return redirect(url_for("index", saved="1"))
 
 
 if __name__ == "__main__":
