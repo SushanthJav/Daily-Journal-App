@@ -1,17 +1,21 @@
-"""Daily Journal - v8, the book.
+"""Daily Journal - v9, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 27 lines each
-(25 on the first page, since the title and date take the top two lines),
-handwriting font, two pages open at a time. When a page fills up, keep
-typing and the words flow onto the next page — the book turns the page for
-you, and the page bends as it turns, like a real page, instead of flipping
-like a stiff board. Flip back to read older days. After today's last page
-comes tomorrow's page, with tomorrow's date, locked until it is that day.
+(24 on the first page, since the title and date take the top two lines and
+one blank line sits between the date and the writing), handwriting font,
+two pages open at a time. When a page fills up, keep typing and the words
+flow onto the next page — the book turns the page for you, and the page
+bends as it turns, like a real page, instead of flipping like a stiff
+board. Flip back to read older days. Write as many pages as you want in a
+day — there is no limit. Tomorrow's page only shows up once today has been
+saved with Done, and it is always just the next day, never further ahead.
 One entry per day per journal: write it, hit Done, read old ones later.
 
 Journals live in a panel on the left: one called "default" to start, and
-you can make more and rename them. A blank line starts a new page. That is
-the only rule. The panel only closes when you click its arrow.
+you can make more and rename them. Clicking a journal swaps the book in
+place — the page never reloads, so switching never flickers or jumps.
+A blank line starts a new page. That is the only rule. The panel only
+closes when you click its arrow.
 
 Run it:
     python app.py
@@ -22,7 +26,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 
 APP_DIR = Path(__file__).parent
 DB_PATH = APP_DIR / "journal.db"
@@ -129,15 +133,16 @@ def init_db():
 init_db()
 
 
-@app.route("/", methods=["GET"])
-def index():
-    """Home page: the book, opened on today, and the list of journals."""
+def load_journal(journal_id):
+    """One journal's days for the book.
+
+    Today (editable) first, then every older day. Tomorrow (locked) only
+    shows up once today has been saved with Done, so the future never
+    appears before you finish the day — and it is always just the next
+    day, never further ahead. Returns (journals, current, days, today_row).
+    """
     today = date.today().isoformat()
     tomorrow = (date.today() + timedelta(days=1)).isoformat()
-    try:
-        journal_id = int(request.args.get("journal", "1"))
-    except ValueError:
-        journal_id = 1
     with get_db() as conn:
         journals = conn.execute(
             "SELECT id, name FROM journals ORDER BY id"
@@ -153,17 +158,20 @@ def index():
     by_date = {row["entry_date"]: row for row in rows}
     today_row = by_date.get(today)
 
-    # The book's days: tomorrow first (locked, same header, next date),
-    # then today (editable), then every older day.
-    days = [
-        {
-            "date": tomorrow,
-            "display": display_date(tomorrow),
-            "title": "",
-            "content": "",
-            "editable": False,
-            "future": True,
-        },
+    days = []
+    if today_row:
+        # Today is done (saved), so tomorrow's page can show up now.
+        days.append(
+            {
+                "date": tomorrow,
+                "display": display_date(tomorrow),
+                "title": "",
+                "content": "",
+                "editable": False,
+                "future": True,
+            }
+        )
+    days.append(
         {
             "date": today,
             "display": display_date(today),
@@ -171,8 +179,8 @@ def index():
             "content": today_row["content"] if today_row else "",
             "editable": True,
             "future": False,
-        },
-    ]
+        }
+    )
     for row in rows:
         if row["entry_date"] == today:
             continue
@@ -186,6 +194,18 @@ def index():
                 "future": False,
             }
         )
+    return journals, current, days, today_row
+
+
+@app.route("/", methods=["GET"])
+def index():
+    """Home page: the book, opened on today, and the list of journals."""
+    today = date.today().isoformat()
+    try:
+        journal_id = int(request.args.get("journal", "1"))
+    except ValueError:
+        journal_id = 1
+    journals, current, days, today_row = load_journal(journal_id)
     # Today's first spread, written into the page itself so the book
     # already shows your words on the first paint (the browser then
     # takes over from the same text, so nothing jumps).
@@ -197,8 +217,18 @@ def index():
         days=days,
         first_left=today_pages[0],
         first_right=today_pages[1],
+        today_display=display_date(today),
+        today_title=today_row["title"] if today_row else "",
         saved=request.args.get("saved") == "1",
     )
+
+
+@app.route("/api/journal/<int:jid>", methods=["GET"])
+def journal_data(jid):
+    """One journal's days as JSON, so switching journals in the browser
+    swaps the book in place instead of reloading the page."""
+    _, current, days, _ = load_journal(jid)
+    return jsonify({"id": current["id"], "name": current["name"], "days": days})
 
 
 @app.route("/save", methods=["POST"])

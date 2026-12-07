@@ -113,8 +113,9 @@
         rgba(70, 45, 20, 0.14) 70%,
         transparent);
     }
-    /* Title on the top line, centered. Date on the line below it. */
-    .page-head { height: 40px; margin-bottom: 0; }
+    /* Title on the top line, centered. Date on the line below it.
+       Then one blank line before the writing starts. */
+    .page-head { height: 40px; margin-bottom: 20px; }
     #title-input, #title-text {
       display: block; width: 100%; height: 20px; line-height: 20px;
       font-size: 18px; font-weight: 700; text-align: center; color: inherit;
@@ -230,7 +231,7 @@
       <div class="journal-list">
         {% for j in journals %}
         <div class="journal-row" data-id="{{ j.id }}">
-          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}">{{ j.name }}</a>
+          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}" data-id="{{ j.id }}">{{ j.name }}</a>
           <button class="rename-btn" type="button" title="Rename">✎</button>
           <form class="rename-form" action="/journal/{{ j.id }}/rename" method="post" hidden>
             <input name="name" value="{{ j.name }}" maxlength="40">
@@ -256,9 +257,9 @@
   <div class="book" id="book">
     <div class="page left">
       <div class="page-head" id="page-head">
-        <input id="title-input" type="text" placeholder="title this day..." maxlength="60">
+        <input id="title-input" type="text" placeholder="title this day..." maxlength="60" value="{{ today_title }}">
         <div id="title-text"></div>
-        <div id="date-text"></div>
+        <div id="date-text">{{ today_display }}</div>
       </div>
       <textarea id="ta-left" placeholder="Start writing...">{{ first_left }}</textarea>
     </div>
@@ -280,16 +281,18 @@
 
   <div class="controls">
     <button id="prev-btn" type="button">← Previous</button>
-    <span id="page-label"></span>
+    <span id="page-label">{{ today_display }} · Pages 1–2</span>
     <button id="next-btn" type="button">Next →</button>
   </div>
   <button class="done-btn" id="done-btn" type="button">Done with today's entry</button>
   </main>
 
   <script>
-    // Days from the server: tomorrow first (locked), then today
-    // (editable), then older days. The journal open right now:
-    const JOURNAL_ID = {{ current_journal.id }};
+    // Days from the server: today (editable), then older days. Tomorrow
+    // (locked) is only in here once today has been saved with Done, so
+    // the future never shows up before you finish the day. The journal
+    // open right now:
+    let JOURNAL_ID = {{ current_journal.id }};
     const DAYS = {{ days | tojson }};
 
     const taLeft = document.getElementById("ta-left");
@@ -428,7 +431,10 @@
       lastGoodTitle = titleInput.value;
     }
 
-    let dayIdx = 1;    // 0 = tomorrow (locked), 1 = today, 2 = yesterday...
+    // Today is the one editable day. (Tomorrow sits before it in the
+    // list only once today has been saved with Done.)
+    let dayIdx = DAYS.findIndex((d) => d.editable);
+    if (dayIdx < 0) dayIdx = 0;
     let spread = 0;    // 0 = pages 1-2, 1 = pages 3-4, ...
     let flipping = false;
     let pagesByDay = [];  // each day's text, split into pages
@@ -682,6 +688,46 @@
         newForm.hidden = true;
         newBtn.hidden = false;
       }
+    });
+
+    // Switching journals does not reload the page: the new journal's
+    // days come from the server as JSON and the book swaps in place,
+    // so there is nothing to flicker or jump. If the fetch fails, fall
+    // back to a normal page load.
+    async function switchJournal(link) {
+      let data;
+      try {
+        const res = await fetch("/api/journal/" + link.dataset.id);
+        if (!res.ok) throw new Error("bad response");
+        data = await res.json();
+      } catch (e) {
+        window.location.href = link.href;
+        return;
+      }
+      flipper.style.display = "none";
+      flipper.className = "flipper";
+      flipping = false;
+      DAYS.length = 0;
+      data.days.forEach((d) => DAYS.push(d));
+      JOURNAL_ID = data.id;
+      dayIdx = DAYS.findIndex((d) => d.editable);
+      if (dayIdx < 0) dayIdx = 0;
+      spread = 0;
+      pagesByDay = [];
+      cap.left = ""; cap.right = "";
+      lastGoodTitle = "";
+      document.querySelector("h1").textContent = data.name;
+      document.querySelectorAll(".journal-link").forEach((a) => {
+        a.classList.toggle("active", a === link);
+      });
+      history.pushState({}, "", "/?journal=" + data.id);
+      render();
+    }
+    document.querySelectorAll(".journal-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        switchJournal(link);
+      });
     });
 
     prevBtn.addEventListener("click", prevPage);

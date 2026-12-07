@@ -4,29 +4,35 @@ A daily journal that looks like a paper book. Open it every day, write what
 happened, save it, flip back and read old days later.
 
 The book opens on today: two plain pages side by side, the title centered
-on the top line and the date on the line below it, handwriting font. Each
-page holds 27 lines and never scrolls — the first page gives you 25, since
-the title and date take the top two lines. When a page fills up, keep
+on the top line and the date on the line below it, then one blank line
+before the writing starts, handwriting font. Each
+page holds 27 lines and never scrolls — the first page gives you 24, since
+the title and date take the top two lines and one blank line sits between
+the date and the writing. When a page fills up, keep
 typing and your words flow onto the next page — the book turns the page
 for you, and the page bends as it turns, like a real page. Previous sits
 at the bottom left, Next at the bottom right, and
 a dark fold runs down the middle like a real book's spine.
-Keep writing across as many pages as you want — **Next** turns the page with
+Keep writing across as many pages as you want — there is no limit, so one
+day can be 1 page and another day 10 pages. **Next** turns the page with
 a flip, **Previous** goes back. The title and date only live on the first
 page; every page after that is all writing space, like the second page.
 **Next** from a page you have written on opens a fresh blank spread to
-keep going; **Next** from an empty spread moves on to tomorrow's page.
-**Previous** from today's first page takes
-you to yesterday, and older days before that, read-only. After today's last
-page comes tomorrow's page, with tomorrow's date — it stays locked until it
-is that day. **Done with today's entry** saves the whole day and says Done!
+keep going. **Previous** from today's first page takes
+you to yesterday, and older days before that, read-only. Tomorrow's page
+only shows up once you hit **Done with today's entry** — it is always just
+the next day, never further ahead, and when that day comes, the day after
+it shows up the same way. **Done with today's entry** saves the whole day
+and says Done!
 
 Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with
 **+ New journal**, and rename any of them with the pencil next to its name.
 Each journal keeps its own entries, and the big heading at the top shows
-the name of the journal you have open. The panel only closes when you click
+the name of the journal you have open. Clicking a journal swaps the book
+in place — the page never reloads, so switching never flickers or jumps.
+The panel only closes when you click
 the arrow — it stays open when you switch journals, because its state is
 applied before the page paints.
 
@@ -54,7 +60,11 @@ Then open http://127.0.0.1:5000 in your browser.
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
   - `GET /` (`index`) opens the book on today, with every older day loaded
-    behind it so you can flip back and read them.
+    behind it so you can flip back and read them. Tomorrow's page is only
+    in there once today has been saved with Done.
+  - `GET /api/journal/<id>` (`journal_data`) returns one journal's days as
+    JSON, so clicking a journal swaps the book in place without reloading
+    the page.
   - `POST /save` (`save`) stores today's title and all its pages, joined
     with blank lines. Saving again the same day updates today's entry
     instead of making a second one. After saving it sends you back with
