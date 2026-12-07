@@ -1,20 +1,23 @@
-"""Daily Journal - v4, the book.
+"""Daily Journal - v5, the book.
 
-A tiny journal app that looks like a paper book: lined pages, 27 lines each
+A tiny journal app that looks like a paper book: plain pages, 27 lines each
 (25 on the first page, since the title and date take the top two lines),
 handwriting font, two pages open at a time. When a page fills up, keep
 typing and the words flow onto the next page — the book turns the page for
-you. Flip back to read older days. One entry per day: write it, hit Done,
-read old ones later.
+you. Flip back to read older days. After today's last page comes tomorrow's
+page, with tomorrow's date, locked until it is that day. One entry per day
+per journal: write it, hit Done, read old ones later.
 
-A blank line starts a new page. That is the only rule.
+Journals live in a panel on the left: one called "default" to start, and
+you can make more and rename them. A blank line starts a new page. That is
+the only rule.
 
 Run it:
     python app.py
 Then open http://127.0.0.1:5000 in your browser.
 """
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from flask import Flask, redirect, render_template, request, url_for
@@ -38,26 +41,75 @@ def display_date(iso_day):
 
 
 def init_db():
-    """Create the entries table if it doesn't exist yet.
+    """Create the tables if they don't exist yet.
 
-    Adds a title column to older databases that were made before titles
-    existed, so nothing already written is lost.
+    Brings older databases along, too: adds a title column, a journal_id
+    column, and a journals table if they are missing, and rebuilds the
+    entries table once so one entry per day is per journal (not per day
+    across all journals). Nothing already written is lost.
     """
     with get_db() as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS entries (
                 id INTEGER PRIMARY KEY,
-                entry_date TEXT UNIQUE NOT NULL,
+                entry_date TEXT NOT NULL,
+                journal_id INTEGER NOT NULL DEFAULT 1,
                 title TEXT NOT NULL DEFAULT '',
                 content TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                UNIQUE(entry_date, journal_id)
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS journals (
+                id INTEGER PRIMARY KEY,
+                name TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now'))
             )
             """
         )
+        conn.execute(
+            "INSERT OR IGNORE INTO journals (id, name) VALUES (1, 'default')"
+        )
         cols = [row[1] for row in conn.execute("PRAGMA table_info(entries)")]
         if "title" not in cols:
             conn.execute("ALTER TABLE entries ADD COLUMN title TEXT NOT NULL DEFAULT ''")
+        if "journal_id" not in cols:
+            conn.execute(
+                "ALTER TABLE entries ADD COLUMN journal_id INTEGER NOT NULL DEFAULT 1"
+            )
+        create_sql = conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'entries'"
+        ).fetchone()[0] or ""
+        if "UNIQUE(entry_date, journal_id)" not in create_sql:
+            # Old table: one entry per day across all journals. Rebuild it
+            # so each journal gets its own entry per day.
+            conn.execute("ALTER TABLE entries RENAME TO entries_old")
+            conn.execute(
+                """
+                CREATE TABLE entries (
+                    id INTEGER PRIMARY KEY,
+                    entry_date TEXT NOT NULL,
+                    journal_id INTEGER NOT NULL DEFAULT 1,
+                    title TEXT NOT NULL DEFAULT '',
+                    content TEXT NOT NULL,
+                    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+                    UNIQUE(entry_date, journal_id)
+                )
+                """
+            )
+            conn.execute(
+                """
+                INSERT INTO entries
+                    (id, entry_date, journal_id, title, content, created_at)
+                SELECT id, entry_date, journal_id, title, content, created_at
+                FROM entries_old
+                """
+            )
+            conn.execute("DROP TABLE entries_old")
 
 
 init_db()
@@ -65,24 +117,47 @@ init_db()
 
 @app.route("/", methods=["GET"])
 def index():
-    """Home page: the book, opened on today, plus the list of all entries."""
+    """Home page: the book, opened on today, and the list of journals."""
     today = date.today().isoformat()
+    tomorrow = (date.today() + timedelta(days=1)).isoformat()
+    try:
+        journal_id = int(request.args.get("journal", "1"))
+    except ValueError:
+        journal_id = 1
     with get_db() as conn:
-        rows = conn.execute(
-            "SELECT entry_date, title, content FROM entries ORDER BY entry_date DESC"
+        journals = conn.execute(
+            "SELECT id, name FROM journals ORDER BY id"
         ).fetchall()
+        if not any(j["id"] == journal_id for j in journals):
+            journal_id = 1
+        rows = conn.execute(
+            "SELECT entry_date, title, content FROM entries "
+            "WHERE journal_id = ? ORDER BY entry_date DESC",
+            (journal_id,),
+        ).fetchall()
+    current = next(j for j in journals if j["id"] == journal_id)
     by_date = {row["entry_date"]: row for row in rows}
     today_row = by_date.get(today)
 
-    # The book's days: today first (editable), then every older day.
+    # The book's days: tomorrow first (locked, same header, next date),
+    # then today (editable), then every older day.
     days = [
+        {
+            "date": tomorrow,
+            "display": display_date(tomorrow),
+            "title": "",
+            "content": "",
+            "editable": False,
+            "future": True,
+        },
         {
             "date": today,
             "display": display_date(today),
             "title": today_row["title"] if today_row else "",
             "content": today_row["content"] if today_row else "",
             "editable": True,
-        }
+            "future": False,
+        },
     ]
     for row in rows:
         if row["entry_date"] == today:
@@ -94,36 +169,74 @@ def index():
                 "title": row["title"],
                 "content": row["content"],
                 "editable": False,
+                "future": False,
             }
         )
     return render_template(
         "index.html",
-        entries=rows,
+        journals=journals,
+        current_journal=current,
         days=days,
-        today=today,
         saved=request.args.get("saved") == "1",
     )
 
 
 @app.route("/save", methods=["POST"])
 def save():
-    """Save today's entry. Saving again the same day updates it."""
+    """Save today's entry into the current journal.
+
+    Saving again the same day updates it.
+    """
     today = date.today().isoformat()
     title = request.form.get("title", "").strip()
     content = request.form.get("content", "").strip()
+    try:
+        journal_id = int(request.form.get("journal_id", "1"))
+    except ValueError:
+        journal_id = 1
     if content:
         with get_db() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM journals WHERE id = ?", (journal_id,)
+            ).fetchone()
+            if not exists:
+                journal_id = 1
             conn.execute(
                 """
-                INSERT INTO entries (entry_date, title, content)
-                VALUES (?, ?, ?)
-                ON CONFLICT(entry_date) DO UPDATE SET
+                INSERT INTO entries (entry_date, journal_id, title, content)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(entry_date, journal_id) DO UPDATE SET
                     title = excluded.title,
                     content = excluded.content
                 """,
-                (today, title, content),
+                (today, journal_id, title, content),
             )
-    return redirect(url_for("index", saved="1"))
+    return redirect(url_for("index", journal=journal_id, saved="1"))
+
+
+@app.route("/journal/create", methods=["POST"])
+def create_journal():
+    """Make a new journal and open it. A blank name gets a plain one."""
+    name = request.form.get("name", "").strip()
+    with get_db() as conn:
+        if not name:
+            count = conn.execute("SELECT COUNT(*) FROM journals").fetchone()[0]
+            name = f"Journal {count + 1}"
+        cur = conn.execute("INSERT INTO journals (name) VALUES (?)", (name,))
+        new_id = cur.lastrowid
+    return redirect(url_for("index", journal=new_id))
+
+
+@app.route("/journal/<int:jid>/rename", methods=["POST"])
+def rename_journal(jid):
+    """Rename a journal. A blank name keeps the old one."""
+    name = request.form.get("name", "").strip()
+    if name:
+        with get_db() as conn:
+            conn.execute(
+                "UPDATE journals SET name = ? WHERE id = ?", (name, jid)
+            )
+    return redirect(url_for("index", journal=jid))
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@
       margin: 0; min-height: 100vh; padding: 2rem 1rem 3rem;
       font-family: 'Caveat', cursive; color: #2b2b2b;
       background: linear-gradient(160deg, #4a3a2e, #2e2620 70%);
-      display: flex; flex-direction: column; align-items: center;
+      display: flex; flex-direction: row; align-items: stretch;
     }
     h1 { color: #f5ead9; font-size: 2.6rem; margin: 0 0 1rem; font-weight: 700; }
     .done-banner {
@@ -21,10 +21,68 @@
       padding: 0.6rem 1.2rem; font-size: 1.6rem; margin-bottom: 1rem;
     }
 
-    /* the book: two lined pages, open like a real book.
-       27 lines per page, 20px per line, no scrolling inside a page.
-       The rules live on the writing area itself, so the title and date
-       lines at the top sit on plain paper with no lines behind them. */
+    /* journals on the left: a slim rail with an arrow on its right edge.
+       Click the arrow and the panel slides open, pushing the book to the
+       side; click it again and it closes. The book stays centered in
+       whatever space is left, so the gaps on both sides stay equal. */
+    #sidebar {
+      position: relative; flex-shrink: 0;
+      width: 28px; overflow: hidden;
+      transition: width 0.45s ease, transform 0.45s ease;
+      background: rgba(0, 0, 0, 0.28); border-radius: 12px;
+      color: #f5ead9;
+    }
+    body.sidebar-open #sidebar { width: 248px; }
+    .sidebar-inner {
+      width: 220px; padding: 1rem 0.6rem 1rem 1rem;
+      opacity: 0; transition: opacity 0.25s ease;
+    }
+    body.sidebar-open .sidebar-inner { opacity: 1; }
+    .sidebar-inner h2 { font-size: 1.8rem; margin: 0 0 0.8rem; }
+    .journal-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
+    .journal-link {
+      flex: 1; min-width: 0; display: block; padding: 0.4rem 0.7rem;
+      border-radius: 8px; color: #f5ead9; text-decoration: none; font-size: 1.5rem;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .journal-link:hover { background: rgba(255, 255, 255, 0.1); }
+    .journal-link.active { background: rgba(255, 255, 255, 0.18); font-weight: 700; }
+    .rename-btn {
+      background: transparent; border: none; cursor: pointer; color: #d8cbb8;
+      font-size: 1.2rem; padding: 0.2rem 0.4rem; flex-shrink: 0;
+    }
+    .rename-btn:hover { color: #fff; }
+    .rename-form { flex: 1; min-width: 0; }
+    .rename-form input, #new-journal-form input {
+      width: 100%; font-family: 'Caveat', cursive; font-size: 1.5rem;
+      background: rgba(255, 255, 255, 0.12); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 8px;
+      padding: 0.3rem 0.6rem; outline: none;
+    }
+    #new-journal-btn {
+      margin-top: 0.8rem; width: 100%;
+      font-family: 'Caveat', cursive; font-size: 1.4rem; cursor: pointer;
+      background: rgba(255, 255, 255, 0.14); color: #f5ead9;
+      border: 1px dashed rgba(245, 234, 217, 0.5); border-radius: 8px; padding: 0.4rem;
+    }
+    #sidebar-toggle {
+      position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 56px; z-index: 2;
+      background: transparent; border: none; cursor: pointer;
+      color: #f5ead9; font-size: 1.8rem; font-family: inherit;
+      transition: transform 0.45s ease;
+    }
+    body.sidebar-open #sidebar-toggle { transform: translateY(-50%) rotate(180deg); }
+
+    /* the book and everything under it, centered in the space left
+       over after the journals panel */
+    #main {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; align-items: center;
+    }
+
+    /* the book: two plain pages, open like a real book.
+       27 lines per page, 20px per line, no scrolling inside a page. */
     .book {
       position: relative; display: flex; width: min(920px, 96vw);
       perspective: 2000px; border-radius: 12px;
@@ -55,8 +113,7 @@
         rgba(70, 45, 20, 0.14) 70%,
         transparent);
     }
-    /* Title on the top line, centered. Date on the line below it.
-       Together they take the top two lines, with no rules behind them. */
+    /* Title on the top line, centered. Date on the line below it. */
     .page-head { height: 40px; margin-bottom: 0; }
     #title-input, #title-text {
       display: block; width: 100%; height: 20px; line-height: 20px;
@@ -74,10 +131,7 @@
       flex: 1; width: 100%; min-height: 0;
       border: none; outline: none; resize: none;
       overflow: hidden;  /* a page never scrolls: when it's full, flip */
-      /* the rules sit right under each line of writing */
-      background-color: transparent;
-      background-image: linear-gradient(transparent 15px, rgba(100, 140, 190, 0.5) 15px, rgba(100, 140, 190, 0.5) 16px);
-      background-size: 100% 20px;
+      background: transparent;
       font-family: 'Caveat', cursive; font-size: 17px; line-height: 20px;
       color: #222; padding: 0 4px;
     }
@@ -95,8 +149,6 @@
     .flipper .face {
       position: absolute; inset: 0; backface-visibility: hidden;
       background-color: #fdf6e3;
-      background-image: linear-gradient(transparent 15px, rgba(100, 140, 190, 0.5) 15px, rgba(100, 140, 190, 0.5) 16px);
-      background-size: 100% 20px;
       padding: 20px 22px; font-size: 17px; line-height: 20px;
       white-space: pre-wrap; overflow: hidden; color: #222;
     }
@@ -109,7 +161,7 @@
       display: flex; align-items: center; justify-content: space-between;
       width: min(920px, 96vw); margin: 1.2rem 0 0.6rem;
     }
-    .controls button, .done-btn, .entry-row button {
+    .controls button, .done-btn {
       font-family: 'Caveat', cursive; font-size: 1.4rem; cursor: pointer;
       border: none; border-radius: 10px; padding: 0.35rem 1rem;
       background: #f5ead9; color: #3a2e24;
@@ -117,29 +169,46 @@
     .controls button:disabled { opacity: 0.4; cursor: default; }
     #page-label { color: #f5ead9; font-size: 1.5rem; min-width: 13rem; text-align: center; }
     .done-btn { background: #5b8c5a; color: white; font-size: 1.6rem; padding: 0.5rem 1.4rem; margin-top: 0.4rem; }
-    .hint { color: #d8cbb8; font-size: 1.3rem; margin-top: 0.8rem; }
 
-    /* list of older days, under the book */
-    .list-title { color: #f5ead9; font-size: 2rem; margin: 2.5rem 0 0.5rem; }
-    #entry-list { width: min(920px, 96vw); }
-    .entry-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-      background: rgba(255, 254, 247, 0.92); border-radius: 10px;
-      padding: 0.6rem 1rem; margin-bottom: 0.6rem;
-    }
-    .entry-row p { margin: 0.1rem 0 0; font-size: 1.35rem; color: #555; }
-    .entry-row strong { font-size: 1.5rem; }
-
-    /* small screens: pages stack instead of sitting side by side */
+    /* small screens: pages stack instead of sitting side by side.
+       The journals panel becomes a drawer that slides over the book. */
     @media (max-width: 700px) {
       .book { flex-direction: column; }
       .page { height: 440px; border-radius: 12px !important; box-shadow: none !important; }
       .flipper { display: none !important; }
       #page-label { min-width: 0; }
+      #sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
+        width: 248px; transform: translateX(-220px); border-radius: 0 12px 12px 0;
+      }
+      body.sidebar-open #sidebar { transform: translateX(0); }
     }
   </style>
 </head>
 <body>
+  <aside id="sidebar">
+    <div class="sidebar-inner">
+      <h2>Journals</h2>
+      <div class="journal-list">
+        {% for j in journals %}
+        <div class="journal-row" data-id="{{ j.id }}">
+          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}">{{ j.name }}</a>
+          <button class="rename-btn" type="button" title="Rename">✎</button>
+          <form class="rename-form" action="/journal/{{ j.id }}/rename" method="post" hidden>
+            <input name="name" value="{{ j.name }}" maxlength="40">
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      <button id="new-journal-btn" type="button">+ New journal</button>
+      <form id="new-journal-form" action="/journal/create" method="post" hidden>
+        <input name="name" placeholder="Name your journal..." maxlength="40">
+      </form>
+    </div>
+    <button id="sidebar-toggle" type="button" aria-label="Show journals">›</button>
+  </aside>
+
+  <main id="main">
   <h1>Daily Journal</h1>
 
   {% if saved %}
@@ -171,13 +240,12 @@
     <button id="next-btn" type="button">Next →</button>
   </div>
   <button class="done-btn" id="done-btn" type="button">Done with today's entry</button>
-  <p class="hint">Each page holds 27 lines — the first page gives you 25, since the title and date take the top two lines. When a page fills up, keep typing and you'll flow onto the next one. A blank line starts a new page. Flip back to read older days.</p>
-
-  <h2 class="list-title">All entries</h2>
-  <div id="entry-list"></div>
+  </main>
 
   <script>
-    // Days from the server: today first (editable), then older days.
+    // Days from the server: tomorrow first (locked), then today
+    // (editable), then older days. The journal open right now:
+    const JOURNAL_ID = {{ current_journal.id }};
     const DAYS = {{ days | tojson }};
 
     const taLeft = document.getElementById("ta-left");
@@ -281,11 +349,11 @@
         focusEnd(taRight);
         return { ta: taRight, key: "right" };
       }
-      if (spread < lastSpread(0)) {
-        flipTo(0, spread + 1, "forward");
+      if (spread < lastSpread(dayIdx)) {
+        flipTo(dayIdx, spread + 1, "forward");
       } else {
-        pagesFor(0).push("", "");
-        flipTo(0, spread + 1, "forward");
+        pagesFor(dayIdx).push("", "");
+        flipTo(dayIdx, spread + 1, "forward");
       }
       focusEnd(taLeft);
       return { ta: taLeft, key: "left" };
@@ -316,7 +384,7 @@
       lastGoodTitle = titleInput.value;
     }
 
-    let dayIdx = 0;    // 0 = today, 1 = yesterday, 2 = the day before...
+    let dayIdx = 1;    // 0 = tomorrow (locked), 1 = today, 2 = yesterday...
     let spread = 0;    // 0 = pages 1-2, 1 = pages 3-4, ...
     let flipping = false;
     let pagesByDay = [];  // each day's text, split into pages
@@ -337,12 +405,14 @@
     }
 
     // Copy what is on screen right now into the stored pages, so nothing
-    // is lost when you turn the page.
+    // is lost when you turn the page. Locked days have nothing to save.
     function saveCurrent() {
+      const day = DAYS[dayIdx];
+      if (!day || !day.editable) return;
       const pages = pagesFor(dayIdx);
       pages[spread * 2] = taLeft.value;
       pages[spread * 2 + 1] = taRight.value;
-      if (dayIdx === 0) DAYS[0].title = titleInput.value;
+      day.title = titleInput.value;
     }
 
     // Draw the current spread on screen.
@@ -354,6 +424,16 @@
       taRight.value = pages[spread * 2 + 1] || "";
       taLeft.readOnly = !day.editable;
       taRight.readOnly = !day.editable;
+      if (day.future) {
+        taLeft.placeholder = "This page unlocks tomorrow.";
+        taRight.placeholder = "";
+      } else if (day.editable) {
+        taLeft.placeholder = "Start writing...";
+        taRight.placeholder = "...keep going over here";
+      } else {
+        taLeft.placeholder = "";
+        taRight.placeholder = "";
+      }
       // The date + title only live on the first spread.
       headEl.style.display = spread === 0 ? "" : "none";
       dateText.textContent = day.display;
@@ -370,7 +450,7 @@
         day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
       prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
       nextBtn.disabled = !day.editable && spread >= lastSpread(dayIdx);
-      doneBtn.style.display = dayIdx === 0 ? "" : "none";
+      doneBtn.style.display = day.editable ? "" : "none";
       syncCaps();
     }
 
@@ -412,11 +492,12 @@
       if (spread < lastSpread(dayIdx)) {
         flipTo(dayIdx, spread + 1, "forward");
       } else if (dayIdx > 0) {
-        flipTo(dayIdx - 1, 0, "forward");  // back to a newer day
-      } else {
-        pagesFor(0).push("", "");  // today: add a fresh blank spread
-        flipTo(0, spread + 1, "forward");
+        flipTo(dayIdx - 1, 0, "forward");  // to a newer day (tomorrow)
+      } else if (DAYS[dayIdx].editable) {
+        pagesFor(dayIdx).push("", "");  // today: add a fresh blank spread
+        flipTo(dayIdx, spread + 1, "forward");
       }
+      // On a locked day's last spread, Next does nothing.
     }
 
     function prevPage() {
@@ -429,21 +510,13 @@
       }
     }
 
-    function jumpToDay(i) {
-      if (flipping) return;
-      saveCurrent();
-      dayIdx = i;
-      spread = 0;
-      render();
-      document.getElementById("book").scrollIntoView({ behavior: "smooth" });
-    }
-
     // Done: gather every page, join them with blank lines, and send it
     // to the server the same way the old save button did.
     doneBtn.addEventListener("click", () => {
-      if (flipping || dayIdx !== 0) return;
+      const day = DAYS[dayIdx];
+      if (flipping || !day.editable) return;
       saveCurrent();
-      const content = pagesFor(0)
+      const content = pagesFor(dayIdx)
         .map((p) => p.trim())
         .filter((p) => p !== "")
         .join("\n\n");
@@ -462,47 +535,79 @@
       contentField.type = "hidden";
       contentField.name = "content";
       contentField.value = content;
+      const journalField = document.createElement("input");
+      journalField.type = "hidden";
+      journalField.name = "journal_id";
+      journalField.value = JOURNAL_ID;
       form.appendChild(titleField);
       form.appendChild(contentField);
+      form.appendChild(journalField);
       document.body.appendChild(form);
       form.submit();
     });
 
-    // The list of older days under the book. "Open" jumps the book there.
-    function renderList() {
-      const box = document.getElementById("entry-list");
-      box.innerHTML = "";
-      const written = DAYS.map((d, i) => ({ d, i })).filter(
-        (x) => x.d.content.trim() !== ""
-      );
-      if (written.length === 0) {
-        box.innerHTML = "<p class='hint'>No entries yet. Write your first one above.</p>";
-        return;
-      }
-      written.forEach(({ d, i }) => {
-        const row = document.createElement("div");
-        row.className = "entry-row";
-        const text = document.createElement("div");
-        const head = document.createElement("strong");
-        head.textContent = d.display + (d.title ? " — " + d.title : "");
-        const prev = document.createElement("p");
-        prev.textContent = d.content.replace(/\s+/g, " ").slice(0, 90);
-        text.appendChild(head);
-        text.appendChild(prev);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.textContent = "Open →";
-        btn.addEventListener("click", () => jumpToDay(i));
-        row.appendChild(text);
-        row.appendChild(btn);
-        box.appendChild(row);
+    // The journals panel on the left: the arrow opens it and pushes the
+    // book to the side; the same arrow closes it again.
+    document.getElementById("sidebar-toggle").addEventListener("click", () => {
+      document.body.classList.toggle("sidebar-open");
+    });
+
+    // Rename a journal: the pencil swaps the name for a text box.
+    // Enter saves it, Escape cancels.
+    document.querySelectorAll(".journal-row").forEach((row) => {
+      const link = row.querySelector(".journal-link");
+      const pencil = row.querySelector(".rename-btn");
+      const form = row.querySelector(".rename-form");
+      const input = form.querySelector("input");
+      pencil.addEventListener("click", (e) => {
+        e.preventDefault();
+        link.style.display = "none";
+        pencil.style.display = "none";
+        form.hidden = false;
+        input.focus();
+        input.select();
       });
-    }
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          form.hidden = true;
+          link.style.display = "";
+          pencil.style.display = "";
+        }
+      });
+      input.addEventListener("blur", () => {
+        if (!form.hidden) {
+          form.hidden = true;
+          link.style.display = "";
+          pencil.style.display = "";
+        }
+      });
+    });
+
+    // New journal: type a name, Enter makes it and opens it.
+    const newBtn = document.getElementById("new-journal-btn");
+    const newForm = document.getElementById("new-journal-form");
+    const newInput = newForm.querySelector("input");
+    newBtn.addEventListener("click", () => {
+      newBtn.hidden = true;
+      newForm.hidden = false;
+      newInput.focus();
+    });
+    newInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        newForm.hidden = true;
+        newBtn.hidden = false;
+      }
+    });
+    newInput.addEventListener("blur", () => {
+      if (!newForm.hidden && newInput.value.trim() === "") {
+        newForm.hidden = true;
+        newBtn.hidden = false;
+      }
+    });
 
     prevBtn.addEventListener("click", prevPage);
     nextBtn.addEventListener("click", nextPage);
     render();
-    renderList();
   </script>
 </body>
 </html>
