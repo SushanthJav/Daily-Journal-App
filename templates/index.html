@@ -393,14 +393,18 @@
     // ---- Bullet lists ----
     // Ctrl+Shift+8 turns the line the cursor is on into a bullet point.
     // A bullet is just text in the page, so it saves and reloads like
-    // any other writing. Levels use big, easy-to-see markers with a
-    // clear, wide indent: "● " then "      ○ " then "            ■ ".
-    // (Older narrower bullets are still read, by marker.)
+    // any other writing. Bullets sit indented under the line above
+    // them, like a real list: "      ● " then "            ○ " then
+    // "                  ■ ". (Older bullets at the left margin are
+    // still read, by marker.)
     const BULLET_MARKERS = ["●", "○", "■"];
     const BULLET_INDENT = "      ";  // six spaces per level
 
+    // Level 0 is already one indent in (6 spaces), so a fresh bullet
+    // looks like a list item under a heading right away. Tab goes one
+    // level deeper, Shift+Tab comes back.
     function bulletPrefix(level) {
-      return BULLET_INDENT.repeat(level) + BULLET_MARKERS[level] + " ";
+      return BULLET_INDENT.repeat(level + 1) + BULLET_MARKERS[level] + " ";
     }
 
     // The line the cursor is on: where it starts/ends in the textarea,

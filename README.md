@@ -30,12 +30,12 @@ like today's, with no page limit. **Save this entry** saves it and puts it
 back to read-only; **Cancel** drops the unsaved changes.
 
 Bullet lists: **Ctrl+Shift+8** turns the line the cursor is on into a
-bullet point (`●`, big and easy to see). **Enter** on a bullet makes a
-new bullet below it, and **Enter** on an empty bullet takes the bullet
+bullet point (`●`, big and easy to see), already indented under the line
+above it like a real list. **Enter** on a bullet makes a
+new bullet below it at the same indent, and **Enter** on an empty bullet takes the bullet
 away. **Backspace** at the start of a bullet takes the bullet away.
-**Tab** indents a bullet one level with a clear, wide indent (so `●`
-becomes `○`, then `■`) — one Tab puts a bullet as far in as a sub-bullet,
-and it works even on a full page; **Shift+Tab** outdents it. Bullets
+**Tab** indents a bullet one level deeper (so `●`
+becomes `○`, then `■`), and it works even on a full page; **Shift+Tab** outdents it. Bullets
 are just text, so they save and reload like any other writing.
 
 Journals live in a panel on the left: a slim rail with an arrow on its right
