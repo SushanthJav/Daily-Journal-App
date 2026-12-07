@@ -115,7 +115,11 @@
     /* the dark fold down the middle, like a real book's spine */
     .spine {
       position: absolute; top: 0; bottom: 0; left: 50%; width: 72px;
-      transform: translateX(-50%); z-index: 4; pointer-events: none;
+      /* The spine shadow sits above the turning sheet (z-index 6, and a
+         nudge toward the viewer in 3D) so it never vanishes mid-turn:
+         going forward it used to disappear from the left of the middle,
+         going back from the right. Now it stays put the whole time. */
+      transform: translateX(-50%) translateZ(1px); z-index: 6; pointer-events: none;
       background: linear-gradient(90deg,
         transparent,
         rgba(70, 45, 20, 0.14) 30%,
