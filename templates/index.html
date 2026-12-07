@@ -547,13 +547,42 @@
     });
 
     // The journals panel on the left: the arrow opens it and pushes the
-    // book to the side; the same arrow closes it again.
+    // book to the side; the same arrow closes it again. Nothing else
+    // closes it — the choice is remembered, so it stays open across
+    // page loads until the arrow is clicked.
+    if (localStorage.getItem("journals-open") === "1") {
+      document.body.classList.add("sidebar-open");
+    }
     document.getElementById("sidebar-toggle").addEventListener("click", () => {
-      document.body.classList.toggle("sidebar-open");
+      const open = document.body.classList.toggle("sidebar-open");
+      localStorage.setItem("journals-open", open ? "1" : "0");
     });
 
-    // Rename a journal: the pencil swaps the name for a text box.
-    // Enter saves it, Escape cancels.
+    // Rename a journal: the pencil swaps the name for a text box. The box
+    // stays put while you type. It saves when you press Enter, when you
+    // click outside the box, or when you click another journal's pencil —
+    // saving happens in the background, so the panel never collapses.
+    // Escape cancels without saving. Only the arrow closes the panel.
+    function closeRename(form, input, link, pencil) {
+      form.hidden = true;
+      link.style.display = "";
+      pencil.style.display = "";
+    }
+    function saveRename(form, input, link, pencil) {
+      const name = input.value.trim();
+      const oldName = link.textContent.trim();
+      closeRename(form, input, link, pencil);
+      if (!name || name === oldName) {
+        input.value = oldName;  // forget the abandoned edit
+        return;
+      }
+      link.textContent = name;  // show the new name right away
+      const body = new FormData();
+      body.append("name", name);
+      fetch(form.action, { method: "POST", body }).catch(() => {
+        link.textContent = oldName;  // put the old name back if it failed
+      });
+    }
     document.querySelectorAll(".journal-row").forEach((row) => {
       const link = row.querySelector(".journal-link");
       const pencil = row.querySelector(".rename-btn");
@@ -567,19 +596,18 @@
         input.focus();
         input.select();
       });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveRename(form, input, link, pencil);
+      });
       input.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
-          form.hidden = true;
-          link.style.display = "";
-          pencil.style.display = "";
+          input.value = link.textContent.trim();
+          closeRename(form, input, link, pencil);
         }
       });
       input.addEventListener("blur", () => {
-        if (!form.hidden) {
-          form.hidden = true;
-          link.style.display = "";
-          pencil.style.display = "";
-        }
+        if (!form.hidden) saveRename(form, input, link, pencil);
       });
     });
 
