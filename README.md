@@ -16,8 +16,8 @@ turn a page forward, the words you were reading get covered bit by
 bit as the sheet swings over them, and only then give way to the new
 page. When you turn back, it is the mirror image: the page you are
 going back to is uncovered bit by bit, left to right, as the sheet
-lifts away from it — it never pops in all at once after the turn.
-Previous sits
+lifts away from it — words, date, and title alike — it never pops in
+all at once after the turn. Previous sits
 at the bottom left, Next at the bottom right, and
 a dark fold runs down the middle like a real book's spine.
 Keep writing across as many pages as you want — there is no limit, so one

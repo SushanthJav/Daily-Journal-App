@@ -645,6 +645,34 @@
       day.title = titleInput.value;
     }
 
+    // Draw just the header (date + title + Edit button) for the current
+    // day and spread. The header only lives on the first spread. It is
+    // its own piece because a back flip needs it in place before the
+    // turn starts — otherwise the title only pops in once the turn ends.
+    function renderHead() {
+      const day = DAYS[dayIdx];
+      const isEditingPrev = dayIdx === editingIdx;
+      headEl.style.display = spread === 0 ? "" : "none";
+      pageLeftEl.classList.toggle("no-head", spread !== 0);
+      dateText.textContent = day.display;
+      if (day.editable || isEditingPrev) {
+        titleInput.style.display = "block";
+        titleText.style.display = "none";
+        titleInput.value = day.title || "";
+      } else {
+        titleInput.style.display = "none";
+        titleText.style.display = "block";
+        titleText.textContent = day.title || "Untitled";
+      }
+      // "Edit the entry" sits next to the date on a previous day.
+      if (!day.editable && !day.future) {
+        editBtn.style.display = "";
+        editBtn.textContent = isEditingPrev ? "Cancel" : "Edit the entry";
+      } else {
+        editBtn.style.display = "none";
+      }
+    }
+
     // Draw the current spread on screen.
     function render() {
       const day = DAYS[dayIdx];
@@ -667,28 +695,7 @@
         taLeft.placeholder = "";
         taRight.placeholder = "";
       }
-      // The date + title only live on the first spread. Pages without a
-      // title start one line lower (the right page always, the left page
-      // whenever the header is hidden).
-      headEl.style.display = spread === 0 ? "" : "none";
-      pageLeftEl.classList.toggle("no-head", spread !== 0);
-      dateText.textContent = day.display;
-      if (day.editable || isEditingPrev) {
-        titleInput.style.display = "block";
-        titleText.style.display = "none";
-        titleInput.value = day.title || "";
-      } else {
-        titleInput.style.display = "none";
-        titleText.style.display = "block";
-        titleText.textContent = day.title || "Untitled";
-      }
-      // "Edit the entry" sits next to the date on a previous day.
-      if (!day.editable && !day.future) {
-        editBtn.style.display = "";
-        editBtn.textContent = isEditingPrev ? "Cancel" : "Edit the entry";
-      } else {
-        editBtn.style.display = "none";
-      }
+      renderHead();
       pageLabel.textContent =
         day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
       prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
@@ -712,12 +719,13 @@
     // reading get covered bit by bit as the sheet swings over them, and
     // only then give way to the new page. Going back, it is the mirror
     // image: the page you are going back to is put underneath the sheet
-    // before the turn even starts, so as the sheet lifts away from it
-    // the words are uncovered bit by bit, left to right, instead of
-    // popping in all at once after the turn. The other page (the one the
-    // sheet lands on) swaps at the end, hidden under the landed sheet.
-    // Overflow flips (while typing) keep the swap instant, because the
-    // typing flow needs the new page's text box right away.
+    // before the turn even starts — words and header (date and title)
+    // alike — so as the sheet lifts away from it they are uncovered bit
+    // by bit, left to right, instead of popping in all at once after
+    // the turn. The other page (the one the sheet lands on) swaps at
+    // the end, hidden under the landed sheet. Overflow flips (while
+    // typing) keep the swap instant, because the typing flow needs the
+    // new page's text box right away.
     function flipTo(newDay, newSpread, dir, delayRender) {
       if (flipping) return;
       if (narrowMQ.matches) {
@@ -743,12 +751,14 @@
         render();
       } else if (dir === "back") {
         // Back flip: the page being uncovered goes underneath the sheet
-        // right now, before the turn, so it is revealed bit by bit as
-        // the sheet lifts away. (The sheet's front face already holds
-        // the old page's words, so it still covers them at the start.)
-        // The full swap, including the page the sheet lands on, runs
-        // at the end, hidden under the landed sheet.
+        // right now, before the turn — the words AND the header (date
+        // and title) — so they are revealed bit by bit as the sheet
+        // lifts away. (The sheet's front face already holds the old
+        // page's words, so it still covers them at the start.) The full
+        // swap, including the page the sheet lands on, runs at the end,
+        // hidden under the landed sheet.
         taLeft.value = pagesFor(newDay)[newSpread * 2] || "";
+        renderHead();
       }
       setTimeout(() => {
         if (delayRender) render();
