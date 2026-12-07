@@ -709,13 +709,15 @@
     // When delayRender is true (a tap on Next/Previous), the real pages
     // do not swap the instant you click. Going forward, they swap once
     // the sheet has fully landed on the left, so the words you were
-    // reading stay put until the new page has completely covered them.
-    // Going back, they swap at the middle of the turn, when the sheet
-    // is edge-on and nearly invisible — so the page you are going back
-    // to is already there underneath as the sheet lifts away from it,
-    // instead of only popping in once the turn is over. Overflow flips
-    // (while typing) keep the swap instant, because the typing flow
-    // needs the new page's text box right away.
+    // reading get covered bit by bit as the sheet swings over them, and
+    // only then give way to the new page. Going back, it is the mirror
+    // image: the page you are going back to is put underneath the sheet
+    // before the turn even starts, so as the sheet lifts away from it
+    // the words are uncovered bit by bit, left to right, instead of
+    // popping in all at once after the turn. The other page (the one the
+    // sheet lands on) swaps at the end, hidden under the landed sheet.
+    // Overflow flips (while typing) keep the swap instant, because the
+    // typing flow needs the new page's text box right away.
     function flipTo(newDay, newSpread, dir, delayRender) {
       if (flipping) return;
       if (narrowMQ.matches) {
@@ -740,11 +742,16 @@
       if (!delayRender) {
         render();
       } else if (dir === "back") {
-        // Back flip: swap halfway through, when the sheet is edge-on.
-        setTimeout(render, 360);
+        // Back flip: the page being uncovered goes underneath the sheet
+        // right now, before the turn, so it is revealed bit by bit as
+        // the sheet lifts away. (The sheet's front face already holds
+        // the old page's words, so it still covers them at the start.)
+        // The full swap, including the page the sheet lands on, runs
+        // at the end, hidden under the landed sheet.
+        taLeft.value = pagesFor(newDay)[newSpread * 2] || "";
       }
       setTimeout(() => {
-        if (delayRender && dir === "forward") render();
+        if (delayRender) render();
         flipper.style.display = "none";
         flipper.className = "flipper";
         flipping = false;
