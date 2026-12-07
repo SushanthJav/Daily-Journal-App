@@ -34,7 +34,8 @@ edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with
 **+ New journal**, and rename any of them with the pencil next to its name.
 Each journal keeps its own entries, and the big heading at the top shows
-the name of the journal you have open. Clicking a journal swaps the book
+the name of the journal you have open. The journal you are on has a slim
+light-brown tab at its left edge. Clicking a journal swaps the book
 in place — the page never reloads, so switching never flickers or jumps.
 The panel only closes when you click
 the arrow — it stays open when you switch journals, because its state is

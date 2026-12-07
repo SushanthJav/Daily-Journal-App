@@ -41,12 +41,20 @@
     .sidebar-inner h2 { font-size: 1.8rem; margin: 0 0 0.8rem; }
     .journal-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
     .journal-link {
+      position: relative;
       flex: 1; min-width: 0; display: block; padding: 0.4rem 0.7rem;
       border-radius: 8px; color: #f5ead9; text-decoration: none; font-size: 1.5rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .journal-link:hover { background: rgba(255, 255, 255, 0.1); }
-    .journal-link.active { background: rgba(255, 255, 255, 0.18); font-weight: 700; }
+    /* The journal you are on gets a slim light-brown tab at its left
+       edge, instead of a white highlight. */
+    .journal-link.active { font-weight: 700; }
+    .journal-link.active::before {
+      content: "";
+      position: absolute; left: 0; top: 0.4rem; bottom: 0.4rem; width: 5px;
+      background: #d9a066; border-radius: 3px;
+    }
     .rename-btn {
       background: transparent; border: none; cursor: pointer; color: #d8cbb8;
       font-size: 1.2rem; padding: 0.2rem 0.4rem; flex-shrink: 0;

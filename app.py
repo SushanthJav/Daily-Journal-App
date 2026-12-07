@@ -1,4 +1,4 @@
-"""Daily Journal - v10, the book.
+"""Daily Journal - v11, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -15,7 +15,8 @@ old ones later. A previous day's entry can be edited too: "Edit the
 entry" sits next to its date, and saving it puts it back to read-only.
 
 Journals live in a panel on the left: one called "default" to start, and
-you can make more and rename them. Clicking a journal swaps the book in
+you can make more and rename them. The journal you are on has a slim
+light-brown tab at its left edge. Clicking a journal swaps the book in
 place — the page never reloads, so switching never flickers or jumps.
 A blank line starts a new page. That is the only rule. The panel only
 closes when you click its arrow.
