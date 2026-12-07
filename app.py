@@ -1,9 +1,11 @@
-"""Daily Journal - v2, the book.
+"""Daily Journal - v4, the book.
 
-A tiny journal app that looks like a paper book: lined pages, 27 lines each,
-handwriting font, two pages open at a time. Flip forward to keep writing,
-flip back to read older days. One entry per day: write it, hit Done, read old
-ones later.
+A tiny journal app that looks like a paper book: lined pages, 27 lines each
+(25 on the first page, since the title and date take the top two lines),
+handwriting font, two pages open at a time. When a page fills up, keep
+typing and the words flow onto the next page — the book turns the page for
+you. Flip back to read older days. One entry per day: write it, hit Done,
+read old ones later.
 
 A blank line starts a new page. That is the only rule.
 

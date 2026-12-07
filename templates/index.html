@@ -22,7 +22,9 @@
     }
 
     /* the book: two lined pages, open like a real book.
-       27 lines per page, 20px per line, no scrolling inside a page. */
+       27 lines per page, 20px per line, no scrolling inside a page.
+       The rules live on the writing area itself, so the title and date
+       lines at the top sit on plain paper with no lines behind them. */
     .book {
       position: relative; display: flex; width: min(920px, 96vw);
       perspective: 2000px; border-radius: 12px;
@@ -32,8 +34,6 @@
       flex: 1; height: 580px; padding: 20px 22px;
       display: flex; flex-direction: column;
       background-color: #fdf6e3;
-      background-image: linear-gradient(transparent 19px, rgba(100, 140, 190, 0.5) 19px, rgba(100, 140, 190, 0.5) 20px);
-      background-size: 100% 20px;
     }
     .page.left {
       border-radius: 12px 0 0 12px;
@@ -55,21 +55,29 @@
         rgba(70, 45, 20, 0.14) 70%,
         transparent);
     }
-    .page-head { height: 20px; margin-bottom: 0; }
-    .highlight {
-      background: #ffd9c0; padding: 0 8px; border-radius: 3px;
-      font-size: 18px; font-weight: 600; line-height: 20px;
+    /* Title on the top line, centered. Date on the line below it.
+       Together they take the top two lines, with no rules behind them. */
+    .page-head { height: 40px; margin-bottom: 0; }
+    #title-input, #title-text {
+      display: block; width: 100%; height: 20px; line-height: 20px;
+      font-size: 18px; font-weight: 700; text-align: center; color: inherit;
     }
     #title-input {
-      font: inherit; font-size: 18px; font-weight: 600; line-height: 20px;
-      height: 20px; box-sizing: border-box;
-      background: transparent; border: none; outline: none;
-      border-bottom: 2px dashed #d8a077; width: 9em; color: inherit;
+      background: transparent; border: none; outline: none; padding: 0;
+      font-family: 'Caveat', cursive;
+    }
+    #date-text {
+      height: 20px; line-height: 20px;
+      font-size: 18px; font-weight: 600; text-align: left;
     }
     .page textarea {
       flex: 1; width: 100%; min-height: 0;
-      border: none; outline: none; resize: none; background: transparent;
+      border: none; outline: none; resize: none;
       overflow: hidden;  /* a page never scrolls: when it's full, flip */
+      /* the rules sit right under each line of writing */
+      background-color: transparent;
+      background-image: linear-gradient(transparent 15px, rgba(100, 140, 190, 0.5) 15px, rgba(100, 140, 190, 0.5) 16px);
+      background-size: 100% 20px;
       font-family: 'Caveat', cursive; font-size: 17px; line-height: 20px;
       color: #222; padding: 0 4px;
     }
@@ -87,7 +95,7 @@
     .flipper .face {
       position: absolute; inset: 0; backface-visibility: hidden;
       background-color: #fdf6e3;
-      background-image: linear-gradient(transparent 19px, rgba(100, 140, 190, 0.5) 19px, rgba(100, 140, 190, 0.5) 20px);
+      background-image: linear-gradient(transparent 15px, rgba(100, 140, 190, 0.5) 15px, rgba(100, 140, 190, 0.5) 16px);
       background-size: 100% 20px;
       padding: 20px 22px; font-size: 17px; line-height: 20px;
       white-space: pre-wrap; overflow: hidden; color: #222;
@@ -141,11 +149,9 @@
   <div class="book" id="book">
     <div class="page left">
       <div class="page-head" id="page-head">
-        <span class="highlight">
-          <span id="date-text"></span>
-          <input id="title-input" type="text" placeholder="title this day..." maxlength="60">
-          <span id="title-text" hidden></span>
-        </span>
+        <input id="title-input" type="text" placeholder="title this day..." maxlength="60">
+        <div id="title-text"></div>
+        <div id="date-text"></div>
       </div>
       <textarea id="ta-left" placeholder="Start writing..."></textarea>
     </div>
@@ -165,7 +171,7 @@
     <button id="next-btn" type="button">Next →</button>
   </div>
   <button class="done-btn" id="done-btn" type="button">Done with today's entry</button>
-  <p class="hint">Each page holds 27 lines — when it's full, flip to the next one. A blank line starts a new page. Flip back to read older days.</p>
+  <p class="hint">Each page holds 27 lines — the first page gives you 25, since the title and date take the top two lines. When a page fills up, keep typing and you'll flow onto the next one. A blank line starts a new page. Flip back to read older days.</p>
 
   <h2 class="list-title">All entries</h2>
   <div id="entry-list"></div>
@@ -190,32 +196,124 @@
     const narrowMQ = window.matchMedia("(max-width: 700px)");
 
     // Each page holds a fixed number of lines and never scrolls. When you
-    // type past the bottom line, the extra bit is undone, so you flip to a
-    // fresh page instead. Deleting always works.
+    // type past the bottom line, the extra words flow onto the next page
+    // instead (and the page turns for you). Deleting always works.
     const cap = { left: "", right: "" };
+    let lastGoodTitle = "";
+
+    // What was added in one edit: the new text between the shared start
+    // and the shared end of the old and new values.
+    function insertedText(oldVal, newVal) {
+      let start = 0;
+      while (start < oldVal.length && start < newVal.length && oldVal[start] === newVal[start]) start++;
+      let endOld = oldVal.length, endNew = newVal.length;
+      while (endOld > start && endNew > start && oldVal[endOld - 1] === newVal[endNew - 1]) { endOld--; endNew--; }
+      return newVal.slice(start, endNew);
+    }
+
     function watchCap(ta, key) {
       ta.addEventListener("input", () => {
         if (ta.value.length < cap[key].length) {
           cap[key] = ta.value;  // deleting is always fine
           return;
         }
-        if (ta.scrollHeight > ta.clientHeight + 2) {
+        if (ta.scrollHeight <= ta.clientHeight + 2) {
+          cap[key] = ta.value;
+          return;
+        }
+        // The page is full. If a page is mid-turn, just undo this bit.
+        if (flipping) {
           const pos = ta.selectionStart;
           ta.value = cap[key];
-          ta.setSelectionRange(
-            Math.min(pos, cap[key].length),
-            Math.min(pos, cap[key].length)
-          );
-        } else {
-          cap[key] = ta.value;
+          ta.setSelectionRange(Math.min(pos, cap[key].length), Math.min(pos, cap[key].length));
+          return;
         }
+        const added = insertedText(cap[key], ta.value);
+        ta.value = cap[key];  // take the overflow back off this page
+        if (added) carryOverflow(ta, key, added);
       });
     }
     watchCap(taLeft, "left");
     watchCap(taRight, "right");
+
+    // Carry `text` onto the next page(s), fitting as much as possible on
+    // each page and turning pages as needed. Only ever runs for today.
+    function carryOverflow(ta, key, text) {
+      let cur = { ta, key };
+      let remaining = text;
+      let guard = 0;
+      while (remaining && guard++ < 20) {
+        const before = cur.ta.value;
+        cur.ta.value = before + remaining;
+        if (cur.ta.scrollHeight <= cur.ta.clientHeight + 2) {
+          cap[cur.key] = cur.ta.value;
+          focusEnd(cur.ta);
+          return;
+        }
+        // Binary search: the longest start of `remaining` that still fits.
+        let lo = 0, hi = remaining.length;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          cur.ta.value = before + remaining.slice(0, mid);
+          if (cur.ta.scrollHeight <= cur.ta.clientHeight + 2) lo = mid; else hi = mid - 1;
+        }
+        cur.ta.value = before + remaining.slice(0, lo);
+        cap[cur.key] = cur.ta.value;
+        remaining = remaining.slice(lo);
+        if (!remaining) { focusEnd(cur.ta); return; }
+        if (flipping) return;  // a turn is already in progress; drop the rest
+        const next = advanceOnePage(cur.key);
+        if (!next) return;
+        cur = next;
+      }
+    }
+
+    function focusEnd(ta) {
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+
+    // Move to the next page and focus it. From the left page that just
+    // means the right page; from the right page the book turns a page.
+    function advanceOnePage(curKey) {
+      saveCurrent();
+      if (curKey === "left") {
+        focusEnd(taRight);
+        return { ta: taRight, key: "right" };
+      }
+      if (spread < lastSpread(0)) {
+        flipTo(0, spread + 1, "forward");
+      } else {
+        pagesFor(0).push("", "");
+        flipTo(0, spread + 1, "forward");
+      }
+      focusEnd(taLeft);
+      return { ta: taLeft, key: "left" };
+    }
+
+    // The title is one centered line: it stops accepting text once it
+    // would run past the edge of the page.
+    titleInput.addEventListener("input", () => {
+      if (titleInput.value.length < lastGoodTitle.length) {
+        lastGoodTitle = titleInput.value;
+        return;
+      }
+      if (titleInput.scrollWidth > titleInput.clientWidth + 2) {
+        const pos = titleInput.selectionStart;
+        titleInput.value = lastGoodTitle;
+        titleInput.setSelectionRange(
+          Math.min(pos, lastGoodTitle.length),
+          Math.min(pos, lastGoodTitle.length)
+        );
+      } else {
+        lastGoodTitle = titleInput.value;
+      }
+    });
+
     function syncCaps() {
       cap.left = taLeft.value;
       cap.right = taRight.value;
+      lastGoodTitle = titleInput.value;
     }
 
     let dayIdx = 0;    // 0 = today, 1 = yesterday, 2 = the day before...
@@ -260,13 +358,13 @@
       headEl.style.display = spread === 0 ? "" : "none";
       dateText.textContent = day.display;
       if (day.editable) {
-        titleInput.hidden = false;
-        titleText.hidden = true;
+        titleInput.style.display = "block";
+        titleText.style.display = "none";
         titleInput.value = day.title || "";
       } else {
-        titleInput.hidden = true;
-        titleText.hidden = false;
-        titleText.textContent = day.title ? " " + day.title : " Untitled";
+        titleInput.style.display = "none";
+        titleText.style.display = "block";
+        titleText.textContent = day.title || "Untitled";
       }
       pageLabel.textContent =
         day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
