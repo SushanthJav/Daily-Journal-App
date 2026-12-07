@@ -89,7 +89,7 @@
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .page {
-      flex: 1; height: 580px; padding: 20px 22px;
+      flex: 1; height: 580px; padding: 20px 40px;
       display: flex; flex-direction: column;
       background-color: #fdf6e3;
     }
@@ -149,7 +149,7 @@
     .flipper .face {
       position: absolute; inset: 0; backface-visibility: hidden;
       background-color: #fdf6e3;
-      padding: 20px 22px; font-size: 17px; line-height: 20px;
+      padding: 20px 40px; font-size: 17px; line-height: 20px;
       white-space: pre-wrap; overflow: hidden; color: #222;
     }
     .flipper.right .face { border-radius: 0 12px 12px 0; }
@@ -168,7 +168,7 @@
     }
     .controls button:disabled { opacity: 0.4; cursor: default; }
     #page-label { color: #f5ead9; font-size: 1.5rem; min-width: 13rem; text-align: center; }
-    .done-btn { background: #5b8c5a; color: white; font-size: 1.6rem; padding: 0.5rem 1.4rem; margin-top: 0.4rem; }
+    .done-btn { background: #e8a87c; color: #3a2e24; font-size: 1.6rem; padding: 0.5rem 1.4rem; margin-top: 0.4rem; }
 
     /* small screens: pages stack instead of sitting side by side.
        The journals panel becomes a drawer that slides over the book. */
@@ -209,7 +209,7 @@
   </aside>
 
   <main id="main">
-  <h1>Daily Journal</h1>
+  <h1>{{ current_journal.name }}</h1>
 
   {% if saved %}
   <div class="done-banner">Done! Your entry is saved. ✍️</div>

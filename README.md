@@ -20,7 +20,8 @@ Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with
 **+ New journal**, and rename any of them with the pencil next to its name.
-Each journal keeps its own entries.
+Each journal keeps its own entries, and the big heading at the top shows
+the name of the journal you have open.
 
 One rule: a blank line starts a new page. So press Enter once for a new line,
 Enter twice to start a fresh page.
