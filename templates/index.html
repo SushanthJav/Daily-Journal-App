@@ -46,7 +46,9 @@
       border-radius: 8px; color: #f5ead9; text-decoration: none; font-size: 1.5rem;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .journal-link:hover { background: rgba(255, 255, 255, 0.1); }
+    /* Hover just brightens the name — no background fill, so it never
+       looks like the active marking (the brown tab). */
+    .journal-link:hover { color: #fff; }
     /* The journal you are on gets a slim light-brown tab at its left
        edge, instead of a white highlight. */
     .journal-link.active { font-weight: 700; }
