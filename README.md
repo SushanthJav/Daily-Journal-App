@@ -29,6 +29,13 @@ sits next to its date — click it, add more, and its pages re-flow just
 like today's, with no page limit. **Save this entry** saves it and puts it
 back to read-only; **Cancel** drops the unsaved changes.
 
+Bullet lists: **Ctrl+Shift+8** turns the line the cursor is on into a
+bullet point. **Enter** on a bullet makes a new bullet below it, and
+**Enter** on an empty bullet takes the bullet away. **Backspace** at the
+start of a bullet takes the bullet away. **Tab** indents a bullet one
+level (so `•` becomes `○`, then `▪`); **Shift+Tab** outdents it. Bullets
+are just text, so they save and reload like any other writing.
+
 Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with

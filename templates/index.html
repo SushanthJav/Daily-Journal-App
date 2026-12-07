@@ -379,6 +379,128 @@
     watchCap(taLeft, "left");
     watchCap(taRight, "right");
 
+    // ---- Bullet lists ----
+    // Ctrl+Shift+8 turns the line the cursor is on into a bullet point.
+    // A bullet is just text in the page, so it saves and reloads like
+    // any other writing. Levels: "• " then "  ○ " then "    ▪ ".
+    const BULLET_MARKERS = ["•", "○", "▪"];
+    const BULLET_INDENT = "  ";  // two spaces per level
+
+    function bulletPrefix(level) {
+      return BULLET_INDENT.repeat(level) + BULLET_MARKERS[level] + " ";
+    }
+
+    // The line the cursor is on: where it starts/ends in the textarea,
+    // its text, and (if it is a bullet) its level and prefix length.
+    function lineInfo(ta) {
+      const pos = ta.selectionStart;
+      const value = ta.value;
+      const start = value.lastIndexOf("\n", pos - 1) + 1;
+      let end = value.indexOf("\n", pos);
+      if (end === -1) end = value.length;
+      const text = value.slice(start, end);
+      const m = text.match(/^((?:  )*)(•|○|▪) /);
+      let level = -1, prefixLen = 0;
+      if (m) {
+        level = Math.min(Math.floor(m[1].length / 2), 2);
+        prefixLen = m[0].length;
+      }
+      return { start, end, text, level, prefixLen, cursor: pos - start };
+    }
+
+    // Replace the current line with `newText`, cursor at `cursorInLine`.
+    // Fires an input event so the page-cap logic re-checks the page.
+    function setLine(ta, info, newText, cursorInLine) {
+      ta.value = ta.value.slice(0, info.start) + newText + ta.value.slice(info.end);
+      const at = info.start + Math.max(0, Math.min(cursorInLine, newText.length));
+      ta.setSelectionRange(at, at);
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    // Toggle a bullet on the line the cursor is on (Ctrl+Shift+8).
+    function toggleBullet(ta) {
+      const info = lineInfo(ta);
+      if (info.level >= 0) {
+        // Already a bullet: take the marker off, keep the words.
+        setLine(ta, info, info.text.slice(info.prefixLen),
+          Math.max(0, info.cursor - info.prefixLen));
+      } else {
+        // Not a bullet: put one on (level 0), cursor stays with the words.
+        const prefix = bulletPrefix(0);
+        setLine(ta, info, prefix + info.text, info.cursor + prefix.length);
+      }
+    }
+
+    // Tab on a bullet: indent it one level (• -> ○ -> ▪). Shift+Tab
+    // outdents it one level. At the top level, Shift+Tab does nothing.
+    function indentBullet(ta, out) {
+      const info = lineInfo(ta);
+      if (info.level < 0) return false;
+      const newLevel = out ? info.level - 1 : info.level + 1;
+      if (newLevel < 0 || newLevel > 2) return false;
+      const prefix = bulletPrefix(newLevel);
+      const textOffset = Math.max(0, info.cursor - info.prefixLen);
+      setLine(ta, info, prefix + info.text.slice(info.prefixLen),
+        prefix.length + textOffset);
+      return true;
+    }
+
+    // Enter / Backspace on a bullet. Returns true if the key was handled.
+    function bulletKey(ta, e) {
+      const info = lineInfo(ta);
+      if (info.level < 0) return false;
+      if (e.key === "Enter") {
+        // Only when the cursor is at or after the marker; before it,
+        // let the normal Enter split the line.
+        if (info.cursor < info.prefixLen) return false;
+        e.preventDefault();
+        if (info.text.slice(info.prefixLen) === "") {
+          // Empty bullet: drop the marker, stay on this plain line.
+          setLine(ta, info, "", 0);
+        } else {
+          // New bullet below, same level, cursor after its marker.
+          const prefix = bulletPrefix(info.level);
+          const pos = ta.selectionStart;
+          ta.value = ta.value.slice(0, pos) + "\n" + prefix + ta.value.slice(pos);
+          ta.setSelectionRange(pos + 1 + prefix.length, pos + 1 + prefix.length);
+          ta.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        return true;
+      }
+      if (e.key === "Backspace") {
+        // Only when the cursor is inside the marker (at its start or
+        // right after it). Further into the words, backspace is normal.
+        if (info.cursor > info.prefixLen) return false;
+        e.preventDefault();
+        setLine(ta, info, info.text.slice(info.prefixLen), 0);
+        return true;
+      }
+      return false;
+    }
+
+    // The bullet shortcuts, on both pages of the spread.
+    [taLeft, taRight].forEach((ta) => {
+      ta.addEventListener("keydown", (e) => {
+        // Ctrl+Shift+8 (the "*" key): toggle a bullet on this line.
+        if (e.ctrlKey && e.shiftKey &&
+            (e.code === "Digit8" || e.key === "8" || e.key === "*")) {
+          e.preventDefault();
+          toggleBullet(ta);
+          return;
+        }
+        if (e.key === "Tab") {
+          if (lineInfo(ta).level >= 0) {
+            e.preventDefault();
+            indentBullet(ta, e.shiftKey);
+          }
+          return;
+        }
+        if (e.key === "Enter" || e.key === "Backspace") {
+          bulletKey(ta, e);
+        }
+      });
+    });
+
     // Carry `text` onto the next page(s), fitting as much as possible on
     // each page and turning pages as needed. Only ever runs for today.
     function carryOverflow(ta, key, text) {
