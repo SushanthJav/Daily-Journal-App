@@ -383,10 +383,10 @@
     // Ctrl+Shift+8 turns the line the cursor is on into a bullet point.
     // A bullet is just text in the page, so it saves and reloads like
     // any other writing. Levels use big, easy-to-see markers with a
-    // clear indent: "● " then "    ○ " then "        ■ ".
-    // (Older "• ", "  ○ ", "    ▪ " bullets are still read, by marker.)
+    // clear, wide indent: "● " then "      ○ " then "            ■ ".
+    // (Older narrower bullets are still read, by marker.)
     const BULLET_MARKERS = ["●", "○", "■"];
-    const BULLET_INDENT = "    ";  // four spaces per level
+    const BULLET_INDENT = "      ";  // six spaces per level
 
     function bulletPrefix(level) {
       return BULLET_INDENT.repeat(level) + BULLET_MARKERS[level] + " ";

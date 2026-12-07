@@ -34,7 +34,8 @@ bullet point (`●`, big and easy to see). **Enter** on a bullet makes a
 new bullet below it, and **Enter** on an empty bullet takes the bullet
 away. **Backspace** at the start of a bullet takes the bullet away.
 **Tab** indents a bullet one level with a clear, wide indent (so `●`
-becomes `○`, then `■`); **Shift+Tab** outdents it. Bullets
+becomes `○`, then `■`) — one Tab puts a bullet as far in as a sub-bullet;
+**Shift+Tab** outdents it. Bullets
 are just text, so they save and reload like any other writing.
 
 Journals live in a panel on the left: a slim rail with an arrow on its right
