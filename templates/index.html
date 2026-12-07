@@ -705,12 +705,17 @@
     // around the spine, and the outer half curls around a fold in the
     // middle, so the page bends like a real page instead of flipping
     // like a stiff board. Each half has two faces: the page being turned,
-    // and the page it lands on. The real pages swap underneath, mid-flip.
+    // and the page it lands on.
     // When delayRender is true (a tap on Next/Previous), the real pages
-    // only swap once the sheet has fully landed, so the words you were
+    // do not swap the instant you click. Going forward, they swap once
+    // the sheet has fully landed on the left, so the words you were
     // reading stay put until the new page has completely covered them.
-    // Overflow flips (while typing) keep the swap instant, because the
-    // typing flow needs the new page's text box right away.
+    // Going back, they swap at the middle of the turn, when the sheet
+    // is edge-on and nearly invisible — so the page you are going back
+    // to is already there underneath as the sheet lifts away from it,
+    // instead of only popping in once the turn is over. Overflow flips
+    // (while typing) keep the swap instant, because the typing flow
+    // needs the new page's text box right away.
     function flipTo(newDay, newSpread, dir, delayRender) {
       if (flipping) return;
       if (narrowMQ.matches) {
@@ -732,9 +737,14 @@
       flipper.classList.add(dir === "forward" ? "anim-fwd" : "anim-back");
       dayIdx = newDay;
       spread = newSpread;
-      if (!delayRender) render();
+      if (!delayRender) {
+        render();
+      } else if (dir === "back") {
+        // Back flip: swap halfway through, when the sheet is edge-on.
+        setTimeout(render, 360);
+      }
       setTimeout(() => {
-        if (delayRender) render();
+        if (delayRender && dir === "forward") render();
         flipper.style.display = "none";
         flipper.className = "flipper";
         flipping = false;

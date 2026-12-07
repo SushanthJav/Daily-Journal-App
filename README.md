@@ -12,9 +12,10 @@ the date and the writing. Pages without a title start one line lower too,
 so no writing hugs the top edge. When a page fills up, keep
 typing and your words flow onto the next page — the book turns the page
 for you, and the page bends as it turns, like a real page. When you
-turn a page, the words you were reading stay put until the new page
-has fully landed on top of them — they never vanish the moment you
-click Next. Previous sits
+turn a page forward, the words you were reading stay put until the new
+page has fully landed on top of them. When you turn back, the page you
+are going back to is already there underneath as the sheet lifts away
+from it — it never waits until the turn is over to show up. Previous sits
 at the bottom left, Next at the bottom right, and
 a dark fold runs down the middle like a real book's spine.
 Keep writing across as many pages as you want — there is no limit, so one
