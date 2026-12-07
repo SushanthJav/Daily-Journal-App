@@ -6,9 +6,10 @@ happened, save it, flip back and read old days later.
 The book opens on today: two plain pages side by side, the title centered
 on the top line and the date on the line below it, then one blank line
 before the writing starts, handwriting font. Each
-page holds 27 lines and never scrolls — the first page gives you 24, since
+page holds 26 lines and never scrolls — the first page gives you 24, since
 the title and date take the top two lines and one blank line sits between
-the date and the writing. When a page fills up, keep
+the date and the writing. Pages without a title start one line lower too,
+so no writing hugs the top edge. When a page fills up, keep
 typing and your words flow onto the next page — the book turns the page
 for you, and the page bends as it turns, like a real page. Previous sits
 at the bottom left, Next at the bottom right, and
@@ -23,7 +24,10 @@ you to yesterday, and older days before that, read-only. Tomorrow's page
 only shows up once you hit **Done with today's entry** — it is always just
 the next day, never further ahead, and when that day comes, the day after
 it shows up the same way. **Done with today's entry** saves the whole day
-and says Done!
+and says Done! A previous day's entry can be edited too: **Edit the entry**
+sits next to its date — click it, add more, and its pages re-flow just
+like today's, with no page limit. **Save this entry** saves it and puts it
+back to read-only; **Cancel** drops the unsaved changes.
 
 Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
@@ -68,7 +72,8 @@ Then open http://127.0.0.1:5000 in your browser.
   - `POST /save` (`save`) stores today's title and all its pages, joined
     with blank lines. Saving again the same day updates today's entry
     instead of making a second one. After saving it sends you back with
-    `?saved=1`, which shows the "Done!" message.
+    `?saved=1`, which shows the "Done!" message. An edited previous day
+    sends its own date (`entry_date`) instead, so it updates that day.
   - Entries live in `journal.db`, a SQLite database — one file on your
     computer, no separate database server to install. The `title` column
     was added later; `init_db` adds it to older databases automatically

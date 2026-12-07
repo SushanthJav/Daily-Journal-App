@@ -1,15 +1,18 @@
-"""Daily Journal - v9, the book.
+"""Daily Journal - v10, the book.
 
-A tiny journal app that looks like a paper book: plain pages, 27 lines each
+A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
 one blank line sits between the date and the writing), handwriting font,
-two pages open at a time. When a page fills up, keep typing and the words
-flow onto the next page — the book turns the page for you, and the page
-bends as it turns, like a real page, instead of flipping like a stiff
-board. Flip back to read older days. Write as many pages as you want in a
-day — there is no limit. Tomorrow's page only shows up once today has been
-saved with Done, and it is always just the next day, never further ahead.
-One entry per day per journal: write it, hit Done, read old ones later.
+two pages open at a time. Pages without a title start one line lower too,
+so no writing hugs the top edge. When a page fills up, keep typing and
+the words flow onto the next page — the book turns the page for you, and
+the page bends as it turns, like a real page, instead of flipping like a
+stiff board. Flip back to read older days. Write as many pages as you want
+in a day — there is no limit. Tomorrow's page only shows up once today
+has been saved with Done, and it is always just the next day, never
+further ahead. One entry per day per journal: write it, hit Done, read
+old ones later. A previous day's entry can be edited too: "Edit the
+entry" sits next to its date, and saving it puts it back to read-only.
 
 Journals live in a panel on the left: one called "default" to start, and
 you can make more and rename them. Clicking a journal swaps the book in
@@ -233,13 +236,18 @@ def journal_data(jid):
 
 @app.route("/save", methods=["POST"])
 def save():
-    """Save today's entry into the current journal.
+    """Save an entry into the current journal.
 
-    Saving again the same day updates it.
+    Saving again the same day updates it. Normally that is today, but an
+    edited previous day sends its own date (entry_date) instead — never
+    a future date.
     """
     today = date.today().isoformat()
     title = request.form.get("title", "").strip()
     content = request.form.get("content", "").strip()
+    entry_date = request.form.get("entry_date", "").strip() or today
+    if entry_date > today:
+        entry_date = today
     try:
         journal_id = int(request.form.get("journal_id", "1"))
     except ValueError:
@@ -259,7 +267,7 @@ def save():
                     title = excluded.title,
                     content = excluded.content
                 """,
-                (today, journal_id, title, content),
+                (entry_date, journal_id, title, content),
             )
     return redirect(url_for("index", journal=journal_id, saved="1"))
 

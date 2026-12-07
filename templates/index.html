@@ -82,7 +82,7 @@
     }
 
     /* the book: two plain pages, open like a real book.
-       27 lines per page, 20px per line, no scrolling inside a page. */
+       26 lines per page (24 on the first page), 20px per line, no scrolling inside a page. */
     .book {
       position: relative; display: flex; width: min(920px, 96vw);
       perspective: 2000px; border-radius: 12px;
@@ -116,6 +116,12 @@
     /* Title on the top line, centered. Date on the line below it.
        Then one blank line before the writing starts. */
     .page-head { height: 40px; margin-bottom: 20px; }
+    #date-row { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+    #edit-btn {
+      font-family: 'Caveat', cursive; font-size: 1.1rem; cursor: pointer;
+      border: 1px solid #c9b896; border-radius: 8px; padding: 0 0.6rem;
+      background: #f5ead9; color: #3a2e24; height: 20px; line-height: 18px;
+    }
     #title-input, #title-text {
       display: block; width: 100%; height: 20px; line-height: 20px;
       font-size: 18px; font-weight: 700; text-align: center; color: inherit;
@@ -137,6 +143,11 @@
       color: #222; padding: 0 4px;
     }
     .page textarea[readonly] { color: #333; }
+    /* Pages without a title start one line lower, like the first page
+       (which gets its gap from the header). The right page never has a
+       title; the left page only has one on the first spread. */
+    .page.right textarea { margin-top: 20px; }
+    .page.left.no-head textarea { margin-top: 20px; }
 
     /* the sheet that swings over the spine when a page turns. It bends
        as it turns, like a real page: the half by the spine swings around
@@ -179,7 +190,7 @@
        second half of it; the half by the spine shows the first half. */
     .seg-text {
       position: absolute; top: 0; left: 0; width: 200%;
-      padding: 20px 40px; font-size: 17px; line-height: 20px;
+      padding: 40px 40px 20px; font-size: 17px; line-height: 20px;
       white-space: pre-wrap; color: #222;
     }
     .flipper.right .seg-far .seg-text { transform: translateX(-50%); }
@@ -253,17 +264,21 @@
   {% if saved %}
   <div class="done-banner">Done! Your entry is saved. ✍️</div>
   {% endif %}
+  <div class="done-banner" id="save-banner" hidden>Saved! ✍️</div>
 
   <div class="book" id="book">
-    <div class="page left">
+    <div class="page left" id="page-left">
       <div class="page-head" id="page-head">
         <input id="title-input" type="text" placeholder="title this day..." maxlength="60" value="{{ today_title }}">
         <div id="title-text"></div>
-        <div id="date-text">{{ today_display }}</div>
+        <div id="date-row">
+          <div id="date-text">{{ today_display }}</div>
+          <button id="edit-btn" type="button">Edit the entry</button>
+        </div>
       </div>
       <textarea id="ta-left" placeholder="Start writing...">{{ first_left }}</textarea>
     </div>
-    <div class="page right">
+    <div class="page right" id="page-right">
       <textarea id="ta-right" placeholder="...keep going over here">{{ first_right }}</textarea>
     </div>
     <div class="spine"></div>
@@ -305,6 +320,9 @@
     const prevBtn = document.getElementById("prev-btn");
     const nextBtn = document.getElementById("next-btn");
     const doneBtn = document.getElementById("done-btn");
+    const pageLeftEl = document.getElementById("page-left");
+    const editBtn = document.getElementById("edit-btn");
+    const saveBanner = document.getElementById("save-banner");
     const flipper = document.getElementById("flipper");
     const flipFrontTexts = flipper.querySelectorAll(".seg-face.front .seg-text");
     const flipBackTexts = flipper.querySelectorAll(".seg-face.back .seg-text");
@@ -437,6 +455,7 @@
     if (dayIdx < 0) dayIdx = 0;
     let spread = 0;    // 0 = pages 1-2, 1 = pages 3-4, ...
     let flipping = false;
+    let editingIdx = -1;  // the previous day being edited (-1 = none)
     let pagesByDay = [];  // each day's text, split into pages
 
     // A blank line starts a new page. No writing yet = one blank spread.
@@ -455,10 +474,11 @@
     }
 
     // Copy what is on screen right now into the stored pages, so nothing
-    // is lost when you turn the page. Locked days have nothing to save.
+    // is lost when you turn the page. Locked days have nothing to save,
+    // unless you are editing one.
     function saveCurrent() {
       const day = DAYS[dayIdx];
-      if (!day || !day.editable) return;
+      if (!day || (!day.editable && dayIdx !== editingIdx)) return;
       const pages = pagesFor(dayIdx);
       pages[spread * 2] = taLeft.value;
       pages[spread * 2 + 1] = taRight.value;
@@ -469,11 +489,14 @@
     function render() {
       const day = DAYS[dayIdx];
       const pages = pagesFor(dayIdx);
+      const canEdit = day.editable || dayIdx === editingIdx;
+      const isEditingPrev = dayIdx === editingIdx;
+      saveBanner.hidden = true;
       while (pages.length < spread * 2 + 2) pages.push("");
       taLeft.value = pages[spread * 2] || "";
       taRight.value = pages[spread * 2 + 1] || "";
-      taLeft.readOnly = !day.editable;
-      taRight.readOnly = !day.editable;
+      taLeft.readOnly = !canEdit;
+      taRight.readOnly = !canEdit;
       if (day.future) {
         taLeft.placeholder = "This page unlocks tomorrow.";
         taRight.placeholder = "";
@@ -484,10 +507,13 @@
         taLeft.placeholder = "";
         taRight.placeholder = "";
       }
-      // The date + title only live on the first spread.
+      // The date + title only live on the first spread. Pages without a
+      // title start one line lower (the right page always, the left page
+      // whenever the header is hidden).
       headEl.style.display = spread === 0 ? "" : "none";
+      pageLeftEl.classList.toggle("no-head", spread !== 0);
       dateText.textContent = day.display;
-      if (day.editable) {
+      if (day.editable || isEditingPrev) {
         titleInput.style.display = "block";
         titleText.style.display = "none";
         titleInput.value = day.title || "";
@@ -496,11 +522,21 @@
         titleText.style.display = "block";
         titleText.textContent = day.title || "Untitled";
       }
+      // "Edit the entry" sits next to the date on a previous day.
+      if (!day.editable && !day.future) {
+        editBtn.style.display = "";
+        editBtn.textContent = isEditingPrev ? "Cancel" : "Edit the entry";
+      } else {
+        editBtn.style.display = "none";
+      }
       pageLabel.textContent =
         day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
       prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
-      nextBtn.disabled = !day.editable && spread >= lastSpread(dayIdx);
-      doneBtn.style.display = day.editable ? "" : "none";
+      // Next is only off when there is truly nowhere to go: the first
+      // day in the list (tomorrow) at its last spread.
+      nextBtn.disabled = !canEdit && dayIdx === 0 && spread >= lastSpread(dayIdx);
+      doneBtn.style.display = canEdit ? "" : "none";
+      doneBtn.textContent = isEditingPrev ? "Save this entry" : "Done with today's entry";
       syncCaps();
     }
 
@@ -538,12 +574,15 @@
     function nextPage() {
       if (flipping) return;
       saveCurrent();
+      const day = DAYS[dayIdx];
+      const canEdit = day.editable || dayIdx === editingIdx;
       if (spread < lastSpread(dayIdx)) {
         flipTo(dayIdx, spread + 1, "forward");
-      } else if (DAYS[dayIdx].editable) {
-        // Today: if this spread has writing on it, open a fresh blank
-        // spread to keep going (all writing space, no title or date).
-        // If it's empty, move on to tomorrow's page instead.
+      } else if (canEdit) {
+        // This day is being written on: if this spread has writing on
+        // it, open a fresh blank spread to keep going (all writing
+        // space, no title or date). If it's empty, move on to the next
+        // (newer) day instead.
         const pages = pagesFor(dayIdx);
         const hasWriting = (pages[spread * 2] || "").trim() !== "" ||
                            (pages[spread * 2 + 1] || "").trim() !== "";
@@ -569,11 +608,30 @@
       }
     }
 
-    // Done: gather every page, join them with blank lines, and send it
-    // to the server the same way the old save button did.
+    // "Edit the entry" (next to the date on a previous day): make that
+    // day editable so you can add more. Its pages re-flow just like
+    // today's — no page limit, and tomorrow only shows up after Done.
+    // "Cancel" drops the unsaved changes and goes back to read-only.
+    editBtn.addEventListener("click", () => {
+      if (dayIdx === editingIdx) {
+        editingIdx = -1;
+        pagesByDay[dayIdx] = splitPages(DAYS[dayIdx].content);
+        render();
+      } else {
+        editingIdx = dayIdx;
+        render();
+        focusEnd(taLeft);
+      }
+    });
+
+    // Done: gather every page, join them with blank lines, and save it.
+    // Today saves with a normal form post (the page reloads and shows
+    // Done!). A previous day saves in the background instead, so you
+    // stay on that day.
     doneBtn.addEventListener("click", () => {
       const day = DAYS[dayIdx];
-      if (flipping || !day.editable) return;
+      const isEditingPrev = dayIdx === editingIdx;
+      if (flipping || (!day.editable && !isEditingPrev)) return;
       saveCurrent();
       const content = pagesFor(dayIdx)
         .map((p) => p.trim())
@@ -581,6 +639,27 @@
         .join("\n\n");
       if (!content) {
         alert("Write something first!");
+        return;
+      }
+      if (isEditingPrev) {
+        const body = new FormData();
+        body.append("title", titleInput.value.trim());
+        body.append("content", content);
+        body.append("journal_id", JOURNAL_ID);
+        body.append("entry_date", day.date);
+        fetch("/save", { method: "POST", body })
+          .then((res) => {
+            if (!res.ok) throw new Error("save failed");
+            day.content = content;
+            day.title = titleInput.value.trim();
+            editingIdx = -1;
+            render();
+            saveBanner.hidden = false;
+            setTimeout(() => { saveBanner.hidden = true; }, 3000);
+          })
+          .catch(() => {
+            alert("Couldn't save — check the server is running and try again.");
+          });
         return;
       }
       const form = document.createElement("form");
@@ -707,6 +786,7 @@
       flipper.style.display = "none";
       flipper.className = "flipper";
       flipping = false;
+      editingIdx = -1;
       DAYS.length = 0;
       data.days.forEach((d) => DAYS.push(d));
       JOURNAL_ID = data.id;
