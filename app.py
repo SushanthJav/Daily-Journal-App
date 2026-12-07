@@ -1,4 +1,4 @@
-"""Daily Journal - v13, the book.
+"""Daily Journal - v14, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -15,11 +15,12 @@ old ones later. A previous day's entry can be edited too: "Edit the
 entry" sits next to its date, and saving it puts it back to read-only.
 
 Bullet lists: Ctrl+Shift+8 turns the line the cursor is on into a bullet
-("• "). Enter on a bullet makes a new bullet below it; Enter on an empty
-bullet takes the bullet away. Backspace at the start of a bullet takes
-the bullet away. Tab indents a bullet one level ("  ○ ", then "    ▪ ");
-Shift+Tab outdents it. Bullets are just text, so they save and reload
-like any other writing.
+("● ", big and easy to see). Enter on a bullet makes a new bullet below
+it; Enter on an empty bullet takes the bullet away. Backspace at the
+start of a bullet takes the bullet away. Tab indents a bullet one level
+("    ○ ", then "        ■ ") with a clear, wide indent; Shift+Tab
+outdents it. Bullets are just text, so they save and reload like any
+other writing.
 
 Journals live in a panel on the left: one called "default" to start, and
 you can make more and rename them. The journal you are on has a slim

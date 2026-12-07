@@ -382,9 +382,11 @@
     // ---- Bullet lists ----
     // Ctrl+Shift+8 turns the line the cursor is on into a bullet point.
     // A bullet is just text in the page, so it saves and reloads like
-    // any other writing. Levels: "• " then "  ○ " then "    ▪ ".
-    const BULLET_MARKERS = ["•", "○", "▪"];
-    const BULLET_INDENT = "  ";  // two spaces per level
+    // any other writing. Levels use big, easy-to-see markers with a
+    // clear indent: "● " then "    ○ " then "        ■ ".
+    // (Older "• ", "  ○ ", "    ▪ " bullets are still read, by marker.)
+    const BULLET_MARKERS = ["●", "○", "■"];
+    const BULLET_INDENT = "    ";  // four spaces per level
 
     function bulletPrefix(level) {
       return BULLET_INDENT.repeat(level) + BULLET_MARKERS[level] + " ";
@@ -392,6 +394,8 @@
 
     // The line the cursor is on: where it starts/ends in the textarea,
     // its text, and (if it is a bullet) its level and prefix length.
+    // The level comes from the marker itself, so older bullets with a
+    // narrower indent still read at the right level.
     function lineInfo(ta) {
       const pos = ta.selectionStart;
       const value = ta.value;
@@ -399,10 +403,12 @@
       let end = value.indexOf("\n", pos);
       if (end === -1) end = value.length;
       const text = value.slice(start, end);
-      const m = text.match(/^((?:  )*)(•|○|▪) /);
+      const m = text.match(/^(\s*)(•|●|○|◯|▪|■) /);
       let level = -1, prefixLen = 0;
       if (m) {
-        level = Math.min(Math.floor(m[1].length / 2), 2);
+        const marker = m[2];
+        level = (marker === "•" || marker === "●") ? 0
+              : (marker === "○" || marker === "◯") ? 1 : 2;
         prefixLen = m[0].length;
       }
       return { start, end, text, level, prefixLen, cursor: pos - start };
@@ -431,7 +437,7 @@
       }
     }
 
-    // Tab on a bullet: indent it one level (• -> ○ -> ▪). Shift+Tab
+    // Tab on a bullet: indent it one level (● -> ○ -> ■). Shift+Tab
     // outdents it one level. At the top level, Shift+Tab does nothing.
     function indentBullet(ta, out) {
       const info = lineInfo(ta);
