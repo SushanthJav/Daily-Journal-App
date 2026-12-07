@@ -1,21 +1,23 @@
-"""Daily Journal - v5, the book.
+"""Daily Journal - v8, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 27 lines each
 (25 on the first page, since the title and date take the top two lines),
 handwriting font, two pages open at a time. When a page fills up, keep
 typing and the words flow onto the next page — the book turns the page for
-you. Flip back to read older days. After today's last page comes tomorrow's
-page, with tomorrow's date, locked until it is that day. One entry per day
-per journal: write it, hit Done, read old ones later.
+you, and the page bends as it turns, like a real page, instead of flipping
+like a stiff board. Flip back to read older days. After today's last page
+comes tomorrow's page, with tomorrow's date, locked until it is that day.
+One entry per day per journal: write it, hit Done, read old ones later.
 
 Journals live in a panel on the left: one called "default" to start, and
 you can make more and rename them. A blank line starts a new page. That is
-the only rule.
+the only rule. The panel only closes when you click its arrow.
 
 Run it:
     python app.py
 Then open http://127.0.0.1:5000 in your browser.
 """
+import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -38,6 +40,18 @@ def get_db():
 def display_date(iso_day):
     """'2026-12-06' -> '12 06 26 Sunday', like the top of a journal page."""
     return datetime.strptime(iso_day, "%Y-%m-%d").strftime("%m %d %y %A")
+
+
+def split_pages(content):
+    """Split entry text into pages, the same way the browser does: a
+    blank line starts a new page. Always returns at least two pages,
+    and an even count, so the book opens as a spread."""
+    parts = [] if content.strip() == "" else re.split(r"\n\s*\n", content)
+    while len(parts) < 2:
+        parts.append("")
+    if len(parts) % 2 == 1:
+        parts.append("")
+    return parts
 
 
 def init_db():
@@ -172,11 +186,17 @@ def index():
                 "future": False,
             }
         )
+    # Today's first spread, written into the page itself so the book
+    # already shows your words on the first paint (the browser then
+    # takes over from the same text, so nothing jumps).
+    today_pages = split_pages(today_row["content"] if today_row else "")
     return render_template(
         "index.html",
         journals=journals,
         current_journal=current,
         days=days,
+        first_left=today_pages[0],
+        first_right=today_pages[1],
         saved=request.args.get("saved") == "1",
     )
 

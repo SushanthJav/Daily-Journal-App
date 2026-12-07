@@ -32,12 +32,12 @@
       background: rgba(0, 0, 0, 0.28); border-radius: 12px;
       color: #f5ead9;
     }
-    body.sidebar-open #sidebar { width: 248px; }
+    html.sidebar-open #sidebar { width: 248px; }
     .sidebar-inner {
       width: 220px; padding: 1rem 0.6rem 1rem 1rem;
       opacity: 0; transition: opacity 0.25s ease;
     }
-    body.sidebar-open .sidebar-inner { opacity: 1; }
+    html.sidebar-open .sidebar-inner { opacity: 1; }
     .sidebar-inner h2 { font-size: 1.8rem; margin: 0 0 0.8rem; }
     .journal-row { display: flex; align-items: center; gap: 0.3rem; margin-bottom: 0.4rem; }
     .journal-link {
@@ -72,7 +72,7 @@
       color: #f5ead9; font-size: 1.8rem; font-family: inherit;
       transition: transform 0.45s ease;
     }
-    body.sidebar-open #sidebar-toggle { transform: translateY(-50%) rotate(180deg); }
+    html.sidebar-open #sidebar-toggle { transform: translateY(-50%) rotate(180deg); }
 
     /* the book and everything under it, centered in the space left
        over after the journals panel */
@@ -137,24 +137,52 @@
     }
     .page textarea[readonly] { color: #333; }
 
-    /* the sheet that swings over the spine when a page turns.
-       It has two faces: the page being turned, and the page underneath. */
+    /* the sheet that swings over the spine when a page turns. It bends
+       as it turns, like a real page: the half by the spine swings around
+       the spine, and the outer half curls around a fold in the middle,
+       so the free edge curves instead of staying a straight stiff edge.
+       The corners stay rounded like the book's. */
     .flipper {
       position: absolute; top: 0; bottom: 0; width: 50%; z-index: 5;
       display: none; pointer-events: none; transform-style: preserve-3d;
     }
     .flipper.right { left: 50%; transform-origin: left center; }
     .flipper.left { left: 0; transform-origin: right center; }
-    .flipper.animating { transition: transform 0.7s ease-in-out; }
-    .flipper .face {
+    .flipper.anim-fwd { animation: flip-turn-fwd 0.7s ease-in-out forwards; }
+    .flipper.anim-back { animation: flip-turn-back 0.7s ease-in-out forwards; }
+    .flipper.anim-fwd .seg-far { animation: flip-curl-fwd 0.7s ease-in-out forwards; }
+    .flipper.anim-back .seg-far { animation: flip-curl-back 0.7s ease-in-out forwards; }
+    @keyframes flip-turn-fwd { from { transform: rotateY(0deg); } to { transform: rotateY(-180deg); } }
+    @keyframes flip-turn-back { from { transform: rotateY(0deg); } to { transform: rotateY(180deg); } }
+    @keyframes flip-curl-fwd { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(-55deg); } 100% { transform: rotateY(0deg); } }
+    @keyframes flip-curl-back { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(55deg); } 100% { transform: rotateY(0deg); } }
+    /* the two halves of the turning sheet: the near half by the spine,
+       the far half by the free edge. The far half bends at the fold. */
+    .seg {
+      position: absolute; top: 0; bottom: 0; width: 50%;
+      overflow: hidden; transform-style: preserve-3d;
+    }
+    .flipper.right .seg-near { left: 0; }
+    .flipper.right .seg-far { left: 50%; transform-origin: left center; border-radius: 0 12px 12px 0; }
+    .flipper.left .seg-near { left: 50%; }
+    .flipper.left .seg-far { left: 0; transform-origin: right center; border-radius: 12px 0 0 12px; }
+    .seg-face {
       position: absolute; inset: 0; backface-visibility: hidden;
       background-color: #fdf6e3;
-      padding: 20px 40px; font-size: 17px; line-height: 20px;
-      white-space: pre-wrap; overflow: hidden; color: #222;
     }
-    .flipper.right .face { border-radius: 0 12px 12px 0; }
-    .flipper.left .face { border-radius: 12px 0 0 12px; }
-    .flipper .face.back { transform: rotateY(180deg); }
+    .seg-face.back { transform: rotateY(180deg); }
+    .flipper.right .seg-far .seg-face { border-radius: 0 12px 12px 0; }
+    .flipper.left .seg-far .seg-face { border-radius: 12px 0 0 12px; }
+    /* the writing inside a half: as wide as the whole sheet, so it wraps
+       exactly like the real page. The half by the free edge shows the
+       second half of it; the half by the spine shows the first half. */
+    .seg-text {
+      position: absolute; top: 0; left: 0; width: 200%;
+      padding: 20px 40px; font-size: 17px; line-height: 20px;
+      white-space: pre-wrap; color: #222;
+    }
+    .flipper.right .seg-far .seg-text { transform: translateX(-50%); }
+    .flipper.left .seg-near .seg-text { transform: translateX(-50%); }
 
     /* controls under the book: Previous bottom-left, Next bottom-right */
     .controls {
@@ -181,9 +209,19 @@
         position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
         width: 248px; transform: translateX(-220px); border-radius: 0 12px 12px 0;
       }
-      body.sidebar-open #sidebar { transform: translateX(0); }
+      html.sidebar-open #sidebar { transform: translateX(0); }
     }
   </style>
+  <script>
+    // Put the journals panel in its saved state before the page paints,
+    // so the book does not jump when the page loads. (The arrow is the
+    // only thing that opens or closes it after that.)
+    try {
+      if (localStorage.getItem("journals-open") === "1") {
+        document.documentElement.classList.add("sidebar-open");
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <aside id="sidebar">
@@ -222,15 +260,21 @@
         <div id="title-text"></div>
         <div id="date-text"></div>
       </div>
-      <textarea id="ta-left" placeholder="Start writing..."></textarea>
+      <textarea id="ta-left" placeholder="Start writing...">{{ first_left }}</textarea>
     </div>
     <div class="page right">
-      <textarea id="ta-right" placeholder="...keep going over here"></textarea>
+      <textarea id="ta-right" placeholder="...keep going over here">{{ first_right }}</textarea>
     </div>
     <div class="spine"></div>
     <div class="flipper" id="flipper">
-      <div class="face front"></div>
-      <div class="face back"></div>
+      <div class="seg seg-near">
+        <div class="seg-face front"><div class="seg-text"></div></div>
+        <div class="seg-face back"><div class="seg-text"></div></div>
+      </div>
+      <div class="seg seg-far">
+        <div class="seg-face front"><div class="seg-text"></div></div>
+        <div class="seg-face back"><div class="seg-text"></div></div>
+      </div>
     </div>
   </div>
 
@@ -259,8 +303,8 @@
     const nextBtn = document.getElementById("next-btn");
     const doneBtn = document.getElementById("done-btn");
     const flipper = document.getElementById("flipper");
-    const faceFront = flipper.querySelector(".face.front");
-    const faceBack = flipper.querySelector(".face.back");
+    const flipFrontTexts = flipper.querySelectorAll(".seg-face.front .seg-text");
+    const flipBackTexts = flipper.querySelectorAll(".seg-face.back .seg-text");
     const narrowMQ = window.matchMedia("(max-width: 700px)");
 
     // Each page holds a fixed number of lines and never scrolls. When you
@@ -455,8 +499,11 @@
     }
 
     // Turn one page. dir is "forward" (to the right) or "back" (to the left).
-    // The flipper is a sheet with two faces: the page being turned, and the
-    // page it lands on. The real pages swap underneath, mid-flip.
+    // The flipper is a sheet in two halves: the half by the spine swings
+    // around the spine, and the outer half curls around a fold in the
+    // middle, so the page bends like a real page instead of flipping
+    // like a stiff board. Each half has two faces: the page being turned,
+    // and the page it lands on. The real pages swap underneath, mid-flip.
     function flipTo(newDay, newSpread, dir) {
       if (flipping) return;
       if (narrowMQ.matches) {
@@ -466,22 +513,18 @@
       flipping = true;
       const turningText = dir === "forward" ? taRight.value : taLeft.value;
       const landingText = pagesFor(newDay)[newSpread * 2 + 1] || "";
-      faceFront.textContent = turningText;
-      faceBack.textContent = landingText;
+      flipFrontTexts.forEach((el) => { el.textContent = turningText; });
+      flipBackTexts.forEach((el) => { el.textContent = landingText; });
       flipper.className = "flipper " + (dir === "forward" ? "right" : "left");
       flipper.style.display = "block";
-      flipper.style.transform = "rotateY(0deg)";
       void flipper.offsetWidth;  // make the browser notice the starting spot
-      flipper.classList.add("animating");
-      flipper.style.transform =
-        dir === "forward" ? "rotateY(-180deg)" : "rotateY(180deg)";
+      flipper.classList.add(dir === "forward" ? "anim-fwd" : "anim-back");
       dayIdx = newDay;
       spread = newSpread;
       render();
       setTimeout(() => {
         flipper.style.display = "none";
-        flipper.classList.remove("animating");
-        flipper.style.transform = "";
+        flipper.className = "flipper";
         flipping = false;
       }, 720);
     }
@@ -491,11 +534,21 @@
       saveCurrent();
       if (spread < lastSpread(dayIdx)) {
         flipTo(dayIdx, spread + 1, "forward");
-      } else if (dayIdx > 0) {
-        flipTo(dayIdx - 1, 0, "forward");  // to a newer day (tomorrow)
       } else if (DAYS[dayIdx].editable) {
-        pagesFor(dayIdx).push("", "");  // today: add a fresh blank spread
-        flipTo(dayIdx, spread + 1, "forward");
+        // Today: if this spread has writing on it, open a fresh blank
+        // spread to keep going (all writing space, no title or date).
+        // If it's empty, move on to tomorrow's page instead.
+        const pages = pagesFor(dayIdx);
+        const hasWriting = (pages[spread * 2] || "").trim() !== "" ||
+                           (pages[spread * 2 + 1] || "").trim() !== "";
+        if (hasWriting) {
+          pages.push("", "");
+          flipTo(dayIdx, spread + 1, "forward");
+        } else if (dayIdx > 0) {
+          flipTo(dayIdx - 1, 0, "forward");  // to a newer day (tomorrow)
+        }
+      } else if (dayIdx > 0) {
+        flipTo(dayIdx - 1, 0, "forward");  // to a newer day
       }
       // On a locked day's last spread, Next does nothing.
     }
@@ -548,13 +601,11 @@
 
     // The journals panel on the left: the arrow opens it and pushes the
     // book to the side; the same arrow closes it again. Nothing else
-    // closes it — the choice is remembered, so it stays open across
+    // closes it — the choice is remembered (and applied before the page
+    // paints, by the little script in <head>), so it stays open across
     // page loads until the arrow is clicked.
-    if (localStorage.getItem("journals-open") === "1") {
-      document.body.classList.add("sidebar-open");
-    }
     document.getElementById("sidebar-toggle").addEventListener("click", () => {
-      const open = document.body.classList.toggle("sidebar-open");
+      const open = document.documentElement.classList.toggle("sidebar-open");
       localStorage.setItem("journals-open", open ? "1" : "0");
     });
 
