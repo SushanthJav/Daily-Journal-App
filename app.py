@@ -1,4 +1,4 @@
-"""Daily Journal - v17, the book.
+"""Daily Journal - v18, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -7,7 +7,9 @@ two pages open at a time. Pages without a title start one line lower too,
 so no writing hugs the top edge. When a page fills up, keep typing and
 the words flow onto the next page — the book turns the page for you, and
 the page bends as it turns, like a real page, instead of flipping like a
-stiff board. Flip back to read older days. Write as many pages as you want
+stiff board. Flip back to read older days. When you turn a page, the
+words you were reading stay put until the new page has fully landed
+on top of them — they never vanish the moment you click Next. Write as many pages as you want
 in a day — there is no limit. Tomorrow's page only shows up once today
 has been saved with Done, and it is always just the next day, never
 further ahead. One entry per day per journal: write it, hit Done, read

@@ -706,7 +706,12 @@
     // middle, so the page bends like a real page instead of flipping
     // like a stiff board. Each half has two faces: the page being turned,
     // and the page it lands on. The real pages swap underneath, mid-flip.
-    function flipTo(newDay, newSpread, dir) {
+    // When delayRender is true (a tap on Next/Previous), the real pages
+    // only swap once the sheet has fully landed, so the words you were
+    // reading stay put until the new page has completely covered them.
+    // Overflow flips (while typing) keep the swap instant, because the
+    // typing flow needs the new page's text box right away.
+    function flipTo(newDay, newSpread, dir, delayRender) {
       if (flipping) return;
       if (narrowMQ.matches) {
         dayIdx = newDay; spread = newSpread; render();
@@ -714,7 +719,11 @@
       }
       flipping = true;
       const turningText = dir === "forward" ? taRight.value : taLeft.value;
-      const landingText = pagesFor(newDay)[newSpread * 2 + 1] || "";
+      // The back of the turning sheet is the page it lands on: the new
+      // left page when flipping forward, the new right page when back.
+      const landingText = dir === "forward"
+        ? pagesFor(newDay)[newSpread * 2] || ""
+        : pagesFor(newDay)[newSpread * 2 + 1] || "";
       flipFrontTexts.forEach((el) => { el.textContent = turningText; });
       flipBackTexts.forEach((el) => { el.textContent = landingText; });
       flipper.className = "flipper " + (dir === "forward" ? "right" : "left");
@@ -723,8 +732,9 @@
       flipper.classList.add(dir === "forward" ? "anim-fwd" : "anim-back");
       dayIdx = newDay;
       spread = newSpread;
-      render();
+      if (!delayRender) render();
       setTimeout(() => {
+        if (delayRender) render();
         flipper.style.display = "none";
         flipper.className = "flipper";
         flipping = false;
@@ -737,7 +747,7 @@
       const day = DAYS[dayIdx];
       const canEdit = day.editable || dayIdx === editingIdx;
       if (spread < lastSpread(dayIdx)) {
-        flipTo(dayIdx, spread + 1, "forward");
+        flipTo(dayIdx, spread + 1, "forward", true);
       } else if (canEdit) {
         // This day is being written on: if this spread has writing on
         // it, open a fresh blank spread to keep going (all writing
@@ -748,12 +758,12 @@
                            (pages[spread * 2 + 1] || "").trim() !== "";
         if (hasWriting) {
           pages.push("", "");
-          flipTo(dayIdx, spread + 1, "forward");
+          flipTo(dayIdx, spread + 1, "forward", true);
         } else if (dayIdx > 0) {
-          flipTo(dayIdx - 1, 0, "forward");  // to a newer day (tomorrow)
+          flipTo(dayIdx - 1, 0, "forward", true);  // to a newer day (tomorrow)
         }
       } else if (dayIdx > 0) {
-        flipTo(dayIdx - 1, 0, "forward");  // to a newer day
+        flipTo(dayIdx - 1, 0, "forward", true);  // to a newer day
       }
       // On a locked day's last spread, Next does nothing.
     }
@@ -762,9 +772,9 @@
       if (flipping) return;
       saveCurrent();
       if (spread > 0) {
-        flipTo(dayIdx, spread - 1, "back");
+        flipTo(dayIdx, spread - 1, "back", true);
       } else if (dayIdx < DAYS.length - 1) {
-        flipTo(dayIdx + 1, lastSpread(dayIdx + 1), "back");  // to an older day
+        flipTo(dayIdx + 1, lastSpread(dayIdx + 1), "back", true);  // to an older day
       }
     }
 
