@@ -21,18 +21,19 @@
       padding: 0.6rem 1.2rem; font-size: 1.6rem; margin-bottom: 1rem;
     }
 
-    /* the book: two dot-grid pages, open like a real book */
+    /* the book: two lined pages, open like a real book.
+       27 lines per page, 20px per line, no scrolling inside a page. */
     .book {
       position: relative; display: flex; width: min(920px, 96vw);
       perspective: 2000px; border-radius: 12px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
     }
     .page {
-      flex: 1; height: 560px; padding: 24px 22px;
+      flex: 1; height: 580px; padding: 20px 22px;
       display: flex; flex-direction: column;
-      background-color: #fffef7;
-      background-image: radial-gradient(circle, #c3cfdb 1.1px, transparent 1.3px);
-      background-size: 26px 26px;
+      background-color: #fdf6e3;
+      background-image: linear-gradient(transparent 19px, rgba(100, 140, 190, 0.5) 19px, rgba(100, 140, 190, 0.5) 20px);
+      background-size: 100% 20px;
     }
     .page.left {
       border-radius: 12px 0 0 12px;
@@ -43,20 +44,33 @@
       border-radius: 0 12px 12px 0;
       box-shadow: inset 20px 0 28px -20px rgba(0, 0, 0, 0.4);
     }
-    .page-head { margin-bottom: 6px; }
+    /* the dark fold down the middle, like a real book's spine */
+    .spine {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 72px;
+      transform: translateX(-50%); z-index: 4; pointer-events: none;
+      background: linear-gradient(90deg,
+        transparent,
+        rgba(70, 45, 20, 0.14) 30%,
+        rgba(70, 45, 20, 0.32) 50%,
+        rgba(70, 45, 20, 0.14) 70%,
+        transparent);
+    }
+    .page-head { height: 20px; margin-bottom: 0; }
     .highlight {
-      background: #ffd9c0; padding: 2px 8px; border-radius: 3px;
-      font-size: 1.7rem; font-weight: 600; line-height: 1.4;
+      background: #ffd9c0; padding: 0 8px; border-radius: 3px;
+      font-size: 18px; font-weight: 600; line-height: 20px;
     }
     #title-input {
-      font: inherit; font-size: 1.7rem; font-weight: 600;
+      font: inherit; font-size: 18px; font-weight: 600; line-height: 20px;
+      height: 20px; box-sizing: border-box;
       background: transparent; border: none; outline: none;
       border-bottom: 2px dashed #d8a077; width: 9em; color: inherit;
     }
     .page textarea {
       flex: 1; width: 100%; min-height: 0;
       border: none; outline: none; resize: none; background: transparent;
-      font-family: 'Caveat', cursive; font-size: 1.65rem; line-height: 2rem;
+      overflow: hidden;  /* a page never scrolls: when it's full, flip */
+      font-family: 'Caveat', cursive; font-size: 17px; line-height: 20px;
       color: #222; padding: 0 4px;
     }
     .page textarea[readonly] { color: #333; }
@@ -72,18 +86,21 @@
     .flipper.animating { transition: transform 0.7s ease-in-out; }
     .flipper .face {
       position: absolute; inset: 0; backface-visibility: hidden;
-      background-color: #fffef7;
-      background-image: radial-gradient(circle, #c3cfdb 1.1px, transparent 1.3px);
-      background-size: 26px 26px;
-      padding: 24px 22px; font-size: 1.65rem; line-height: 2rem;
+      background-color: #fdf6e3;
+      background-image: linear-gradient(transparent 19px, rgba(100, 140, 190, 0.5) 19px, rgba(100, 140, 190, 0.5) 20px);
+      background-size: 100% 20px;
+      padding: 20px 22px; font-size: 17px; line-height: 20px;
       white-space: pre-wrap; overflow: hidden; color: #222;
     }
     .flipper.right .face { border-radius: 0 12px 12px 0; }
     .flipper.left .face { border-radius: 12px 0 0 12px; }
     .flipper .face.back { transform: rotateY(180deg); }
 
-    /* controls under the book */
-    .controls { display: flex; align-items: center; gap: 1rem; margin: 1.2rem 0 0.6rem; }
+    /* controls under the book: Previous bottom-left, Next bottom-right */
+    .controls {
+      display: flex; align-items: center; justify-content: space-between;
+      width: min(920px, 96vw); margin: 1.2rem 0 0.6rem;
+    }
     .controls button, .done-btn, .entry-row button {
       font-family: 'Caveat', cursive; font-size: 1.4rem; cursor: pointer;
       border: none; border-radius: 10px; padding: 0.35rem 1rem;
@@ -135,6 +152,7 @@
     <div class="page right">
       <textarea id="ta-right" placeholder="...keep going over here"></textarea>
     </div>
+    <div class="spine"></div>
     <div class="flipper" id="flipper">
       <div class="face front"></div>
       <div class="face back"></div>
@@ -147,7 +165,7 @@
     <button id="next-btn" type="button">Next →</button>
   </div>
   <button class="done-btn" id="done-btn" type="button">Done with today's entry</button>
-  <p class="hint">A blank line starts a new page. Flip back to read older days.</p>
+  <p class="hint">Each page holds 27 lines — when it's full, flip to the next one. A blank line starts a new page. Flip back to read older days.</p>
 
   <h2 class="list-title">All entries</h2>
   <div id="entry-list"></div>
@@ -170,6 +188,35 @@
     const faceFront = flipper.querySelector(".face.front");
     const faceBack = flipper.querySelector(".face.back");
     const narrowMQ = window.matchMedia("(max-width: 700px)");
+
+    // Each page holds a fixed number of lines and never scrolls. When you
+    // type past the bottom line, the extra bit is undone, so you flip to a
+    // fresh page instead. Deleting always works.
+    const cap = { left: "", right: "" };
+    function watchCap(ta, key) {
+      ta.addEventListener("input", () => {
+        if (ta.value.length < cap[key].length) {
+          cap[key] = ta.value;  // deleting is always fine
+          return;
+        }
+        if (ta.scrollHeight > ta.clientHeight + 2) {
+          const pos = ta.selectionStart;
+          ta.value = cap[key];
+          ta.setSelectionRange(
+            Math.min(pos, cap[key].length),
+            Math.min(pos, cap[key].length)
+          );
+        } else {
+          cap[key] = ta.value;
+        }
+      });
+    }
+    watchCap(taLeft, "left");
+    watchCap(taRight, "right");
+    function syncCaps() {
+      cap.left = taLeft.value;
+      cap.right = taRight.value;
+    }
 
     let dayIdx = 0;    // 0 = today, 1 = yesterday, 2 = the day before...
     let spread = 0;    // 0 = pages 1-2, 1 = pages 3-4, ...
@@ -226,6 +273,7 @@
       prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
       nextBtn.disabled = !day.editable && spread >= lastSpread(dayIdx);
       doneBtn.style.display = dayIdx === 0 ? "" : "none";
+      syncCaps();
     }
 
     // Turn one page. dir is "forward" (to the right) or "back" (to the left).

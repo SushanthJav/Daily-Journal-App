@@ -3,8 +3,11 @@
 A daily journal that looks like a paper book. Open it every day, write what
 happened, save it, flip back and read old days later.
 
-The book opens on today: two dot-grid pages side by side, date and title at
+The book opens on today: two lined pages side by side, date and title at
 the top of the first page (the title is yours to name), handwriting font.
+Each page holds 27 lines and never scrolls — when a page is full, flip to
+the next one. Previous sits at the bottom left, Next at the bottom right,
+and a dark fold runs down the middle like a real book's spine.
 Keep writing across as many pages as you want — **Next** turns the page with
 a flip, **Previous** goes back. **Previous** from today's first page takes
 you to yesterday, and older days before that, read-only. **Done with today's
