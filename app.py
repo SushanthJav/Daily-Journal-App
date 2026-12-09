@@ -1,4 +1,4 @@
-"""Daily Journal - v22, the book.
+"""Daily Journal - v23, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -43,7 +43,17 @@ closes when you click its arrow.
 Run it:
     python app.py
 Then open http://127.0.0.1:5000 in your browser.
+
+v23: the app can also live online. If the DATABASE_URL setting is
+there (a Postgres address, like the one Supabase gives you), the app
+talks to that database instead of the journal.db file on your laptop.
+If DATABASE_URL is not set, nothing changes: it still uses the local
+file, exactly like before. That way the same code runs on your laptop
+(python app.py) and on a host like Render (which starts it with
+gunicorn instead). The database words are the same in both places;
+only the little ? markers in the questions become %s for Postgres.
 """
+import os
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -54,11 +64,39 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for
 APP_DIR = Path(__file__).parent
 DB_PATH = APP_DIR / "journal.db"
 
+# Where the entries live. On your laptop there is no DATABASE_URL, so the
+# app uses the journal.db file, like always. On Render you set
+# DATABASE_URL to the Supabase connection string, and the app uses that
+# database instead — that is what keeps entries safe when the host
+# restarts, because the host's own files get wiped on redeploy.
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_POSTGRES = bool(DATABASE_URL)
+
 app = Flask(__name__)
 
 
+def _ph(sql):
+    """Swap ? markers for %s when talking to Postgres.
+
+    The two databases ask questions almost the same way, except SQLite
+    marks a blank with ? and Postgres marks it with %s. The questions
+    themselves never contain a ? or a %, so a plain swap is safe.
+    """
+    return sql.replace("?", "%s") if USE_POSTGRES else sql
+
+
 def get_db():
-    """Open a connection to the SQLite database file."""
+    """Open a connection to the database.
+
+    SQLite on your laptop (a file), Postgres online (an address).
+    Either way you get a connection whose rows you read with
+    row["content"], and a `with` block saves your work when it ends.
+    """
+    if USE_POSTGRES:
+        import psycopg
+        from psycopg.rows import dict_row
+
+        return psycopg.connect(DATABASE_URL, row_factory=dict_row)
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row  # lets us use row["content"] instead of row[1]
     return conn
@@ -88,8 +126,48 @@ def init_db():
     column, and a journals table if they are missing, and rebuilds the
     entries table once so one entry per day is per journal (not per day
     across all journals). Nothing already written is lost.
+
+    Online (Postgres) the database starts empty, so it just creates the
+    two tables and the "default" journal. The laptop-file fixes below
+    (PRAGMA, the rebuild) only make sense for SQLite, so they only run
+    there.
     """
     with get_db() as conn:
+        if USE_POSTGRES:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS entries (
+                    id SERIAL PRIMARY KEY,
+                    entry_date TEXT NOT NULL,
+                    journal_id INTEGER NOT NULL DEFAULT 1,
+                    title TEXT NOT NULL DEFAULT '',
+                    content TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                    UNIQUE(entry_date, journal_id)
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS journals (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+                """
+            )
+            conn.execute(
+                "INSERT INTO journals (id, name) VALUES (1, 'default') "
+                "ON CONFLICT (id) DO NOTHING"
+            )
+            # The "default" journal above took id 1 by hand, so point the
+            # auto-numbering past it, or the next new journal would try
+            # to take id 1 again and crash.
+            conn.execute(
+                "SELECT setval(pg_get_serial_sequence('journals', 'id'), "
+                "(SELECT MAX(id) FROM journals))"
+            )
+            return
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS entries (
@@ -173,8 +251,10 @@ def load_journal(journal_id):
         if not any(j["id"] == journal_id for j in journals):
             journal_id = 1
         rows = conn.execute(
-            "SELECT entry_date, title, content FROM entries "
-            "WHERE journal_id = ? ORDER BY entry_date DESC",
+            _ph(
+                "SELECT entry_date, title, content FROM entries "
+                "WHERE journal_id = ? ORDER BY entry_date DESC"
+            ),
             (journal_id,),
         ).fetchall()
     current = next(j for j in journals if j["id"] == journal_id)
@@ -275,18 +355,20 @@ def save():
     if content:
         with get_db() as conn:
             exists = conn.execute(
-                "SELECT 1 FROM journals WHERE id = ?", (journal_id,)
+                _ph("SELECT 1 FROM journals WHERE id = ?"), (journal_id,)
             ).fetchone()
             if not exists:
                 journal_id = 1
             conn.execute(
-                """
-                INSERT INTO entries (entry_date, journal_id, title, content)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT(entry_date, journal_id) DO UPDATE SET
-                    title = excluded.title,
-                    content = excluded.content
-                """,
+                _ph(
+                    """
+                    INSERT INTO entries (entry_date, journal_id, title, content)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(entry_date, journal_id) DO UPDATE SET
+                        title = excluded.title,
+                        content = excluded.content
+                    """
+                ),
                 (entry_date, journal_id, title, content),
             )
     return redirect(url_for("index", journal=journal_id, saved="1"))
@@ -298,10 +380,21 @@ def create_journal():
     name = request.form.get("name", "").strip()
     with get_db() as conn:
         if not name:
-            count = conn.execute("SELECT COUNT(*) FROM journals").fetchone()[0]
+            count = conn.execute(
+                "SELECT COUNT(*) AS total FROM journals"
+            ).fetchone()["total"]
             name = f"Journal {count + 1}"
-        cur = conn.execute("INSERT INTO journals (name) VALUES (?)", (name,))
-        new_id = cur.lastrowid
+        if USE_POSTGRES:
+            # Postgres has no lastrowid, so ask it to hand back the id.
+            new_id = conn.execute(
+                _ph("INSERT INTO journals (name) VALUES (?) RETURNING id"),
+                (name,),
+            ).fetchone()["id"]
+        else:
+            cur = conn.execute(
+                "INSERT INTO journals (name) VALUES (?)", (name,)
+            )
+            new_id = cur.lastrowid
     return redirect(url_for("index", journal=new_id))
 
 
@@ -312,7 +405,7 @@ def rename_journal(jid):
     if name:
         with get_db() as conn:
             conn.execute(
-                "UPDATE journals SET name = ? WHERE id = ?", (name, jid)
+                _ph("UPDATE journals SET name = ? WHERE id = ?"), (name, jid)
             )
     return redirect(url_for("index", journal=jid))
 

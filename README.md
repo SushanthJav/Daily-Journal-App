@@ -79,6 +79,27 @@ python app.py
 
 Then open http://127.0.0.1:5000 in your browser.
 
+## Online (Render + Supabase) — v23
+
+The same code also runs on the internet, so you can open it from your
+phone when you are away from your laptop.
+
+- The entries live in a Supabase Postgres database instead of the
+  `journal.db` file. The app picks which one to use from the
+  `DATABASE_URL` setting: if it is there, it talks to Postgres; if it
+  is not there, it uses the file on your laptop, exactly like before.
+  So `python app.py` on your laptop still works the same way.
+- On Render, the app is started with gunicorn instead of `python
+  app.py`: build command `pip install -r requirements.txt`, start
+  command `gunicorn app:app --bind 0.0.0.0:$PORT`, Free plan, and one
+  environment variable, `DATABASE_URL`, pasted with the Supabase
+  connection string (use the Session pooler one, since Render connects
+  over IPv4 and the direct connection is IPv6-only). Every push to
+  GitHub redeploys it automatically.
+- The two databases ask questions almost the same way, except SQLite
+  marks a blank with `?` and Postgres with `%s` — the app swaps those
+  with a small `_ph()` helper, so the rest of the code never notices.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
@@ -96,7 +117,9 @@ Then open http://127.0.0.1:5000 in your browser.
   - Entries live in `journal.db`, a SQLite database — one file on your
     computer, no separate database server to install. The `title` column
     was added later; `init_db` adds it to older databases automatically
-    so nothing already written is lost.
+    so nothing already written is lost. Online, the same entries live in
+    Supabase Postgres instead (see "Online" above); `init_db` creates
+    the same two tables there the first time the app starts.
 - `templates/index.html` — the page you see: the book, the flip animation,
   and the journals panel on the left. The `{{ }}` bits are placeholders
   Flask fills in with real data (today's date, your entries, your journals).
@@ -107,7 +130,9 @@ Then open http://127.0.0.1:5000 in your browser.
     lands on). The half by the spine swings around the spine while the
     outer half curls around a fold in the middle, so the page bends like
     a real page. The real pages swap underneath, mid-flip.
-- `requirements.txt` — the Python packages the app needs (just Flask for now).
+- `requirements.txt` — the Python packages the app needs: Flask, plus
+  gunicorn (the server that runs the app online) and psycopg (the
+  Postgres driver for the online database).
 
 ## What's next
 
