@@ -1,4 +1,4 @@
-"""Daily Journal - v23, the book.
+"""Daily Journal - v24, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -52,6 +52,10 @@ file, exactly like before. That way the same code runs on your laptop
 (python app.py) and on a host like Render (which starts it with
 gunicorn instead). The database words are the same in both places;
 only the little ? markers in the questions become %s for Postgres.
+
+v24: the journal name at the top of the page is now red. This was a
+small test of the loop: fix the code, push it to GitHub, and Render
+redeploys the site by itself.
 """
 import os
 import re

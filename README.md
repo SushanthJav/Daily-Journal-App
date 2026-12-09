@@ -100,6 +100,10 @@ phone when you are away from your laptop.
   marks a blank with `?` and Postgres with `%s` — the app swaps those
   with a small `_ph()` helper, so the rest of the code never notices.
 
+v24: the journal name at the top of the page is now red — a small test
+of the loop, where a push to GitHub makes Render redeploy the site by
+itself.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
