@@ -104,6 +104,9 @@ v24: the journal name at the top of the page is now red — a small test
 of the loop, where a push to GitHub makes Render redeploy the site by
 itself.
 
+v25: the journal name is back to the cream shade it had before
+(#f5ead9) — the red was only a test.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

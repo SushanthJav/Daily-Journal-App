@@ -1,4 +1,4 @@
-"""Daily Journal - v24, the book.
+"""Daily Journal - v25, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -56,6 +56,9 @@ only the little ? markers in the questions become %s for Postgres.
 v24: the journal name at the top of the page is now red. This was a
 small test of the loop: fix the code, push it to GitHub, and Render
 redeploys the site by itself.
+
+v25: the journal name is back to the cream shade it had before
+(#f5ead9) — the red was only a test.
 """
 import os
 import re
