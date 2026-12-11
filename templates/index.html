@@ -359,7 +359,8 @@
 
     // Each page holds a fixed number of lines and never scrolls. When you
     // type past the bottom line, the extra words flow onto the next page
-    // instead (and the page turns for you). Deleting always works.
+    // instead (and the page turns for you). Deleting pulls the words
+    // after it back up, so the pages stay full and flowing.
     const cap = { left: "", right: "" };
     let lastGoodTitle = "";
 
@@ -387,7 +388,8 @@
           return;
         }
         if (ta.value.length < cap[key].length) {
-          cap[key] = ta.value;  // deleting is always fine
+          cap[key] = ta.value;  // deleting is always fine — and the
+          pullUp(ta, key);      // words after it flow back up to fill the gap
           return;
         }
         if (ta.scrollHeight <= ta.clientHeight + 2) {
@@ -583,6 +585,74 @@
     function focusEnd(ta) {
       ta.focus();
       ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+
+    // The two text boxes on screen, from the stored pages — used after
+    // a page is taken out, so the box on screen shows the page that
+    // slid up into its place.
+    function syncVisiblePages() {
+      const pages = pagesFor(dayIdx);
+      taLeft.value = pages[spread * 2] || "";
+      taRight.value = pages[spread * 2 + 1] || "";
+    }
+
+    // Pull words up from the next page(s) to fill this page — the
+    // mirror of carryOverflow. When you delete from a page, the
+    // writing after it flows back up instead of leaving a gap you
+    // would have to fix by copying words over by hand. Takes as much
+    // as fits (the same binary-search trick carryOverflow uses, in
+    // reverse), and a page that empties is taken out, so the page
+    // after it slides up into its place. Only ever runs for today,
+    // or the previous day you are editing. Never runs mid-turn.
+    function pullUp(ta, key) {
+      if (flipping) return;
+      saveCurrent();
+      const pages = pagesFor(dayIdx);
+      const idx = spread * 2 + (key === "left" ? 0 : 1);
+      const cursor = ta.selectionStart;
+      let guard = 0;
+      while (guard++ < 30) {
+        if (ta.scrollHeight > ta.clientHeight + 2) break;  // this page is full
+        const nextIdx = idx + 1;
+        if (nextIdx >= pages.length) break;
+        const nextText = pages[nextIdx] || "";
+        if (!nextText) {
+          // The next page is empty: take it out so the page after it
+          // slides up into its place, then keep pulling from there.
+          pages.splice(nextIdx, 1);
+          syncVisiblePages();
+          continue;
+        }
+        // Binary search: the longest start of the next page that still
+        // fits on this page. The join is seamless — the next page's
+        // words just continue where this page left off.
+        const base = ta.value;
+        let lo = 0, hi = nextText.length;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          ta.value = base + nextText.slice(0, mid);
+          if (ta.scrollHeight <= ta.clientHeight + 2) lo = mid; else hi = mid - 1;
+        }
+        if (lo === 0) { ta.value = base; break; }  // not even one more character fits
+        ta.value = base + nextText.slice(0, lo);
+        pages[idx] = ta.value;
+        const rest = nextText.slice(lo);
+        pages[nextIdx] = rest;
+        if (rest === "") {
+          pages.splice(nextIdx, 1);
+          syncVisiblePages();
+        } else if (nextIdx === spread * 2) {
+          taLeft.value = rest;
+        } else if (nextIdx === spread * 2 + 1) {
+          taRight.value = rest;
+        }
+      }
+      // The pulled-up words land after the cursor, at the end of the
+      // page, so put the cursor back where the deletion left it.
+      const pos = Math.min(cursor, ta.value.length);
+      ta.setSelectionRange(pos, pos);
+      syncCaps();
+      saveCurrent();
     }
 
     // Move to the next page and focus it. From the left page that just

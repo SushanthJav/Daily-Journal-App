@@ -1,4 +1,4 @@
-"""Daily Journal - v26, the book.
+"""Daily Journal - v27, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -73,6 +73,13 @@ longer bold — the font is already thick on its own, and asking the
 browser to fake bold would blur the letters. The bullet dots (● ○ ■)
 are not in this font, so they still come from the system font, like
 they did with Caveat.
+
+v27: deleting from a page now pulls the words after it back up, so
+the pages stay full and flowing — before, deleting left a gap and you
+had to copy words over from the next page by hand. It takes as much
+as fits (the same binary-search trick the typing overflow uses, in
+reverse), and a page that empties is taken out so the page after it
+slides up into its place.
 """
 import os
 import re

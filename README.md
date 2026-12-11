@@ -121,6 +121,13 @@ browser to fake bold would blur the letters. The bullet dots (● ○ ■)
 are not in this font, so they still come from the system font, like
 they did with Caveat.
 
+v27: deleting from a page now pulls the words after it back up, so
+the pages stay full and flowing — before, deleting left a gap and you
+had to copy words over from the next page by hand. It takes as much
+as fits (the same binary-search trick the typing overflow uses, in
+reverse), and a page that empties is taken out so the page after it
+slides up into its place.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
