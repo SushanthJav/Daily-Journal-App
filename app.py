@@ -1,4 +1,4 @@
-"""Daily Journal - v25, the book.
+"""Daily Journal - v26, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -59,6 +59,20 @@ redeploys the site by itself.
 
 v25: the journal name is back to the cream shade it had before
 (#f5ead9) — the red was only a test.
+
+v26: the writing on the pages — title, date, and page text — now uses
+the Naturalist font (by FreshTypeINK, free for personal use), which
+looks much closer to real handwriting than Caveat. It is not on
+Google Fonts, so it is embedded in the page itself as base64 inside
+the @font-face rule — the font file is binary, and the GitHub push
+tool only takes text files, so embedding keeps the font with the code
+instead of a separate file. Everything around the book (journal names
+in the panel, Previous/Next, the page label, Done) still uses Caveat.
+Naturalist only comes in one weight, so the title and date are no
+longer bold — the font is already thick on its own, and asking the
+browser to fake bold would blur the letters. The bullet dots (● ○ ■)
+are not in this font, so they still come from the system font, like
+they did with Caveat.
 """
 import os
 import re
