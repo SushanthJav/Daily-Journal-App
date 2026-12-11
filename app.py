@@ -1,4 +1,4 @@
-"""Daily Journal - v27, the book.
+"""Daily Journal - v28, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -80,6 +80,14 @@ had to copy words over from the next page by hand. It takes as much
 as fits (the same binary-search trick the typing overflow uses, in
 reverse), and a page that empties is taken out so the page after it
 slides up into its place.
+
+v28: words never split across pages anymore — if a word doesn't fit
+on a page, the whole word moves to the next page instead of being cut
+in half ("tut" | "oring"). Works both ways: typing past the bottom of
+a page moves the whole word over, and deleting pulls whole words back
+up (and finishes a word that was split by an earlier version). A giant
+spaceless run like a pasted link still splits by characters, the way a
+browser would, so the pages keep flowing.
 """
 import os
 import re

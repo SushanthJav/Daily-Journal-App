@@ -571,9 +571,26 @@
           cur.ta.value = before + remaining.slice(0, mid);
           if (cur.ta.scrollHeight <= cur.ta.clientHeight + 2) lo = mid; else hi = mid - 1;
         }
-        cur.ta.value = before + remaining.slice(0, lo);
+        // Words never split across pages: if the cut would land in the
+        // middle of a word, move the whole word to the next page instead
+        // — even if the word started on this page.
+        let keep = before + remaining.slice(0, lo);
+        let moved = remaining.slice(lo);
+        if (lo < remaining.length) {
+          const cutIsClean = /\s/.test(remaining[lo]) || /\s/.test(remaining[lo - 1]);
+          if (!cutIsClean) {
+            const lastSpace = Math.max(keep.lastIndexOf(" "), keep.lastIndexOf("\n"));
+            if (lastSpace >= 0) {
+              moved = keep.slice(lastSpace + 1) + moved;
+              keep = keep.slice(0, lastSpace + 1);
+            }
+            // No space at all: one giant word fills the whole page, so
+            // keep the character split rather than dropping any text.
+          }
+        }
+        cur.ta.value = keep;
         cap[cur.key] = cur.ta.value;
-        remaining = remaining.slice(lo);
+        remaining = moved;
         if (!remaining) { focusEnd(cur.ta); return; }
         if (flipping) return;  // a turn is already in progress; drop the rest
         const next = advanceOnePage(cur.key);
@@ -633,10 +650,33 @@
           ta.value = base + nextText.slice(0, mid);
           if (ta.scrollHeight <= ta.clientHeight + 2) lo = mid; else hi = mid - 1;
         }
-        if (lo === 0) { ta.value = base; break; }  // not even one more character fits
-        ta.value = base + nextText.slice(0, lo);
+        // Words never split: if the cut would land in the middle of a
+        // word, back off to the last space so only whole words move up.
+        // (If this page ends mid-word, this also finishes that word
+        // first, since the space after it sits inside what we take.)
+        let take = lo;
+        if (take > 0 && take < nextText.length) {
+          const cutIsClean = /\s/.test(nextText[take]) || /\s/.test(nextText[take - 1]);
+          if (!cutIsClean) {
+            const slice = nextText.slice(0, take);
+            const lastSpace = Math.max(slice.lastIndexOf(" "), slice.lastIndexOf("\n"));
+            if (lastSpace >= 0) {
+              take = lastSpace + 1;
+            } else {
+              // No word boundary in reach: if the next "word" is a giant
+              // spaceless run (a pasted link or blob, longer than any
+              // normal word), split it the way a browser would — otherwise
+              // leave a normal word whole on the next page.
+              const firstSpace = nextText.search(/\s/);
+              const wordLen = firstSpace === -1 ? nextText.length : firstSpace;
+              take = wordLen > 200 ? lo : 0;
+            }
+          }
+        }
+        if (take === 0) { ta.value = base; break; }  // no whole word fits
+        ta.value = base + nextText.slice(0, take);
         pages[idx] = ta.value;
-        const rest = nextText.slice(lo);
+        const rest = nextText.slice(take);
         pages[nextIdx] = rest;
         if (rest === "") {
           pages.splice(nextIdx, 1);

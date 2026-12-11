@@ -128,6 +128,14 @@ as fits (the same binary-search trick the typing overflow uses, in
 reverse), and a page that empties is taken out so the page after it
 slides up into its place.
 
+v28: words never split across pages anymore — if a word doesn't fit
+on a page, the whole word moves to the next page instead of being cut
+in half ("tut" | "oring"). Works both ways: typing past the bottom of
+a page moves the whole word over, and deleting pulls whole words back
+up (and finishes a word that was split by an earlier version). A giant
+spaceless run like a pasted link still splits by characters, the way a
+browser would, so the pages keep flowing.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
