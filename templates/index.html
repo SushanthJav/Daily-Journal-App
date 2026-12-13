@@ -1416,7 +1416,11 @@
     function updateCalTitle() {
       const pitch = calPitch();
       if (!(pitch > 0) || !calStart) return;
-      calTopRow = Math.max(0, Math.floor(calScroll.scrollTop / pitch));
+      // Round, not floor: snapped scroll positions sit exactly
+      // on row boundaries, but the browser's fractional scroll
+      // offset can land a hair under the boundary, and floor
+      // would then name the previous row (title one row late).
+      calTopRow = Math.max(0, Math.round(calScroll.scrollTop / pitch));
       // The title names the month of the topmost row's last
       // day: the moment a new month's 1st reaches the top row,
       // that row's last day is in the new month, and the title

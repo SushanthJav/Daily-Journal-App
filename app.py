@@ -1,4 +1,4 @@
-"""Daily Journal - v39, the book.
+"""Daily Journal - v40, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -202,6 +202,13 @@ box, the title flips, and the calendar opens on the current
 month. The panel is also sticky, so it stays on screen while
 the page scrolls on short windows, and scrolling inside the
 calendar no longer chains to the page at the range's end.
+
+v40: the month title flipped one row late on the live site
+(opening on the previous month's name with the current
+month's dates dulled). The top-row calculation used floor on
+a fractional scroll offset that can land a hair under the
+row boundary; it now rounds to the nearest row, so the title
+flips exactly when a month's 1st reaches the top row.
 """
 import os
 import re

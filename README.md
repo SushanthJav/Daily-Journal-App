@@ -203,6 +203,11 @@ cursor over the calendar scrolls the dates, cursor outside
 scrolls the page. The panel also sticks in place while the
 page scrolls.
 
+v40: the month title was flipping one row late (the calendar
+opened saying November with December's dates dulled). A
+rounding fix makes the title flip exactly when a month's 1st
+reaches the top row.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
