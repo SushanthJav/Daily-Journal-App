@@ -166,6 +166,11 @@ stretches to the bottom of it. Spacing is even throughout: the
 same gap between every panel section, week rows of equal height,
 and the same small gap between every calendar cell.
 
+v33: the panel is 280px wide, and the space around the book is
+even: the gap between the panel and the book's left side always
+matches the gap between the book's right side and the edge of
+the page.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

@@ -1,4 +1,4 @@
-"""Daily Journal - v32, the book.
+"""Daily Journal - v33, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -132,6 +132,15 @@ in a column with the same 1rem gap between each, and inside the
 calendar the week rows are all the same height with the same 4px
 gap everywhere — each day stays a round cell, centered in its
 row. The phone drawer matches the new width.
+
+v33: the panel is a little narrower again (280px) and the space
+around the book is now truly even. The page puts the same 1rem
+gap between the panel and the book's area as the 1rem padding at
+its right edge, and the book centers in the space that's left —
+so the gap between the panel and the book's left side always
+equals the gap between the book's right side and the edge of
+the page. The book also caps at the width of its area instead
+of 96vw, so it can never crowd the panel on a narrower window.
 """
 import os
 import re
