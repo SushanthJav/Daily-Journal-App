@@ -208,6 +208,10 @@ opened saying November with December's dates dulled). A
 rounding fix makes the title flip exactly when a month's 1st
 reaches the top row.
 
+v41: today's peach highlight is now perfectly centered in
+its cell, and the Journals panel scrolls up with the page
+instead of staying pinned in place.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

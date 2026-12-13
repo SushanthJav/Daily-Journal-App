@@ -1,4 +1,4 @@
-"""Daily Journal - v40, the book.
+"""Daily Journal - v41, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -209,6 +209,13 @@ month's dates dulled). The top-row calculation used floor on
 a fractional scroll offset that can land a hair under the
 row boundary; it now rounds to the nearest row, so the title
 flips exactly when a month's 1st reaches the top row.
+
+v41: two polish fixes from Sushanth's screenshot. Today's
+peach highlight sat off-center; it is now drawn by a centered
+pseudo-element circle, dead-center in its cell. And the
+Journals panel no longer sticks in place while the page
+scrolls — it scrolls up with everything else (the height cap
+that bounds the calendar stays).
 """
 import os
 import re
