@@ -232,12 +232,29 @@ day — its entry if it has one, or a blank page with a
 "Write this entry" button if it doesn't, so missed days
 can be filled in. Future dates stay locked.
 
+v49: the app opens on a dashboard home page now (the book
+moved to /journal; old /?journal= links still work). The
+dashboard is piece 1 of the wellness-hub redesign:
+futuristic warm-amber glass widget cards on a bento grid —
+different sizes, always tiling flush. Cards so far:
+today's entry, journal streak ring, entries this month,
+total words, and a quote from a past entry. "Edit layout"
+lets you drag cards around and cycle each card's size; the
+layout is remembered in the browser. The book page has a
+home icon in the top-right corner to get back. Water,
+training, mood, and food cards come in later pieces, and
+the book's dark re-skin is still to come.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
-  - `GET /` (`index`) opens the book on today, with every older day loaded
-    behind it so you can flip back and read them. Tomorrow's page is only
-    in there once today has been saved with Done.
+  - `GET /` (`dashboard`) shows the home dashboard: journal
+    cards computed from the saved entries by `dashboard_stats`
+    (streak, month count, word totals, a random past-entry
+    quote, today's status). `GET /journal` (`index`) opens the
+    book on today, with every older day loaded behind it so you
+    can flip back and read them. Tomorrow's page is only in
+    there once today has been saved with Done.
   - `GET /api/journal/<id>` (`journal_data`) returns one journal's days as
     JSON, so clicking a journal swaps the book in place without reloading
     the page.

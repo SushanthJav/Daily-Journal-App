@@ -1,4 +1,4 @@
-"""Daily Journal - v48, the book.
+"""Daily Journal - v49, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -262,8 +262,25 @@ in. The blank day only becomes a real entry (and earns its
 calendar dot) when saved; leaving it still empty drops it.
 Future dates stay locked and dimmed. Calendar clicks now
 also keep whatever is on screen before switching days.
+
+v49: the app opens on a dashboard home page now, and the
+book lives at /journal. The dashboard is the first piece of
+Sushanth's wellness-hub redesign: futuristic warm-amber
+glass widget cards on a bento grid — different sizes, but
+always tiling flush with even gaps. This first piece has
+the journal cards only (writing-streak ring, entries this
+month, total words, a quote from a past entry, and a today
+card that opens the book); water, training, mood, and
+food cards come in later pieces. An Edit layout mode lets
+you drag cards into a new order and cycle each card's size
+(1x1, 2x1, 1x2, 2x2 grid units); the layout is remembered
+in the browser. The book itself is unchanged for now —
+its dark futuristic re-skin is a later piece. Old links
+like /?journal=2 still work: they hop over to the book.
 """
+import calendar as _calendar
 import os
+import random
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -533,9 +550,121 @@ def load_journal(journal_id):
     return journals, current, days, today_row
 
 
+def dashboard_stats():
+    """The numbers behind the dashboard's journal cards.
+
+    Everything comes from the entries already saved — no new
+    tables. A "writing day" is a day with at least one entry in
+    any journal. The streak counts writing days in a row ending
+    today, or ending yesterday if today is not written yet (the
+    streak is still alive until the day ends).
+    """
+    today = date.today()
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT e.entry_date, e.title, e.content, j.name AS journal_name "
+            "FROM entries e JOIN journals j ON j.id = e.journal_id "
+            "ORDER BY e.entry_date DESC"
+        ).fetchall()
+    writing_days = sorted({row["entry_date"] for row in rows})
+    day_set = set(writing_days)
+
+    def iso(d):
+        return d.isoformat()
+
+    streak = 0
+    cursor = today if iso(today) in day_set else today - timedelta(days=1)
+    while iso(cursor) in day_set:
+        streak += 1
+        cursor -= timedelta(days=1)
+
+    longest = 0
+    run = 0
+    prev = None
+    for day_iso in writing_days:
+        day = datetime.strptime(day_iso, "%Y-%m-%d").date()
+        run = run + 1 if prev is not None and (day - prev).days == 1 else 1
+        longest = max(longest, run)
+        prev = day
+
+    month_prefix = today.strftime("%Y-%m")
+    month_days = sum(1 for d in writing_days if d.startswith(month_prefix))
+    days_in_month = _calendar.monthrange(today.year, today.month)[1]
+
+    total_words = sum(len(row["content"].split()) for row in rows)
+    total_entries = len(rows)
+    avg_words = round(total_words / total_entries) if total_entries else 0
+
+    quote = None
+    past_rows = [r for r in rows if r["entry_date"] < iso(today)] or rows
+    if past_rows:
+        pick = random.choice(past_rows)
+        line = ""
+        for raw in pick["content"].splitlines():
+            cleaned = raw.strip().lstrip("●○■").strip()
+            if cleaned:
+                line = cleaned
+                break
+        if len(line) > 140:
+            line = line[:137].rstrip() + "…"
+        quote = {
+            "text": line,
+            "date": datetime.strptime(pick["entry_date"], "%Y-%m-%d").strftime(
+                "%b %-d, %Y"
+            )
+            if os.name != "nt"
+            else datetime.strptime(pick["entry_date"], "%Y-%m-%d").strftime(
+                "%b %d, %Y"
+            ),
+            "journal": pick["journal_name"],
+        }
+
+    today_preview = ""
+    for row in rows:
+        if row["entry_date"] == iso(today):
+            for raw in row["content"].splitlines():
+                cleaned = raw.strip().lstrip("●○■").strip()
+                if cleaned:
+                    today_preview = cleaned
+                    break
+            if today_preview:
+                break
+    if len(today_preview) > 160:
+        today_preview = today_preview[:157].rstrip() + "…"
+
+    return {
+        "today_preview": today_preview,
+        "streak": streak,
+        "streak_goal": 30,
+        "longest_streak": longest,
+        "month_days": month_days,
+        "days_in_month": days_in_month,
+        "month_pct": round(100 * month_days / days_in_month) if days_in_month else 0,
+        "month_name": today.strftime("%B %Y"),
+        "total_words": total_words,
+        "total_entries": total_entries,
+        "avg_words": avg_words,
+        "quote": quote,
+        "today_written": iso(today) in day_set,
+        "today_display": display_date(iso(today)),
+    }
+
+
 @app.route("/", methods=["GET"])
+def dashboard():
+    """Home page: the wellness dashboard.
+
+    Old book links (/?journal=2) still work — they hop over to
+    the book at /journal with the same journal open.
+    """
+    if "journal" in request.args:
+        return redirect(url_for("index", journal=request.args.get("journal")))
+    return render_template("dashboard.html", stats=dashboard_stats())
+
+
+@app.route("/journal", methods=["GET"])
 def index():
-    """Home page: the book, opened on today, and the list of journals."""
+    """The book, opened on today, and the list of journals."""
     today = date.today().isoformat()
     try:
         journal_id = int(request.args.get("journal", "1"))

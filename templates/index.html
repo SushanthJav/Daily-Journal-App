@@ -37,7 +37,17 @@
       column-gap: 1rem;
     }
     h1 { color: #f5ead9; font-size: 2.6rem; margin: 0 0 1rem; font-weight: 700; }
+    #home-link {
+      position: fixed; top: 1rem; right: 1rem; z-index: 60;
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      color: #f5ead9; background: rgba(70, 52, 36, 0.55);
+      border: 1px solid rgba(245, 234, 217, 0.25);
+      backdrop-filter: blur(6px); text-decoration: none;
+    }
+    #home-link:hover { background: rgba(70, 52, 36, 0.8); }
     .done-banner {
+
       background: #dff0d8; color: #2f6b2f; border-radius: 10px;
       padding: 0.6rem 1.2rem; font-size: 1.6rem; margin-bottom: 1rem;
     }
@@ -415,13 +425,16 @@
   </script>
 </head>
 <body>
+  <a id="home-link" href="/" title="Back to the dashboard home" aria-label="Home">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+  </a>
   <aside id="sidebar">
     <div class="sidebar-inner">
       <h2>Journals</h2>
       <div class="journal-list">
         {% for j in journals %}
         <div class="journal-row" data-id="{{ j.id }}">
-          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}" data-id="{{ j.id }}" title="Double-click to rename">{{ j.name }}</a>
+          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/journal?journal={{ j.id }}" data-id="{{ j.id }}" title="Double-click to rename">{{ j.name }}</a>
           <form class="rename-form" action="/journal/{{ j.id }}/rename" method="post" hidden>
             <input name="name" value="{{ j.name }}" maxlength="40">
           </form>
@@ -1330,7 +1343,7 @@
       document.querySelectorAll(".journal-link").forEach((a) => {
         a.classList.toggle("active", a === link);
       });
-      history.pushState({}, "", "/?journal=" + data.id);
+      history.pushState({}, "", "/journal?journal=" + data.id);
       render();
     }
     document.querySelectorAll(".journal-link").forEach((link) => {
