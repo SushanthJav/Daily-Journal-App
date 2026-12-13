@@ -161,6 +161,11 @@ open in the book gets a ring. Click a dotted day (or today) to
 open it in the book; the arrows flip months, never past the
 current one.
 
+v32: the journals panel is wider (320px) and the calendar
+stretches to the bottom of it. Spacing is even throughout: the
+same gap between every panel section, week rows of equal height,
+and the same small gap between every calendar cell.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

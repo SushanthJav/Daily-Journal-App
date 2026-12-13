@@ -1,4 +1,4 @@
-"""Daily Journal - v31, the book.
+"""Daily Journal - v32, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -124,6 +124,14 @@ arrows flip months, never past the current one. The calendar's
 "today" is the book's today (the editable day), so the two always
 agree, and it redraws whenever the book does — page turns,
 journal switches, and saves included.
+
+v32: the journals panel is wider (320px open, up from 248px) so
+the calendar fits comfortably, and the calendar now stretches
+all the way to the bottom of the panel. The panel's sections sit
+in a column with the same 1rem gap between each, and inside the
+calendar the week rows are all the same height with the same 4px
+gap everywhere — each day stays a round cell, centered in its
+row. The phone drawer matches the new width.
 """
 import os
 import re
