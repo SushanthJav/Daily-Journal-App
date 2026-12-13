@@ -1,4 +1,4 @@
-"""Daily Journal - v46, the book.
+"""Daily Journal - v47, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -250,6 +250,9 @@ edge as a distance going left from the origin), loads both
 font weights explicitly before re-centering, and temporarily
 reports the raw ink metrics in the page title so the fix can
 be verified from outside.
+
+v47: removes the temporary diagnostic; the ink-centering
+fix stays.
 """
 import os
 import re

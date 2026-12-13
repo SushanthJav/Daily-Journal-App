@@ -1462,37 +1462,6 @@
             "translateX(" + (-calInkOffset(el.textContent, 400, px)).toFixed(2) + "px)";
         });
       }
-      calDiag(nums);
-    }
-    // Temporary diagnostic (v46): report raw ink metrics and
-    // whether the nudge moved today's number box, via the page
-    // title so it can be read back from outside the browser.
-    function calDiag(nums) {
-      try {
-        const px = 16.8;
-        const met = (label, w) => {
-          calMeasureCtx.font = w + " " + px + "px Caveat, cursive";
-          const m = calMeasureCtx.measureText(label);
-          return label + ":W" + m.width.toFixed(1) +
-            ",L" + m.actualBoundingBoxLeft.toFixed(1) +
-            ",R" + m.actualBoundingBoxRight.toFixed(1);
-        };
-        let t = "none", dx = "na";
-        const todayNum = calGrid.querySelector(".cal-day.today .cal-num");
-        if (todayNum) {
-          t = todayNum.style.transform || "none";
-          const nr = todayNum.getBoundingClientRect();
-          const br = todayNum.parentElement.getBoundingClientRect();
-          dx = ((nr.left + nr.right) / 2 - (br.left + br.right) / 2).toFixed(2);
-        }
-        const fc = document.fonts && document.fonts.check
-          ? (document.fonts.check("700 16.8px Caveat") ? "1" : "0") : "?";
-        document.title = "DIAG n=" + nums.length + " f700=" + fc +
-          " " + met("13", 700) + " " + met("7", 400) +
-          " " + met("28", 400) + " t=" + t + " dx=" + dx;
-      } catch (e) {
-        document.title = "DIAG error " + e.message;
-      }
     }
     function buildWeek(sunday, prepend) {
       const cells = [];
