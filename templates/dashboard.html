@@ -21,26 +21,33 @@
     min-height: 100vh; padding: 0 1.2rem 2.4rem;
   }
   header.top {
-    display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
-    max-width: 1180px; margin: 0 auto; padding: 1rem 0 0.9rem;
-    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+    max-width: 1180px; margin: 0 auto; padding: 1.1rem 0 0.2rem;
   }
-  .brand { font-size: 1.05rem; font-weight: 650; letter-spacing: 0.01em; }
-  nav.tabs { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+  .brand { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.02em; }
+  .brand span { color: #ffb45e; }
+  nav.tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-left: auto; }
   nav.tabs a, nav.tabs span {
-    font-size: 0.95rem; color: var(--ink-dim); text-decoration: none;
-    padding: 0.25rem 0; border-bottom: 2px solid transparent;
+    padding: 0.38rem 0.95rem; border-radius: 999px; font-size: 0.92rem;
+    color: var(--ink-dim); text-decoration: none;
+    border: 1px solid var(--line);
+    background: var(--panel);
   }
-  nav.tabs a.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+  nav.tabs a.active {
+    color: #2a1806; font-weight: 600;
+    background: linear-gradient(135deg, #ffc46b, #ff9a3d);
+    border-color: transparent;
+  }
   nav.tabs a:hover { color: var(--ink); }
-  nav.tabs span.soon { opacity: 0.5; cursor: default; }
+  nav.tabs span.soon { opacity: 0.45; cursor: default; }
   .edit-toggle {
-    margin-left: auto; padding: 0.42rem 1rem; border-radius: 8px;
+    margin-left: 0.4rem; padding: 0.38rem 0.95rem; border-radius: 999px;
     font-size: 0.92rem; cursor: pointer; color: var(--ink);
-    border: 1px solid var(--line); background: var(--panel);
+    border: 1px dashed #4a4a54;
+    background: var(--panel);
   }
-  .edit-toggle:hover { border-color: #45454e; }
-  .edit-toggle.on { background: var(--ink); color: #111114; font-weight: 600; }
+  .edit-toggle:hover { border-color: #5c5c66; }
+  .edit-toggle.on { background: linear-gradient(135deg, #ffc46b, #ff9a3d); color: #2a1806; border-style: solid; border-color: transparent; font-weight: 600; }
 
   /* Widget tray: only visible in edit mode. Drag a chip onto the
      grid (or tap it) to add that widget to the home screen. */
@@ -152,7 +159,7 @@
 </head>
 <body>
 <header class="top">
-  <div class="brand">Daily Journal</div>
+  <div class="brand">Daily <span>Journal</span></div>
   <nav class="tabs">
     <a class="active" href="/">Dashboard</a>
     <a href="/journal">Journal</a>

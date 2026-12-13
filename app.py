@@ -1,4 +1,4 @@
-"""Daily Journal - v50, the book (and now a dashboard).
+"""Daily Journal - v51, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -277,6 +277,20 @@ you drag cards into a new order and cycle each card's size
 in the browser. The book itself is unchanged for now —
 its dark futuristic re-skin is a later piece. Old links
 like /?journal=2 still work: they hop over to the book.
+
+v50: the dashboard frame went plain and neutral (the
+all-amber page looked too AI-generated); only the journal
+widgets keep the amber glass theme, flatter. Edit layout
+gained a widget tray: drag or tap tray widgets to add
+them, an x button removes a card back to the tray, and
+cards resize by dragging their corner (rectangles and
+squares only, 1-4 wide, 1-2 tall). New optional widgets:
+this week, longest streak, total entries. Total words
+starts hidden in the tray.
+
+v51: the top bar went back to the v49 pill tabs (brand
+with the amber "Journal", pill tabs pushed right, dashed
+Edit layout pill) on v50's neutral frame.
 """
 import calendar as _calendar
 import os

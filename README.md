@@ -254,6 +254,10 @@ their corner (rectangles and squares only, snapping to the
 grid). New optional widgets: this week, longest streak,
 and total entries; total words starts hidden in the tray.
 
+v51: the top bar went back to the v49 pill tabs — brand
+with the amber "Journal", pill tabs on the right, dashed
+Edit layout pill — on v50's plain neutral frame.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
