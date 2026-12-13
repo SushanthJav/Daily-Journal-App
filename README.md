@@ -265,6 +265,10 @@ remove, add, rearrange, and resize — resizing is dragging
 a card's bottom-right corner, bigger or smaller. Done (or
 Esc) finishes.
 
+v53: the edit controls look like iOS's now — delete is a
+gray minus circle on the card's top-left corner, and the
+resize grip is a curved pill on the bottom-right corner.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

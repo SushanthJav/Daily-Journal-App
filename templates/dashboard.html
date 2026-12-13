@@ -117,13 +117,20 @@
   /* Edit mode controls */
   .grid.editing .card { cursor: grab; outline: 1.5px dashed rgba(242, 242, 244, 0.5); outline-offset: -5px; }
   .grid.editing .card.dragging { opacity: 0.55; cursor: grabbing; }
+  /* iOS-style delete: gray circle with a minus, sitting on
+     the card's top-left corner. */
   .del-btn {
-    position: absolute; top: 0.55rem; right: 0.55rem; z-index: 3;
-    width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
-    border: 1px solid rgba(255, 238, 205, 0.45);
-    background: rgba(30, 18, 4, 0.6); color: #ffe9c4; font-size: 0.95rem;
+    position: absolute; top: -11px; left: -11px; z-index: 4;
+    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+    border: none; background: #8e8e96;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
     display: none; align-items: center; justify-content: center;
+    padding: 0;
   }
+  .del-btn::before {
+    content: ""; width: 13px; height: 3px; border-radius: 2px; background: #fff;
+  }
+  .del-btn:hover { background: #a4a4ac; }
   .grid.editing .del-btn { display: flex; }
   /* iOS-style jiggle while editing */
   @keyframes jiggle {
@@ -142,16 +149,15 @@
     font-size: 0.92rem; font-weight: 600; cursor: pointer; color: #2a1806;
     border: none; background: linear-gradient(135deg, #ffc46b, #ff9a3d);
   }
+  /* iOS-style resize: a curved pill hugging the bottom-right
+     corner. The 44px box is the grab area. */
   .resize-handle {
-    position: absolute; right: 5px; bottom: 5px; z-index: 3;
-    width: 30px; height: 30px; cursor: nwse-resize; display: none;
-    border-radius: 9px; touch-action: none;
-    background:
-      linear-gradient(135deg, transparent 55%, rgba(255, 238, 205, 0.9) 56%, rgba(255, 238, 205, 0.9) 62%, transparent 63%),
-      linear-gradient(135deg, transparent 72%, rgba(255, 238, 205, 0.9) 73%, rgba(255, 238, 205, 0.9) 79%, transparent 80%),
-      rgba(30, 18, 4, 0.55);
-    border: 1px solid rgba(255, 238, 205, 0.45);
+    position: absolute; right: -7px; bottom: -7px; z-index: 4;
+    width: 44px; height: 44px; cursor: nwse-resize; display: none;
+    touch-action: none;
   }
+  .resize-handle svg { display: block; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
+  .grid.editing .card { overflow: visible; }
   .grid.editing .resize-handle { display: block; }
   .hint { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.9rem; display: none; }
   .hint.on { display: block; }
@@ -189,8 +195,8 @@
 
 <div class="grid" id="grid">
   <a class="card journal terra s2x1" data-card="today" data-name="Today's entry" data-size="2x1" href="/journal">
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>today's entry</h2>
     <div class="sub">{{ stats.today_display }}</div>
     <div class="spacer"></div>
@@ -204,8 +210,8 @@
   </a>
 
   <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>journal streak</h2>
     <div class="spacer"></div>
     <div class="ring-wrap">
@@ -224,8 +230,8 @@
   </div>
 
   <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>entries this month</h2>
     <div class="big"><b>{{ stats.month_days }}</b> / {{ stats.days_in_month }}</div>
     <div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div>
@@ -234,8 +240,8 @@
 
   {% if stats.quote %}
   <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal">
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>from your journal</h2>
     <div class="quote-text">“{{ stats.quote.text }}”</div>
     <div class="quote-meta">— {{ stats.quote.date }} · {{ stats.quote.journal }}</div>
@@ -245,39 +251,39 @@
   {% endif %}
 
   <div class="card journal brown" data-card="words" data-name="Total words" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>total words</h2>
     <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
     <div class="sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
   </div>
 
   <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>this week</h2>
     <div class="big"><b>{{ stats.week_days }}</b> / 7</div>
     <div class="sub">days written this week</div>
   </div>
 
   <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>longest streak</h2>
     <div class="big"><b>{{ stats.longest_streak }}</b></div>
     <div class="sub">days in a row, best ever</div>
   </div>
 
   <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget">✕</button>
-    <span class="resize-handle" title="Drag to resize"></span>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>total entries</h2>
     <div class="big"><b>{{ stats.total_entries }}</b></div>
     <div class="sub">entries written so far</div>
   </div>
 </div>
 
-<p class="hint" id="hint">Drag cards to rearrange · ✕ removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · Done or Esc to finish. Your home screen is remembered on this device.</p>
+<p class="hint" id="hint">Drag cards to rearrange · the − button removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · Done or Esc to finish. Your home screen is remembered on this device.</p>
 <p class="edit-tip" id="edit-tip">Double-click (or long-press) any widget to edit your home screen.</p>
 
 <script>
@@ -330,7 +336,7 @@
     chips.innerHTML = "";
     const hidden = cards().filter(c => c.hidden);
     if (!hidden.length) {
-      chips.innerHTML = '<span class="empty">Every widget is on your home screen. Remove one with its ✕ to see it here.</span>';
+      chips.innerHTML = '<span class="empty">Every widget is on your home screen. Remove one with its − button to see it here.</span>';
       return;
     }
     hidden.forEach(c => {
