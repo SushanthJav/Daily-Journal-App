@@ -258,6 +258,13 @@ v51: the top bar went back to the v49 pill tabs — brand
 with the amber "Journal", pill tabs on the right, dashed
 Edit layout pill — on v50's plain neutral frame.
 
+v52: editing works like iOS now. No more Edit layout
+button: double-click (or long-press) any widget and the
+cards start jiggling, the widget tray opens, and you can
+remove, add, rearrange, and resize — resizing is dragging
+a card's bottom-right corner, bigger or smaller. Done (or
+Esc) finishes.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

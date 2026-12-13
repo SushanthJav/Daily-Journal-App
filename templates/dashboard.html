@@ -40,14 +40,6 @@
   }
   nav.tabs a:hover { color: var(--ink); }
   nav.tabs span.soon { opacity: 0.45; cursor: default; }
-  .edit-toggle {
-    margin-left: 0.4rem; padding: 0.38rem 0.95rem; border-radius: 999px;
-    font-size: 0.92rem; cursor: pointer; color: var(--ink);
-    border: 1px dashed #4a4a54;
-    background: var(--panel);
-  }
-  .edit-toggle:hover { border-color: #5c5c66; }
-  .edit-toggle.on { background: linear-gradient(135deg, #ffc46b, #ff9a3d); color: #2a1806; border-style: solid; border-color: transparent; font-weight: 600; }
 
   /* Widget tray: only visible in edit mode. Drag a chip onto the
      grid (or tap it) to add that widget to the home screen. */
@@ -125,26 +117,46 @@
   /* Edit mode controls */
   .grid.editing .card { cursor: grab; outline: 1.5px dashed rgba(242, 242, 244, 0.5); outline-offset: -5px; }
   .grid.editing .card.dragging { opacity: 0.55; cursor: grabbing; }
-  .del-btn, .size-btn {
-    position: absolute; top: 0.55rem; z-index: 3;
+  .del-btn {
+    position: absolute; top: 0.55rem; right: 0.55rem; z-index: 3;
     width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
     border: 1px solid rgba(255, 238, 205, 0.45);
     background: rgba(30, 18, 4, 0.6); color: #ffe9c4; font-size: 0.95rem;
     display: none; align-items: center; justify-content: center;
   }
-  .del-btn { right: 0.55rem; }
-  .size-btn { right: 2.5rem; }
-  .grid.editing .del-btn, .grid.editing .size-btn { display: flex; }
+  .grid.editing .del-btn { display: flex; }
+  /* iOS-style jiggle while editing */
+  @keyframes jiggle {
+    from { transform: rotate(-0.7deg) translateY(0.5px); }
+    to   { transform: rotate(0.7deg) translateY(-0.5px); }
+  }
+  .grid.editing .card { animation: jiggle 0.26s ease-in-out infinite alternate; }
+  .grid.editing .card:nth-child(2n) { animation-delay: -0.09s; }
+  .grid.editing .card:nth-child(3n) { animation-delay: -0.17s; }
+  .grid.editing .card:nth-child(4n) { animation-delay: -0.05s; }
+  .grid.editing .card.dragging, .grid.editing .card.resizing { animation: none; }
+  .tray-head { display: flex; align-items: center; gap: 1rem; }
+  .tray-head h3 { margin: 0; }
+  .done-btn {
+    margin-left: auto; padding: 0.4rem 1.1rem; border-radius: 999px;
+    font-size: 0.92rem; font-weight: 600; cursor: pointer; color: #2a1806;
+    border: none; background: linear-gradient(135deg, #ffc46b, #ff9a3d);
+  }
   .resize-handle {
-    position: absolute; right: 4px; bottom: 4px; z-index: 3;
-    width: 22px; height: 22px; cursor: nwse-resize; display: none;
-    border-right: 3px solid rgba(255, 238, 205, 0.75);
-    border-bottom: 3px solid rgba(255, 238, 205, 0.75);
-    border-bottom-right-radius: 12px; touch-action: none;
+    position: absolute; right: 5px; bottom: 5px; z-index: 3;
+    width: 30px; height: 30px; cursor: nwse-resize; display: none;
+    border-radius: 9px; touch-action: none;
+    background:
+      linear-gradient(135deg, transparent 55%, rgba(255, 238, 205, 0.9) 56%, rgba(255, 238, 205, 0.9) 62%, transparent 63%),
+      linear-gradient(135deg, transparent 72%, rgba(255, 238, 205, 0.9) 73%, rgba(255, 238, 205, 0.9) 79%, transparent 80%),
+      rgba(30, 18, 4, 0.55);
+    border: 1px solid rgba(255, 238, 205, 0.45);
   }
   .grid.editing .resize-handle { display: block; }
   .hint { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.9rem; display: none; }
   .hint.on { display: block; }
+  .edit-tip { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.88rem; opacity: 0.75; }
+  .grid.editing ~ .edit-tip { display: none; }
 
   @media (max-width: 920px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
@@ -168,17 +180,15 @@
     <span class="soon" title="Coming in a later piece">Mood</span>
     <span class="soon" title="Coming later">Analytics</span>
   </nav>
-  <button class="edit-toggle" id="edit-toggle" type="button">Edit layout</button>
 </header>
 
 <div class="tray" id="tray">
-  <h3>Widgets — drag onto the home screen, or tap to add</h3>
+  <div class="tray-head"><h3>Widgets — drag onto the home screen, or tap to add</h3><button class="done-btn" id="done-btn" type="button">Done</button></div>
   <div class="chips" id="chips"></div>
 </div>
 
 <div class="grid" id="grid">
   <a class="card journal terra s2x1" data-card="today" data-name="Today's entry" data-size="2x1" href="/journal">
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>today's entry</h2>
@@ -194,7 +204,6 @@
   </a>
 
   <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>journal streak</h2>
@@ -215,7 +224,6 @@
   </div>
 
   <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>entries this month</h2>
@@ -226,7 +234,6 @@
 
   {% if stats.quote %}
   <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal">
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>from your journal</h2>
@@ -238,7 +245,6 @@
   {% endif %}
 
   <div class="card journal brown" data-card="words" data-name="Total words" data-size="1x1" hidden>
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>total words</h2>
@@ -247,7 +253,6 @@
   </div>
 
   <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>this week</h2>
@@ -256,7 +261,6 @@
   </div>
 
   <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>longest streak</h2>
@@ -265,7 +269,6 @@
   </div>
 
   <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
-    <button class="size-btn" type="button" title="Change size">⤢</button>
     <button class="del-btn" type="button" title="Remove widget">✕</button>
     <span class="resize-handle" title="Drag to resize"></span>
     <h2>total entries</h2>
@@ -274,13 +277,14 @@
   </div>
 </div>
 
-<p class="hint" id="hint">Drag cards to rearrange · ✕ removes a card (it goes back to the tray) · drag a card's bottom-right corner to resize it, or tap ⤢ · drag widgets from the tray above to add them. Your home screen is remembered on this device.</p>
+<p class="hint" id="hint">Drag cards to rearrange · ✕ removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · Done or Esc to finish. Your home screen is remembered on this device.</p>
+<p class="edit-tip" id="edit-tip">Double-click (or long-press) any widget to edit your home screen.</p>
 
 <script>
   const grid = document.getElementById("grid");
   const tray = document.getElementById("tray");
   const chips = document.getElementById("chips");
-  const toggle = document.getElementById("edit-toggle");
+  const doneBtn = document.getElementById("done-btn");
   const hint = document.getElementById("hint");
   const SIZES = ["1x1", "2x1", "1x2", "2x2", "3x1", "4x1", "3x2", "4x2"];
   const KEY = "dash-layout-v2";
@@ -304,7 +308,6 @@
     let layout = null;
     try { layout = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
     if (!layout) {
-      // Migrate a v49 layout (array of {id, size}) if one exists.
       try {
         const old = JSON.parse(localStorage.getItem("dash-layout-v1") || "null");
         if (Array.isArray(old)) {
@@ -356,36 +359,72 @@
   loadLayout();
   renderTray();
 
+  // Edit mode: double-click (or long-press) any widget to enter.
+  // Cards jiggle iOS-style; Done or Esc exits. There is no
+  // permanent Edit button anymore.
   let editing = false;
-  toggle.addEventListener("click", () => {
-    editing = !editing;
-    grid.classList.toggle("editing", editing);
-    tray.classList.toggle("on", editing);
-    hint.classList.toggle("on", editing);
-    toggle.classList.toggle("on", editing);
-    toggle.textContent = editing ? "Done" : "Edit layout";
-    cards().forEach(c => { c.draggable = editing; });
-    if (editing) renderTray(); else saveLayout();
+  function enterEdit() {
+    if (editing) return;
+    editing = true;
+    grid.classList.add("editing");
+    tray.classList.add("on");
+    hint.classList.add("on");
+    cards().forEach(c => { c.draggable = true; });
+    renderTray();
+  }
+  function exitEdit() {
+    if (!editing) return;
+    editing = false;
+    grid.classList.remove("editing");
+    tray.classList.remove("on");
+    hint.classList.remove("on");
+    cards().forEach(c => { c.draggable = false; });
+    saveLayout();
+  }
+  doneBtn.addEventListener("click", exitEdit);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
+  grid.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".card")) { e.preventDefault(); enterEdit(); }
   });
 
+  // Link cards (today, quote) normally navigate on click. Hold
+  // navigation for a beat so a double-click can enter edit mode
+  // instead of opening the book.
+  let navTimer = null;
   grid.addEventListener("click", (e) => {
-    if (!editing) return;
-    e.preventDefault();
-    const del = e.target.closest(".del-btn");
-    if (del) {
-      const card = del.closest(".card");
-      card.hidden = true;
-      renderTray();
-      saveLayout();
+    if (editing) {
+      e.preventDefault();
+      const del = e.target.closest(".del-btn");
+      if (del) {
+        del.closest(".card").hidden = true;
+        renderTray();
+        saveLayout();
+      }
       return;
     }
-    const btn = e.target.closest(".size-btn");
-    if (btn) {
-      const card = btn.closest(".card");
-      applySize(card, SIZES[(SIZES.indexOf(card.dataset.size) + 1) % SIZES.length]);
-      saveLayout();
+    const link = e.target.closest("a.card");
+    if (link) {
+      e.preventDefault();
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => { window.location.href = link.getAttribute("href"); }, 280);
     }
   });
+  grid.addEventListener("dblclick", () => clearTimeout(navTimer));
+
+  // Long-press a widget to enter edit mode (like iOS).
+  let pressTimer = null, pressStart = null;
+  grid.addEventListener("pointerdown", (e) => {
+    if (editing || !e.target.closest(".card")) return;
+    pressStart = { x: e.clientX, y: e.clientY };
+    pressTimer = setTimeout(() => { clearTimeout(navTimer); enterEdit(); }, 550);
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 10) {
+      clearTimeout(pressTimer); pressStart = null;
+    }
+  });
+  ["pointerup", "pointercancel"].forEach(ev =>
+    grid.addEventListener(ev, () => { clearTimeout(pressTimer); pressStart = null; }));
 
   let dragged = null, fromTray = false;
   grid.addEventListener("dragstart", (e) => {
@@ -415,12 +454,18 @@
     if (fromTray && dragged) showCard(dragged.dataset.card, null);
   });
 
-  // Corner-drag resize: snaps to grid rectangles (1-4 wide, 1-2 tall).
+  // Corner-drag resize: grab the bottom-right grip and drag
+  // bigger or smaller; the card snaps to grid rectangles
+  // (1-4 wide, 1-2 tall). HTML5 dragging is switched off on
+  // the card during the resize so it can't steal the pointer.
   grid.addEventListener("pointerdown", (e) => {
     const handle = e.target.closest(".resize-handle");
     if (!handle || !editing) return;
     e.preventDefault();
+    e.stopPropagation();
     const card = handle.closest(".card");
+    card.draggable = false;
+    card.classList.add("resizing");
     const startRect = card.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
     const gap = 14, rowH = 168;
@@ -433,6 +478,8 @@
     function onUp() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      card.classList.remove("resizing");
+      card.draggable = editing;
       saveLayout();
     }
     window.addEventListener("pointermove", onMove);

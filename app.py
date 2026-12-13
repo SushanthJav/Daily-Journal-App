@@ -1,4 +1,4 @@
-"""Daily Journal - v51, the book (and now a dashboard).
+"""Daily Journal - v52, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -291,6 +291,13 @@ starts hidden in the tray.
 v51: the top bar went back to the v49 pill tabs (brand
 with the amber "Journal", pill tabs pushed right, dashed
 Edit layout pill) on v50's neutral frame.
+
+v52: editing feels like iOS now. The Edit layout button
+is gone: double-click (or long-press) any widget to enter
+edit mode, where the cards jiggle gently, the tray opens,
+and a Done button (or Esc) exits. The resize button is
+gone too: drag a card's bottom-right corner grip bigger
+or smaller and it snaps to the grid.
 """
 import calendar as _calendar
 import os
