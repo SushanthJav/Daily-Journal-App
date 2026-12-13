@@ -70,14 +70,10 @@
       position: absolute; left: 0; top: 0.4rem; bottom: 0.4rem; width: 5px;
       background: #d9a066; border-radius: 3px;
     }
-    .rename-btn {
-      background: transparent; border: none; cursor: pointer; color: #d8cbb8;
-      font-size: 1.2rem; padding: 0.2rem 0.4rem; flex-shrink: 0;
-    }
-    .rename-btn:hover { color: #fff; }
     /* The minus button deletes a journal (after asking first). It
-       sits next to the rename pencil and only shows while there is
-       more than one journal — the last one cannot be deleted. */
+       sits at the right edge of the journal's row and only shows
+       while there is more than one journal — the last one cannot
+       be deleted. */
     .delete-form { flex-shrink: 0; }
     .delete-btn {
       background: transparent; border: none; cursor: pointer; color: #d8cbb8;
@@ -285,8 +281,7 @@
       <div class="journal-list">
         {% for j in journals %}
         <div class="journal-row" data-id="{{ j.id }}">
-          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}" data-id="{{ j.id }}">{{ j.name }}</a>
-          <button class="rename-btn" type="button" title="Rename">✎</button>
+          <a class="journal-link {% if j.id == current_journal.id %}active{% endif %}" href="/?journal={{ j.id }}" data-id="{{ j.id }}" title="Double-click to rename">{{ j.name }}</a>
           <form class="rename-form" action="/journal/{{ j.id }}/rename" method="post" hidden>
             <input name="name" value="{{ j.name }}" maxlength="40">
           </form>
@@ -1040,56 +1035,72 @@
       localStorage.setItem("journals-open", open ? "1" : "0");
     });
 
-    // Rename a journal: the pencil swaps the name for a text box. The box
-    // stays put while you type. It saves when you press Enter, when you
-    // click outside the box, or when you click another journal's pencil —
-    // saving happens in the background, so the panel never collapses.
-    // Escape cancels without saving. Only the arrow closes the panel.
-    function closeRename(form, input, link, pencil) {
+    // Rename a journal: double-click its name (or anywhere on its
+    // row) and the name swaps for a text box. The box stays put
+    // while you type. It saves when you press Enter or click
+    // outside the box — saving happens in the background, so the
+    // panel never collapses. Escape cancels without saving. Only
+    // the arrow closes the panel. (A double-click first selects
+    // the journal with its two clicks, then opens the box — so you
+    // are always renaming the journal you just opened.)
+    function closeRename(form, link) {
       form.hidden = true;
       link.style.display = "";
-      pencil.style.display = "";
     }
-    function saveRename(form, input, link, pencil) {
+    function saveRename(form, input, link) {
       const name = input.value.trim();
       const oldName = link.textContent.trim();
-      closeRename(form, input, link, pencil);
+      closeRename(form, link);
       if (!name || name === oldName) {
         input.value = oldName;  // forget the abandoned edit
         return;
       }
       link.textContent = name;  // show the new name right away
+      // Renaming the journal you are reading renames the big
+      // heading too.
+      const heading = document.querySelector("h1");
+      const isOpen = link.classList.contains("active");
+      if (isOpen) heading.textContent = name;
       const body = new FormData();
       body.append("name", name);
       fetch(form.action, { method: "POST", body }).catch(() => {
         link.textContent = oldName;  // put the old name back if it failed
+        if (isOpen) heading.textContent = oldName;
       });
     }
     document.querySelectorAll(".journal-row").forEach((row) => {
       const link = row.querySelector(".journal-link");
-      const pencil = row.querySelector(".rename-btn");
       const form = row.querySelector(".rename-form");
       const input = form.querySelector("input");
-      pencil.addEventListener("click", (e) => {
+      row.addEventListener("dblclick", (e) => {
+        // Double-clicks on the delete button or inside the rename
+        // box itself are not rename requests.
+        if (e.target.closest(".delete-form") || e.target.closest(".rename-form")) return;
         e.preventDefault();
+        // Finish any other journal's open rename first.
+        document.querySelectorAll(".rename-form").forEach((other) => {
+          if (other !== form && !other.hidden) {
+            const otherRow = other.closest(".journal-row");
+            saveRename(other, other.querySelector("input"), otherRow.querySelector(".journal-link"));
+          }
+        });
         link.style.display = "none";
-        pencil.style.display = "none";
         form.hidden = false;
         input.focus();
         input.select();
       });
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        saveRename(form, input, link, pencil);
+        saveRename(form, input, link);
       });
       input.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           input.value = link.textContent.trim();
-          closeRename(form, input, link, pencil);
+          closeRename(form, link);
         }
       });
       input.addEventListener("blur", () => {
-        if (!form.hidden) saveRename(form, input, link, pencil);
+        if (!form.hidden) saveRename(form, input, link);
       });
     });
 

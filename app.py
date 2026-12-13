@@ -1,4 +1,4 @@
-"""Daily Journal - v29, the book.
+"""Daily Journal - v30, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -32,7 +32,8 @@ page-cap logic never undoes it, even on a full page. Bullets are just
 text, so they save and reload like any other writing.
 
 Journals live in a panel on the left: one called "default" to start, and
-you can make more and rename them — up to five journals in all. The
+you can make more — up to five journals in all. Double-click a
+journal's name to rename it. The
 "+ New journal" button stops working once you have five. A minus
 button next to each journal deletes it (and its entries), after
 asking first; the last remaining journal cannot be deleted, so the
@@ -102,6 +103,14 @@ last remaining journal cannot be deleted. Deleting the journal you
 are reading opens the first remaining one instead. The "default"
 journal is now only created when the journals table is completely
 empty, so a deleted default stays deleted after a restart.
+
+v30: the rename pencil is gone. Double-click a journal's name (or
+anywhere on its row) and the name turns into a text box, selected
+and ready to type over; Enter or clicking away saves it in the
+background, Escape cancels. Renaming the journal you are reading
+also updates the big heading right away — before, the heading kept
+the old name until you switched journals. Double-clicks on the
+minus button or inside the rename box itself don't count.
 """
 import os
 import re

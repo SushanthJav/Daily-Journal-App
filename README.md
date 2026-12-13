@@ -49,8 +49,8 @@ Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with
 **+ New journal** (up to five journals in all — at five, the button
-goes quiet and clicking it does nothing), rename any of them with
-the pencil next to its name, or delete one with the minus button
+goes quiet and clicking it does nothing), double-click a journal's
+name to rename it, or delete one with the minus button
 next to it (it asks first, and the last remaining journal cannot be
 deleted). Each journal keeps its own entries, and the big heading at the top shows
 the name of the journal you have open. The journal you are on has a slim
@@ -146,6 +146,11 @@ first; the last remaining journal cannot be deleted, and deleting
 the one you are reading opens the first remaining one. The
 "default" journal is only created when no journals exist at all, so
 a deleted default stays deleted after a restart.
+
+v30: the rename pencil is gone — double-click a journal's name (or
+anywhere on its row) to rename it. Enter or clicking away saves in
+the background; Escape cancels. Renaming the journal you are
+reading now updates the big heading right away too.
 
 ## How the code works
 
