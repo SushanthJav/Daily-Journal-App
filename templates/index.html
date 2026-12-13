@@ -107,16 +107,18 @@
     #new-journal-btn:disabled {
       opacity: 0.4; cursor: default;
     }
-    /* The mini calendar under the journals: a glass card —
-       translucent fill, blurred backdrop, soft border — in the
-       panel's cream-and-brown colors. The card stretches to the
-       bottom of the panel, but the days never stretch: the
-       script sizes every cell to the exact same square and sets
-       the row height to match, so the spacing cannot change.
-       When there is room for more rows, more dates flow in from
-       the next month instead. */
+    /* Mini calendar: a glass card under the journals, in the
+       panel's cream-and-brown colors. It scrolls like the
+       Windows calendar: weeks flow continuously, the month
+       title at the top follows the scroll (it flips to a new
+       month as soon as that month's 1st reaches the top row),
+       and dates outside the titled month sit dulled so the two
+       months on screen are easy to tell apart. Every row is
+       exactly one cell tall and every gap is the same 4px, so
+       the spacing is uniform and can never stretch. */
     #mini-cal {
       flex: 1; min-height: 0; display: flex; flex-direction: column;
+      gap: 4px;
       padding: 0.6rem;
       background: rgba(255, 255, 255, 0.08);
       -webkit-backdrop-filter: blur(10px);
@@ -125,27 +127,43 @@
       border-radius: 12px;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
     }
-    .cal-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 0.6rem;
+    /* The month title and weekday letters stay fixed at the
+       top of the card while the dates scroll beneath them.
+       The script sets both rows to one cell tall, same as the
+       date rows, keeping the rhythm uniform. */
+    .cal-title-row {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; white-space: nowrap; overflow: hidden;
+      flex: none;
     }
-    #cal-title { font-size: 1.3rem; }
-    .cal-head button {
-      background: transparent; border: none; cursor: pointer;
-      color: #d8cbb8; font-size: 1.3rem; line-height: 1;
-      padding: 0.1rem 0.4rem; font-family: inherit;
+    .cal-dow-row {
+      display: grid; grid-template-columns: repeat(7, 1fr);
+      gap: 4px; flex: none; box-sizing: border-box;
     }
-    .cal-head button:hover { color: #fff; }
-    .cal-head button:disabled { opacity: 0.3; cursor: default; }
+    .cal-dow {
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; font-size: 0.95rem; color: #d8cbb8;
+      min-width: 0;
+    }
+    /* The scrolling date area. Scrolling snaps week by week,
+       like Windows, and the scrollbar is kept thin and quiet. */
+    .cal-scroll {
+      flex: 1; min-height: 0; overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 234, 217, 0.35) transparent;
+    }
+    .cal-scroll::-webkit-scrollbar { width: 6px; }
+    .cal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(245, 234, 217, 0.3); border-radius: 3px;
+    }
+    .cal-scroll::-webkit-scrollbar-track { background: transparent; }
     .cal-grid {
-      flex: 1; min-height: 0; width: 100%;
+      width: 100%;
       display: grid; grid-template-columns: repeat(7, 1fr);
       gap: 4px; align-content: start;
     }
-    .cal-dow {
-      text-align: center; font-size: 0.95rem; color: #d8cbb8;
-      padding: 0.1rem 0; align-self: center;
-    }
+    .cal-week-start { scroll-snap-align: start; }
     /* The script sets each cell's height to the exact column
        width, so every day is the same square. align-self: start
        keeps the grid from stretching cells taller than that. */
@@ -155,14 +173,14 @@
       align-items: center; justify-content: center;
       font-size: 1.05rem; border-radius: 50%; color: #f5ead9;
       background: transparent; border: none; font-family: inherit;
-      padding: 0;
+      padding: 0; cursor: default;
     }
-    button.cal-day { cursor: pointer; }
-    button.cal-day:hover { background: rgba(255, 255, 255, 0.14); }
+    .cal-day:not(:disabled) { cursor: pointer; }
+    .cal-day:not(:disabled):hover { background: rgba(255, 255, 255, 0.14); }
     .cal-day.today { background: #e8a87c; color: #3a2e24; font-weight: 700; }
-    /* Days borrowed from the months on either side sit quieter. */
-    .cal-day.outside { opacity: 0.55; }
-    .cal-day.future { opacity: 0.35; }
+    /* Dates outside the month named at the top sit dulled, so
+       the two months on screen are easy to tell apart. */
+    .cal-day.other-month { opacity: 0.45; }
     .cal-day.open { box-shadow: inset 0 0 0 1px rgba(245, 234, 217, 0.7); }
     .cal-day .dot {
       width: 4px; height: 4px; border-radius: 50%;
@@ -373,12 +391,11 @@
         <input name="name" placeholder="Name your journal..." maxlength="40">
       </form>
       <div id="mini-cal" aria-label="Calendar">
-        <div class="cal-head">
-          <button id="cal-prev" type="button" aria-label="Previous month">‹</button>
-          <div id="cal-title"></div>
-          <button id="cal-next" type="button" aria-label="Next month">›</button>
+        <div class="cal-title-row"><span id="cal-title"></span></div>
+        <div class="cal-dow-row" id="cal-dow-row"></div>
+        <div class="cal-scroll" id="cal-scroll">
+          <div class="cal-grid" id="cal-grid"></div>
         </div>
-        <div class="cal-grid" id="cal-grid"></div>
       </div>
     </div>
     <button id="sidebar-toggle" type="button" aria-label="Show journals">›</button>
@@ -1271,34 +1288,43 @@
       });
     });
 
-    // Mini calendar under the journals: a little glass card. Days
-    // with entries get a dot, today is filled in peach, and the day
-    // open in the book gets a ring. Clicking a dotted day (or
-    // today) opens that day in the book. The arrows flip months,
-    // never past the current one. "Today" here means the book's
-    // today (the editable day), so the calendar and the book
-    // always agree.
+    // Mini calendar under the journals: a little glass card
+    // that scrolls like the Windows calendar. Weeks flow
+    // continuously — no arrows, no month flipping. The title
+    // at the top follows the scroll: it names the month of the
+    // topmost week row's last day, which is exactly the moment
+    // a new month's 1st reaches the top row. Dates in the
+    // titled month are full brightness; dates from the month
+    // before or after sit dulled, so the two months on screen
+    // are easy to tell apart. Days with entries get a dot,
+    // today is filled in peach, and the day open in the book
+    // gets a ring; clicking a dotted day (or today) opens that
+    // day in the book. "Today" here means the book's today
+    // (the editable day), so the calendar and the book always
+    // agree.
     //
-    // The days never stretch: the script measures the column
-    // width, sets every cell to exactly that square size, and
-    // sets the row height to match — so the spacing is fixed by
-    // construction, whatever the panel's height. Instead, the
-    // calendar shows as many week rows as fit: the month named
-    // at the top first, then dates from the next month flowing
-    // in below (and a day or two of the month before at the very
-    // top, to complete the first week). Add a journal and the
-    // last rows drop away; delete one and more dates appear. A
-    // ResizeObserver recounts the rows whenever the calendar's
-    // space changes for any reason — the new-journal form
-    // opening, a rename box, fonts settling, the window
-    // resizing — so the count is never stale.
-    const calTitle = document.getElementById("cal-title");
+    // Every row is exactly one cell tall and every gap is the
+    // same 4px: the script sizes each cell to the exact column
+    // width and sets the row height to match, so the spacing
+    // can never stretch. Scrolling snaps week by week. The
+    // rendered range grows as you scroll toward either end.
     const calGrid = document.getElementById("cal-grid");
-    const calPrev = document.getElementById("cal-prev");
-    const calNext = document.getElementById("cal-next");
+    const calScroll = document.getElementById("cal-scroll");
+    const calTitle = document.getElementById("cal-title");
+    const calDowRow = document.getElementById("cal-dow-row");
     const MONTHS = ["January", "February", "March", "April", "May", "June",
       "July", "August", "September", "October", "November", "December"];
-    let calYear = 0, calMonth = 0;  // set from the book's today below
+    const CAL_GAP = 4;
+    const CAL_CHUNK = 26;      // weeks added per range extension
+    const CAL_SPAN = 520;      // max weeks either side of today
+    let calBuilt = false;
+    let calCells = [];         // every day cell, in date order
+    let calStart = null;       // Date of the first rendered Sunday
+    let calWeeks = 0;          // rendered week rows
+    let calCell = 0;           // current cell size in px
+    let calTopRow = 0;         // week row at the top of the view
+    let calTitleYM = -1;       // year*12+month named in the title
+    let calLastOpen = null;    // last open day we scrolled for
 
     function isoOf(y, m, d) {
       return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
@@ -1323,69 +1349,184 @@
       });
       return set;
     }
-    function renderCalendar() {
-      const todayIso = bookTodayIso();
-      if (!calYear) {
-        calYear = Number(todayIso.slice(0, 4));
-        calMonth = Number(todayIso.slice(5, 7)) - 1;
+    function calPitch() { return calCell + CAL_GAP; }
+    function sundayOf(d) {
+      const s = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      s.setDate(s.getDate() - s.getDay());
+      return s;
+    }
+    function addDays(d, n) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+    }
+    function dateOfIso(iso) {
+      return new Date(Number(iso.slice(0, 4)),
+        Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10)));
+    }
+    function makeDayCell(date) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "cal-day";
+      el.dataset.date = isoOf(date.getFullYear(), date.getMonth(), date.getDate());
+      el.dataset.ym = date.getFullYear() * 12 + date.getMonth();
+      el.textContent = date.getDate();
+      if (calCell > 0) el.style.height = calCell + "px";
+      return el;
+    }
+    function buildWeek(sunday, prepend) {
+      const cells = [];
+      for (let d = 0; d < 7; d++) {
+        const el = makeDayCell(addDays(sunday, d));
+        if (d === 0) el.classList.add("cal-week-start");
+        cells.push(el);
       }
+      if (prepend) {
+        const first = calGrid.firstChild;
+        cells.forEach((el) => calGrid.insertBefore(el, first));
+        calCells = cells.concat(calCells);
+      } else {
+        cells.forEach((el) => calGrid.appendChild(el));
+        calCells = calCells.concat(cells);
+      }
+    }
+    function applyCalCellSize() {
+      calGrid.style.gridTemplateRows = "auto";
+      calGrid.style.gridAutoRows = calCell + "px";
+      calTitle.parentElement.style.height = calCell + "px";
+      calDowRow.style.height = calCell + "px";
+      // The weekday letters sit outside the scroller, so pad
+      // them by the scrollbar's width to keep their columns
+      // lined up with the date columns.
+      const sbw = calScroll.offsetWidth - calScroll.clientWidth;
+      calDowRow.style.paddingRight = (sbw > 0 ? sbw : 0) + "px";
+      calCells.forEach((el) => { el.style.height = calCell + "px"; });
+    }
+    function updateCalTitle() {
+      const pitch = calPitch();
+      if (!(pitch > 0) || !calStart) return;
+      calTopRow = Math.max(0, Math.floor(calScroll.scrollTop / pitch));
+      // The title names the month of the topmost row's last
+      // day: the moment a new month's 1st reaches the top row,
+      // that row's last day is in the new month, and the title
+      // flips to it.
+      const saturday = addDays(calStart, calTopRow * 7 + 6);
+      const ym = saturday.getFullYear() * 12 + saturday.getMonth();
+      if (ym !== calTitleYM) {
+        calTitleYM = ym;
+        calTitle.textContent = MONTHS[saturday.getMonth()] + " " + saturday.getFullYear();
+        calCells.forEach((el) =>
+          el.classList.toggle("other-month", Number(el.dataset.ym) !== ym));
+      }
+    }
+    function weekRowOf(iso) {
+      const days = Math.round((dateOfIso(iso) - calStart) / 86400000);
+      return Math.floor(days / 7);
+    }
+    function extendCalendar(dir) {
+      // Grow the rendered range by a chunk of weeks toward
+      // whichever end the scroll is approaching, stopping ten
+      // years out from today.
+      const todaySunday = sundayOf(dateOfIso(bookTodayIso()));
+      if (dir < 0) {
+        const limit = addDays(todaySunday, -CAL_SPAN * 7);
+        if (calStart <= limit) return;
+        const newStart = addDays(calStart, -CAL_CHUNK * 7);
+        for (let w = CAL_CHUNK - 1; w >= 0; w--) {
+          buildWeek(addDays(newStart, w * 7), true);
+        }
+        calStart = newStart;
+        calWeeks += CAL_CHUNK;
+        // Keep the same week at the top after prepending.
+        calScroll.scrollTop += CAL_CHUNK * calPitch();
+      } else {
+        const limit = addDays(todaySunday, CAL_SPAN * 7);
+        const endSunday = addDays(calStart, calWeeks * 7);
+        if (endSunday >= limit) return;
+        for (let w = 0; w < CAL_CHUNK; w++) {
+          buildWeek(addDays(endSunday, w * 7), false);
+        }
+        calWeeks += CAL_CHUNK;
+      }
+      refreshCalendar();
+    }
+    function refreshCalendar() {
+      const todayIso = bookTodayIso();
       const entries = entryDates();
       const openIso = DAYS[dayIdx] ? DAYS[dayIdx].date : null;
-      calTitle.textContent = MONTHS[calMonth] + " " + calYear;
-      calNext.disabled =
-        calYear === Number(todayIso.slice(0, 4)) &&
-        calMonth === Number(todayIso.slice(5, 7)) - 1;
-      calGrid.innerHTML = "";
-      ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => {
-        const el = document.createElement("div");
-        el.className = "cal-dow";
-        el.textContent = d;
-        calGrid.appendChild(el);
-      });
-      // Size the cells explicitly: each one is exactly as tall
-      // as its column is wide, and the rows are set to that same
-      // height. Nothing is left for the layout to stretch.
-      const gap = 4;
-      const cell = (calGrid.clientWidth - gap * 6) / 7;
-      const dowH = calGrid.children[0] ? calGrid.children[0].offsetHeight : 0;
-      let rows = 6;
-      if (cell > 0 && calGrid.clientHeight > 0) {
-        rows = Math.max(1, Math.floor((calGrid.clientHeight - dowH) / (cell + gap)));
-      }
-      if (cell > 0) {
-        calGrid.style.gridTemplateRows = "auto";
-        calGrid.style.gridAutoRows = cell + "px";
-      }
-      // Start on the Sunday of the week the 1st falls in, then
-      // walk day by day, filling rows until the space runs out.
-      const start = new Date(calYear, calMonth, 1);
-      start.setDate(start.getDate() - start.getDay());
-      for (let i = 0; i < rows * 7; i++) {
-        const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-        const iso = isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+      calCells.forEach((el) => {
+        const iso = el.dataset.date;
         const hasEntry = entries.has(iso);
         const isToday = iso === todayIso;
-        const clickable = hasEntry || isToday;
-        const el = document.createElement(clickable ? "button" : "div");
-        el.className = "cal-day";
-        if (cell > 0) el.style.height = cell + "px";
-        if (d.getMonth() !== calMonth) el.classList.add("outside");
-        if (isToday) el.classList.add("today");
-        if (iso > todayIso) el.classList.add("future");
-        if (iso === openIso) el.classList.add("open");
-        el.textContent = d.getDate();
-        if (hasEntry) {
+        el.classList.toggle("today", isToday);
+        el.classList.toggle("open", iso === openIso);
+        el.disabled = !(hasEntry || isToday);
+        el.title = el.disabled ? "" : (isToday ? "Today" : "Open this day");
+        if (hasEntry && !el._dot) {
           const dot = document.createElement("span");
           dot.className = "dot";
           el.appendChild(dot);
+          el._dot = dot;
+        } else if (!hasEntry && el._dot) {
+          el._dot.remove();
+          el._dot = null;
         }
-        if (clickable) {
-          el.type = "button";
-          el.title = isToday ? "Today" : "Open this day";
-          el.addEventListener("click", () => goToDate(iso));
+      });
+      updateCalTitle();
+      // When the book moves to a different day, bring its week
+      // into view if it is off-screen.
+      if (openIso && openIso !== calLastOpen) {
+        calLastOpen = openIso;
+        let row = weekRowOf(openIso);
+        if (row < 0 || row >= calWeeks) {
+          buildCalendarRange(sundayOf(dateOfIso(openIso)));
+          row = weekRowOf(openIso);
         }
-        calGrid.appendChild(el);
+        const pitch = calPitch();
+        const visRows = Math.ceil(calScroll.clientHeight / pitch);
+        if (row < calTopRow || row >= calTopRow + visRows) {
+          calScroll.scrollTop = row * pitch;
+          updateCalTitle();
+        }
       }
+    }
+    function buildCalendarRange(centerSunday) {
+      // (Re)build the rendered weeks around a center week:
+      // thirty weeks before it, thirty after.
+      calGrid.innerHTML = "";
+      calCells = [];
+      calStart = addDays(centerSunday, -30 * 7);
+      calWeeks = 0;
+      for (let w = 0; w < 61; w++) {
+        buildWeek(addDays(calStart, w * 7), false);
+        calWeeks++;
+      }
+      calTitleYM = -1;
+      calScroll.scrollTop = 30 * calPitch();
+      refreshCalendar();
+    }
+    function renderCalendar() {
+      const cell = (calGrid.clientWidth - CAL_GAP * 6) / 7;
+      if (!(cell > 0)) return;  // panel hidden; observer retries
+      if (!calBuilt) {
+        calCell = cell;
+        calDowRow.innerHTML = "";
+        ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => {
+          const el = document.createElement("div");
+          el.className = "cal-dow";
+          el.textContent = d;
+          calDowRow.appendChild(el);
+        });
+        calBuilt = true;
+        // Open on the current month: its first week at the top,
+        // today just below it.
+        const today = dateOfIso(bookTodayIso());
+        const firstSunday = sundayOf(new Date(today.getFullYear(), today.getMonth(), 1));
+        buildCalendarRange(firstSunday);
+        applyCalCellSize();
+        calScroll.scrollTop = 30 * calPitch();
+        refreshCalendar();
+        return;
+      }
+      refreshCalendar();
     }
     function goToDate(iso) {
       const idx = DAYS.findIndex((d) => d.date === iso);
@@ -1397,23 +1538,39 @@
       spread = 0;
       render();
     }
-    calPrev.addEventListener("click", () => {
-      calMonth--;
-      if (calMonth < 0) { calMonth = 11; calYear--; }
-      renderCalendar();
+    calGrid.addEventListener("click", (e) => {
+      const day = e.target.closest("button.cal-day");
+      if (day && !day.disabled && day.dataset.date) goToDate(day.dataset.date);
     });
-    calNext.addEventListener("click", () => {
-      calMonth++;
-      if (calMonth > 11) { calMonth = 0; calYear++; }
-      renderCalendar();
+    // Scrolling updates the title (and the bright/dulled split)
+    // and grows the rendered range near either end.
+    let calScrollPending = false;
+    calScroll.addEventListener("scroll", () => {
+      if (calScrollPending) return;
+      calScrollPending = true;
+      requestAnimationFrame(() => {
+        calScrollPending = false;
+        updateCalTitle();
+        const pitch = calPitch();
+        if (calScroll.scrollTop < pitch * 4) extendCalendar(-1);
+        else if (calScroll.scrollHeight - calScroll.scrollTop -
+          calScroll.clientHeight < pitch * 4) extendCalendar(1);
+      });
     });
-    // The row count depends on the space available, so recount
-    // whenever that space changes — the new-journal form
-    // opening, a rename box, fonts settling, the window
-    // resizing. The observer watches the grid's own box, whose
-    // size comes from the panel layout, not from the dates
-    // inside it, so recounting never triggers itself.
-    new ResizeObserver(() => renderCalendar()).observe(calGrid);
+    // When the card's space changes — panel opened, journals
+    // added, window resized — the cell size follows the width,
+    // keeping the same week at the top.
+    new ResizeObserver(() => {
+      const cell = (calGrid.clientWidth - CAL_GAP * 6) / 7;
+      if (!(cell > 0)) return;
+      if (!calBuilt) { renderCalendar(); return; }
+      if (Math.abs(cell - calCell) < 0.01) { updateCalTitle(); return; }
+      const topRow = calTopRow;
+      calCell = cell;
+      applyCalCellSize();
+      calScroll.scrollTop = topRow * calPitch();
+      updateCalTitle();
+    }).observe(calScroll);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => renderCalendar());
     }

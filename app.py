@@ -1,4 +1,4 @@
-"""Daily Journal - v35, the book.
+"""Daily Journal - v37, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -167,6 +167,18 @@ drawer is now nearly solid, so the book's words no longer bleed
 through it. And pages are sent with Cache-Control: no-store, so
 a new version always shows up on the next load instead of the
 browser serving a stale copy.
+
+v37: the calendar now scrolls like the Windows calendar
+instead of flipping months with arrows. Weeks flow
+continuously in a scrollable area that snaps week by week;
+the month title at the top follows the scroll, flipping to a
+new month the moment that month's 1st reaches the top row.
+Dates in the titled month are full brightness while dates
+from the neighboring months sit dulled, so the two months on
+screen are easy to tell apart. The rendered range grows as
+you scroll toward either end, and when the book moves to a
+different day its week scrolls into view. Uniform spacing is
+kept: every row is one cell tall, every gap the same 4px.
 """
 import os
 import re
