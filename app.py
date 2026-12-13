@@ -1,4 +1,4 @@
-"""Daily Journal - v41, the book.
+"""Daily Journal - v42, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -216,6 +216,15 @@ pseudo-element circle, dead-center in its cell. And the
 Journals panel no longer sticks in place while the page
 scrolls — it scrolls up with everything else (the height cap
 that bounds the calendar stays).
+
+v42: the Journals panel's bottom now lines up with the bottom
+of the notebook. The page layout became a grid — the panel
+spans the title, banner, and book rows — so the panel ends
+exactly where the book ends, and the calendar shows as many
+week rows as fit that height (cell size and spacing unchanged;
+more or fewer dates visible at a time). The grid span also
+replaces the old viewport height cap as the thing bounding
+the calendar's scroll area.
 """
 import os
 import re

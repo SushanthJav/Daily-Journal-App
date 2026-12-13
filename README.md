@@ -212,6 +212,10 @@ v41: today's peach highlight is now perfectly centered in
 its cell, and the Journals panel scrolls up with the page
 instead of staying pinned in place.
 
+v42: the Journals panel now ends exactly at the bottom of
+the notebook, and the calendar shows as many dates as fit
+that height — same spacing, just more weeks on screen.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

@@ -26,7 +26,15 @@
       margin: 0; min-height: 100vh; padding: 2rem 1rem 3rem;
       font-family: 'Caveat', cursive; color: #2b2b2b;
       background: linear-gradient(160deg, #4a3a2e, #2e2620 70%);
-      display: flex; flex-direction: row; align-items: stretch; gap: 1rem;
+      /* A grid so the journals panel can span exactly the title
+         and book rows: the panel's bottom then always lines up
+         with the bottom of the notebook. Column 1 is the panel,
+         column 2 the book area; rows are title, banners, book,
+         controls, Done. */
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto auto auto;
+      column-gap: 1rem;
     }
     h1 { color: #f5ead9; font-size: 2.6rem; margin: 0 0 1rem; font-weight: 700; }
     .done-banner {
@@ -42,18 +50,17 @@
        edge — so the space on the book's left always equals the space
        on its right. */
     #sidebar {
-      /* The max-height cap is what bounds the calendar's scroll
-         area: the panel can never grow past the viewport, so
-         the dates scroll inside their box instead of stretching
-         the page. (min-height: 0 alone was not enough — a
-         stretched flex item in an auto-height row still sizes
-         to its content.) The panel itself scrolls with the
-         page like everything else. */
-      position: relative; flex-shrink: 0;
+      /* Spans the title, banner, and book rows, so the panel's
+         bottom always lines up with the bottom of the notebook.
+         That span also gives the calendar's scroll area its
+         bounded height: the panel can never grow past the book,
+         so the dates scroll inside their box instead of
+         stretching the page. The panel scrolls with the page
+         like everything else. */
+      grid-column: 1; grid-row: 1 / 5;
+      position: relative;
       width: 28px; overflow: hidden;
       min-height: 0;
-      max-height: calc(100vh - 5rem);
-      max-height: calc(100dvh - 5rem);
       transition: width 0.45s ease, transform 0.45s ease;
       background: rgba(0, 0, 0, 0.28); border-radius: 12px;
       color: #f5ead9;
@@ -219,11 +226,16 @@
     html.sidebar-open #sidebar-toggle { transform: translateY(-50%) rotate(180deg); }
 
     /* the book and everything under it, centered in the space left
-       over after the journals panel */
-    #main {
-      flex: 1; min-width: 0;
-      display: flex; flex-direction: column; align-items: center;
-    }
+       over after the journals panel. display: contents lets the
+       title, banners, book, controls, and Done button sit in the
+       page grid directly, each in its own row. */
+    #main { display: contents; }
+    #main > h1 { grid-column: 2; grid-row: 1; justify-self: center; }
+    #main > .done-banner { grid-column: 2; grid-row: 2; justify-self: center; }
+    #main > #save-banner { grid-row: 3; }
+    #main > .book { grid-column: 2; grid-row: 4; justify-self: center; }
+    #main > .controls { grid-column: 2; grid-row: 5; justify-self: center; }
+    #main > .done-btn { grid-column: 2; grid-row: 6; justify-self: center; }
 
     /* the book: two plain pages, open like a real book.
        26 lines per page (24 on the first page), 20px per line, no scrolling inside a page. */
@@ -363,6 +375,10 @@
     /* small screens: pages stack instead of sitting side by side.
        The journals panel becomes a drawer that slides over the book. */
     @media (max-width: 700px) {
+      /* one column: the panel is a fixed drawer, out of the grid */
+      body { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+      #main > h1, #main > .done-banner, #main > .book,
+      #main > .controls, #main > .done-btn { grid-column: 1; }
       .book { flex-direction: column; }
       .page { height: 440px; border-radius: 12px !important; box-shadow: none !important; }
       .flipper { display: none !important; }
