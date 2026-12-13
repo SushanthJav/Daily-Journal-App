@@ -1436,7 +1436,10 @@
       let off = 0;
       if (typeof m.actualBoundingBoxLeft === "number" &&
           typeof m.actualBoundingBoxRight === "number") {
-        off = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 2 - m.width / 2;
+        // Canvas reports the left ink edge as a distance going
+        // LEFT from the origin (positive = ink overhangs left),
+        // so the ink's left edge sits at -actualBoundingBoxLeft.
+        off = (-m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 2 - m.width / 2;
       }
       calNumCache[key] = off;
       return off;
@@ -1458,6 +1461,37 @@
           el.style.transform =
             "translateX(" + (-calInkOffset(el.textContent, 400, px)).toFixed(2) + "px)";
         });
+      }
+      calDiag(nums);
+    }
+    // Temporary diagnostic (v46): report raw ink metrics and
+    // whether the nudge moved today's number box, via the page
+    // title so it can be read back from outside the browser.
+    function calDiag(nums) {
+      try {
+        const px = 16.8;
+        const met = (label, w) => {
+          calMeasureCtx.font = w + " " + px + "px Caveat, cursive";
+          const m = calMeasureCtx.measureText(label);
+          return label + ":W" + m.width.toFixed(1) +
+            ",L" + m.actualBoundingBoxLeft.toFixed(1) +
+            ",R" + m.actualBoundingBoxRight.toFixed(1);
+        };
+        let t = "none", dx = "na";
+        const todayNum = calGrid.querySelector(".cal-day.today .cal-num");
+        if (todayNum) {
+          t = todayNum.style.transform || "none";
+          const nr = todayNum.getBoundingClientRect();
+          const br = todayNum.parentElement.getBoundingClientRect();
+          dx = ((nr.left + nr.right) / 2 - (br.left + br.right) / 2).toFixed(2);
+        }
+        const fc = document.fonts && document.fonts.check
+          ? (document.fonts.check("700 16.8px Caveat") ? "1" : "0") : "?";
+        document.title = "DIAG n=" + nums.length + " f700=" + fc +
+          " " + met("13", 700) + " " + met("7", 400) +
+          " " + met("28", 400) + " t=" + t + " dx=" + dx;
+      } catch (e) {
+        document.title = "DIAG error " + e.message;
       }
     }
     function buildWeek(sunday, prepend) {
@@ -1668,6 +1702,15 @@
       // Re-measure once the real font arrives: ink offsets
       // measured against the fallback font would be wrong.
       document.fonts.ready.then(() => { calNumCache = {}; renderCalendar(); });
+    }
+    if (document.fonts && document.fonts.load) {
+      // Load both weights explicitly, then re-center: covers
+      // the case where fonts.ready resolved before Caveat
+      // actually arrived.
+      Promise.all([
+        document.fonts.load("700 16.8px Caveat"),
+        document.fonts.load("400 16.8px Caveat"),
+      ]).then(() => { calNumCache = {}; centerCalNumbers(); });
     }
 
     prevBtn.addEventListener("click", prevPage);

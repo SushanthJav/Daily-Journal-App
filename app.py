@@ -1,4 +1,4 @@
-"""Daily Journal - v45, the book.
+"""Daily Journal - v46, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -244,6 +244,12 @@ handwriting font gives them uneven side bearings, so the ink
 sat right of the cell's center. Each date number (and weekday
 letter) is now measured and nudged so its ink is dead-center
 in its cell, inside the rounded square.
+
+v46: fixes the ink-offset sign (canvas reports the left ink
+edge as a distance going left from the origin), loads both
+font weights explicitly before re-centering, and temporarily
+reports the raw ink metrics in the page title so the fix can
+be verified from outside.
 """
 import os
 import re
