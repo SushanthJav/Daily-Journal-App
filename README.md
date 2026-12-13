@@ -245,6 +245,15 @@ home icon in the top-right corner to get back. Water,
 training, mood, and food cards come in later pieces, and
 the book's dark re-skin is still to come.
 
+v50: the dashboard looks plainer and more like a real app
+now — the page frame went neutral and only the journal
+widgets keep the amber theme. "Edit layout" opens a widget
+tray: drag or tap widgets to put them on your home screen,
+remove any card with its ✕, and resize cards by dragging
+their corner (rectangles and squares only, snapping to the
+grid). New optional widgets: this week, longest streak,
+and total entries; total words starts hidden in the tray.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

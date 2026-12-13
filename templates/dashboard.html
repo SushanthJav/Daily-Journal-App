@@ -6,131 +6,153 @@
 <title>Daily Journal — Home</title>
 <style>
   :root {
-    --bg: #17100a;
-    --ink: #fdf3e3;
-    --ink-dim: rgba(253, 243, 227, 0.62);
+    --bg: #111114;
+    --panel: #1b1b1f;
+    --line: #2c2c32;
+    --ink: #f2f2f4;
+    --ink-dim: #a7a7b0;
     --gap: 14px;
     --row: 168px;
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    background:
-      radial-gradient(1100px 520px at 18% -8%, rgba(255, 170, 60, 0.16), transparent 60%),
-      radial-gradient(900px 480px at 88% 0%, rgba(255, 110, 60, 0.10), transparent 55%),
-      var(--bg);
-    color: var(--ink);
-    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-    min-height: 100vh;
-    padding: 1.1rem 1.2rem 2.4rem;
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh; padding: 0 1.2rem 2.4rem;
   }
   header.top {
-    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
-    max-width: 1180px; margin: 0 auto 1.1rem;
+    display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap;
+    max-width: 1180px; margin: 0 auto; padding: 1rem 0 0.9rem;
+    border-bottom: 1px solid var(--line);
   }
-  .brand { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.02em; }
-  .brand span { color: #ffb45e; }
-  nav.tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-left: auto; }
+  .brand { font-size: 1.05rem; font-weight: 650; letter-spacing: 0.01em; }
+  nav.tabs { display: flex; gap: 1.1rem; flex-wrap: wrap; }
   nav.tabs a, nav.tabs span {
-    padding: 0.38rem 0.95rem; border-radius: 999px; font-size: 0.92rem;
-    color: var(--ink-dim); text-decoration: none;
-    border: 1px solid rgba(255, 214, 160, 0.14);
-    background: rgba(255, 190, 110, 0.05);
+    font-size: 0.95rem; color: var(--ink-dim); text-decoration: none;
+    padding: 0.25rem 0; border-bottom: 2px solid transparent;
   }
-  nav.tabs a.active {
-    color: #2a1806; font-weight: 600;
-    background: linear-gradient(135deg, #ffc46b, #ff9a3d);
-    border-color: transparent;
-  }
+  nav.tabs a.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
   nav.tabs a:hover { color: var(--ink); }
-  nav.tabs span.soon { opacity: 0.45; cursor: default; }
+  nav.tabs span.soon { opacity: 0.5; cursor: default; }
   .edit-toggle {
-    margin-left: 0.4rem; padding: 0.38rem 0.95rem; border-radius: 999px;
+    margin-left: auto; padding: 0.42rem 1rem; border-radius: 8px;
     font-size: 0.92rem; cursor: pointer; color: var(--ink);
-    border: 1px dashed rgba(255, 214, 160, 0.4);
-    background: rgba(255, 190, 110, 0.07);
+    border: 1px solid var(--line); background: var(--panel);
   }
-  .edit-toggle.on { background: linear-gradient(135deg, #ffc46b, #ff9a3d); color: #2a1806; border-style: solid; font-weight: 600; }
+  .edit-toggle:hover { border-color: #45454e; }
+  .edit-toggle.on { background: var(--ink); color: #111114; font-weight: 600; }
 
-  /* Bento grid: cards span grid units (1x1, 2x1, 1x2, 2x2) and dense
-     packing keeps every edge flush with one even gap — varied sizes,
-     no uneven holes. */
+  /* Widget tray: only visible in edit mode. Drag a chip onto the
+     grid (or tap it) to add that widget to the home screen. */
+  .tray {
+    max-width: 1180px; margin: 1rem auto 0; padding: 0.8rem 1rem;
+    border: 1px dashed var(--line); border-radius: 12px; background: var(--panel);
+    display: none;
+  }
+  .tray.on { display: block; }
+  .tray h3 { margin: 0 0 0.55rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .tray .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .chip {
+    padding: 0.4rem 0.85rem; border-radius: 8px; font-size: 0.9rem;
+    background: #26262c; border: 1px solid var(--line); color: var(--ink);
+    cursor: grab; user-select: none;
+  }
+  .chip:hover { border-color: #4a4a54; }
+  .tray .empty { color: var(--ink-dim); font-size: 0.9rem; }
+
+  /* Bento grid: cards span grid units (rectangles and squares
+     only) and dense packing keeps every edge flush. */
   .grid {
-    display: grid; max-width: 1180px; margin: 0 auto;
+    display: grid; max-width: 1180px; margin: 1.1rem auto 0;
     grid-template-columns: repeat(4, 1fr);
     grid-auto-rows: var(--row);
     grid-auto-flow: dense;
     gap: var(--gap);
   }
   .card {
-    position: relative; border-radius: 22px; padding: 1.05rem 1.15rem;
-    overflow: hidden; text-decoration: none; color: var(--ink);
-    border: 1px solid rgba(255, 220, 170, 0.22);
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 210, 0.25);
-    backdrop-filter: blur(8px);
+    position: relative; border-radius: 16px; padding: 1rem 1.1rem;
+    overflow: hidden; text-decoration: none; color: #fff7e8;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     display: flex; flex-direction: column;
   }
-  .card::after {
-    content: ""; position: absolute; inset: 7px; border-radius: 16px;
-    border: 1px dashed rgba(255, 232, 190, 0.28); pointer-events: none;
+  .card[hidden] { display: none; }
+  /* Journal widgets keep the amber glass theme — flatter now,
+     less glow. Future modules (water, training...) get their
+     own look; the page around them stays plain. */
+  .card.journal::after {
+    content: ""; position: absolute; inset: 6px; border-radius: 11px;
+    border: 1px dashed rgba(255, 238, 205, 0.35); pointer-events: none;
   }
-  .card.amber  { background: linear-gradient(145deg, rgba(255, 176, 66, 0.92), rgba(214, 120, 20, 0.88)); }
-  .card.gold   { background: linear-gradient(145deg, rgba(255, 205, 92, 0.92), rgba(232, 150, 30, 0.88)); }
-  .card.terra  { background: linear-gradient(145deg, rgba(248, 140, 96, 0.92), rgba(196, 82, 52, 0.88)); }
-  .card.brown  { background: linear-gradient(145deg, rgba(160, 96, 44, 0.92), rgba(110, 58, 22, 0.90)); }
-  .card.deep   { background: linear-gradient(145deg, rgba(84, 52, 28, 0.95), rgba(46, 28, 14, 0.95)); }
-  .s2x1 { grid-column: span 2; }
+  .card.amber { background: linear-gradient(150deg, #e89b3c, #c96f14); }
+  .card.gold  { background: linear-gradient(150deg, #edb84e, #d98e1d); }
+  .card.terra { background: linear-gradient(150deg, #e07a52, #bc4f30); }
+  .card.brown { background: linear-gradient(150deg, #96602e, #6e3f16); }
+  .card.deep  { background: linear-gradient(150deg, #54351c, #33200f); }
+  .s2x1 { grid-column: span 2; } .s3x1 { grid-column: span 3; } .s4x1 { grid-column: span 4; }
   .s1x2 { grid-row: span 2; }
   .s2x2 { grid-column: span 2; grid-row: span 2; }
-  .card h2 { margin: 0 0 0.2rem; font-size: 1.02rem; font-weight: 500; letter-spacing: 0.03em; opacity: 0.92; }
-  .big { font-size: 2.6rem; font-weight: 300; line-height: 1.05; }
-  .big b { font-weight: 600; }
-  .sub { color: rgba(255, 246, 230, 0.78); font-size: 0.92rem; }
+  .s3x2 { grid-column: span 3; grid-row: span 2; }
+  .s4x2 { grid-column: span 4; grid-row: span 2; }
+  .card h2 { margin: 0 0 0.2rem; font-size: 0.95rem; font-weight: 550; letter-spacing: 0.02em; opacity: 0.95; }
+  .big { font-size: 2.5rem; font-weight: 300; line-height: 1.05; }
+  .big b { font-weight: 650; }
+  .sub { color: rgba(255, 246, 230, 0.8); font-size: 0.92rem; }
   .spacer { flex: 1; }
-  .bar { height: 8px; border-radius: 99px; background: rgba(40, 20, 4, 0.35); overflow: hidden; margin-top: 0.55rem; }
-  .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffe9bb, #fff7e6); }
+  .bar { height: 7px; border-radius: 99px; background: rgba(40, 20, 4, 0.35); overflow: hidden; margin-top: 0.55rem; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: #fff3d6; }
   .ring-wrap { display: flex; align-items: center; gap: 1rem; }
   .ring { transform: rotate(-90deg); }
   .ring .track { stroke: rgba(40, 20, 4, 0.35); }
-  .ring .fill { stroke: #fff3d6; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255, 230, 170, 0.8)); }
-  .quote-text { font-size: 1.18rem; line-height: 1.45; font-weight: 400; }
-  .quote-meta { color: rgba(255, 246, 230, 0.75); font-size: 0.9rem; margin-top: 0.5rem; }
+  .ring .fill { stroke: #fff3d6; stroke-linecap: round; }
+  .quote-text { font-size: 1.15rem; line-height: 1.45; }
+  .quote-meta { color: rgba(255, 246, 230, 0.78); font-size: 0.9rem; margin-top: 0.5rem; }
   .btn {
-    align-self: flex-start; margin-top: 0.7rem; padding: 0.5rem 1.1rem;
-    border-radius: 999px; background: rgba(42, 24, 6, 0.55); color: #ffe9c4;
-    font-size: 0.95rem; border: 1px solid rgba(255, 232, 190, 0.35);
+    align-self: flex-start; margin-top: 0.7rem; padding: 0.45rem 1rem;
+    border-radius: 8px; background: rgba(42, 24, 6, 0.5); color: #ffe9c4;
+    font-size: 0.93rem; border: 1px solid rgba(255, 232, 190, 0.3);
   }
-  a.card:hover .btn { background: rgba(42, 24, 6, 0.75); }
-  .today-preview { font-size: 1.05rem; line-height: 1.45; opacity: 0.95; }
+  a.card:hover .btn { background: rgba(42, 24, 6, 0.7); }
+  .today-preview { font-size: 1.03rem; line-height: 1.45; }
 
-  /* Edit mode: drag to rearrange, size button cycles the span. */
-  .grid.editing .card { cursor: grab; outline: 1.5px dashed rgba(255, 220, 170, 0.55); outline-offset: -6px; }
+  /* Edit mode controls */
+  .grid.editing .card { cursor: grab; outline: 1.5px dashed rgba(242, 242, 244, 0.5); outline-offset: -5px; }
   .grid.editing .card.dragging { opacity: 0.55; cursor: grabbing; }
-  .size-btn {
-    position: absolute; top: 0.6rem; right: 0.6rem; z-index: 3;
-    width: 30px; height: 30px; border-radius: 9px; cursor: pointer;
-    border: 1px solid rgba(255, 232, 190, 0.5);
-    background: rgba(42, 24, 6, 0.55); color: #ffe9c4; font-size: 0.95rem;
+  .del-btn, .size-btn {
+    position: absolute; top: 0.55rem; z-index: 3;
+    width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+    border: 1px solid rgba(255, 238, 205, 0.45);
+    background: rgba(30, 18, 4, 0.6); color: #ffe9c4; font-size: 0.95rem;
     display: none; align-items: center; justify-content: center;
   }
-  .grid.editing .size-btn { display: flex; }
+  .del-btn { right: 0.55rem; }
+  .size-btn { right: 2.5rem; }
+  .grid.editing .del-btn, .grid.editing .size-btn { display: flex; }
+  .resize-handle {
+    position: absolute; right: 4px; bottom: 4px; z-index: 3;
+    width: 22px; height: 22px; cursor: nwse-resize; display: none;
+    border-right: 3px solid rgba(255, 238, 205, 0.75);
+    border-bottom: 3px solid rgba(255, 238, 205, 0.75);
+    border-bottom-right-radius: 12px; touch-action: none;
+  }
+  .grid.editing .resize-handle { display: block; }
   .hint { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.9rem; display: none; }
   .hint.on { display: block; }
 
   @media (max-width: 920px) {
     .grid { grid-template-columns: repeat(2, 1fr); }
-    .s2x2 { grid-column: span 2; }
+    .s3x1, .s4x1, .s3x2, .s4x2 { grid-column: span 2; }
   }
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
-    .s2x1, .s1x2, .s2x2 { grid-column: span 1; grid-row: span 1; }
+    .s2x1, .s3x1, .s4x1, .s1x2, .s2x2, .s3x2, .s4x2 { grid-column: span 1; grid-row: span 1; }
     .card { min-height: 150px; }
   }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">Daily <span>Journal</span></div>
+  <div class="brand">Daily Journal</div>
   <nav class="tabs">
     <a class="active" href="/">Dashboard</a>
     <a href="/journal">Journal</a>
@@ -142,9 +164,16 @@
   <button class="edit-toggle" id="edit-toggle" type="button">Edit layout</button>
 </header>
 
+<div class="tray" id="tray">
+  <h3>Widgets — drag onto the home screen, or tap to add</h3>
+  <div class="chips" id="chips"></div>
+</div>
+
 <div class="grid" id="grid">
-  <a class="card terra s2x1" data-card="today" data-size="2x1" href="/journal">
+  <a class="card journal terra s2x1" data-card="today" data-name="Today's entry" data-size="2x1" href="/journal">
     <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
     <h2>today's entry</h2>
     <div class="sub">{{ stats.today_display }}</div>
     <div class="spacer"></div>
@@ -157,8 +186,10 @@
     {% endif %}
   </a>
 
-  <div class="card amber s1x2" data-card="streak" data-size="1x2">
+  <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
     <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
     <h2>journal streak</h2>
     <div class="spacer"></div>
     <div class="ring-wrap">
@@ -176,24 +207,21 @@
     <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
   </div>
 
-  <div class="card gold s2x1" data-card="entries" data-size="2x1">
+  <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
     <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
     <h2>entries this month</h2>
     <div class="big"><b>{{ stats.month_days }}</b> / {{ stats.days_in_month }}</div>
     <div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div>
     <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
   </div>
 
-  <div class="card brown" data-card="words" data-size="1x1">
-    <button class="size-btn" type="button" title="Change size">⤢</button>
-    <h2>total words</h2>
-    <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
-    <div class="sub">{{ stats.total_entries }} entries · ~{{ stats.avg_words }} words each</div>
-  </div>
-
   {% if stats.quote %}
-  <a class="card deep s2x1" data-card="quote" data-size="2x1" href="/journal">
+  <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal">
     <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
     <h2>from your journal</h2>
     <div class="quote-text">“{{ stats.quote.text }}”</div>
     <div class="quote-meta">— {{ stats.quote.date }} · {{ stats.quote.journal }}</div>
@@ -201,70 +229,167 @@
     <div class="btn">View entry →</div>
   </a>
   {% endif %}
+
+  <div class="card journal brown" data-card="words" data-name="Total words" data-size="1x1" hidden>
+    <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
+    <h2>total words</h2>
+    <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
+    <div class="sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
+  </div>
+
+  <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
+    <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
+    <h2>this week</h2>
+    <div class="big"><b>{{ stats.week_days }}</b> / 7</div>
+    <div class="sub">days written this week</div>
+  </div>
+
+  <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
+    <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
+    <h2>longest streak</h2>
+    <div class="big"><b>{{ stats.longest_streak }}</b></div>
+    <div class="sub">days in a row, best ever</div>
+  </div>
+
+  <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
+    <button class="size-btn" type="button" title="Change size">⤢</button>
+    <button class="del-btn" type="button" title="Remove widget">✕</button>
+    <span class="resize-handle" title="Drag to resize"></span>
+    <h2>total entries</h2>
+    <div class="big"><b>{{ stats.total_entries }}</b></div>
+    <div class="sub">entries written so far</div>
+  </div>
 </div>
 
-<p class="hint" id="hint">Drag cards to rearrange them. The ⤢ button changes a card's size. Everything snaps to the grid, so the layout always packs flush. Your layout is remembered on this device.</p>
+<p class="hint" id="hint">Drag cards to rearrange · ✕ removes a card (it goes back to the tray) · drag a card's bottom-right corner to resize it, or tap ⤢ · drag widgets from the tray above to add them. Your home screen is remembered on this device.</p>
 
 <script>
   const grid = document.getElementById("grid");
+  const tray = document.getElementById("tray");
+  const chips = document.getElementById("chips");
   const toggle = document.getElementById("edit-toggle");
   const hint = document.getElementById("hint");
-  const SIZES = ["1x1", "2x1", "1x2", "2x2"];
-  const KEY = "dash-layout-v1";
+  const SIZES = ["1x1", "2x1", "1x2", "2x2", "3x1", "4x1", "3x2", "4x2"];
+  const KEY = "dash-layout-v2";
+  const cards = () => [...grid.querySelectorAll(".card")];
+  const byId = (id) => grid.querySelector('[data-card="' + id + '"]');
 
   function applySize(card, size) {
-    card.classList.remove("s2x1", "s1x2", "s2x2");
+    SIZES.forEach(s => card.classList.remove("s" + s));
     if (size !== "1x1") card.classList.add("s" + size);
     card.dataset.size = size;
   }
   function saveLayout() {
-    const layout = [...grid.children].map(c => ({ id: c.dataset.card, size: c.dataset.size }));
+    const layout = {
+      order: cards().map(c => c.dataset.card),
+      sizes: Object.fromEntries(cards().map(c => [c.dataset.card, c.dataset.size])),
+      hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
+    };
     try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {}
   }
   function loadLayout() {
     let layout = null;
     try { layout = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-    if (!Array.isArray(layout)) return;
-    const byId = {};
-    [...grid.children].forEach(c => { byId[c.dataset.card] = c; });
-    layout.forEach(item => {
-      const card = byId[item.id];
-      if (card) { applySize(card, SIZES.includes(item.size) ? item.size : "1x1"); grid.appendChild(card); }
+    if (!layout) {
+      // Migrate a v49 layout (array of {id, size}) if one exists.
+      try {
+        const old = JSON.parse(localStorage.getItem("dash-layout-v1") || "null");
+        if (Array.isArray(old)) {
+          layout = {
+            order: old.map(o => o.id),
+            sizes: Object.fromEntries(old.map(o => [o.id, o.size])),
+            hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
+          };
+        }
+      } catch (e) {}
+    }
+    if (!layout) return;
+    (layout.order || []).forEach(id => { const c = byId(id); if (c) grid.appendChild(c); });
+    Object.entries(layout.sizes || {}).forEach(([id, size]) => {
+      const c = byId(id); if (c && SIZES.includes(size)) applySize(c, size);
+    });
+    cards().forEach(c => { c.hidden = (layout.hidden || []).includes(c.dataset.card); });
+  }
+  function renderTray() {
+    chips.innerHTML = "";
+    const hidden = cards().filter(c => c.hidden);
+    if (!hidden.length) {
+      chips.innerHTML = '<span class="empty">Every widget is on your home screen. Remove one with its ✕ to see it here.</span>';
+      return;
+    }
+    hidden.forEach(c => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = "+ " + c.dataset.name;
+      chip.draggable = true;
+      chip.dataset.card = c.dataset.card;
+      chip.addEventListener("click", () => showCard(c.dataset.card, null));
+      chip.addEventListener("dragstart", (e) => {
+        dragged = c; fromTray = true;
+        e.dataTransfer.setData("text/plain", c.dataset.card);
+      });
+      chips.appendChild(chip);
     });
   }
+  function showCard(id, beforeEl) {
+    const c = byId(id);
+    if (!c) return;
+    c.hidden = false;
+    if (beforeEl) grid.insertBefore(c, beforeEl); else grid.appendChild(c);
+    c.draggable = editing;
+    renderTray();
+    saveLayout();
+  }
   loadLayout();
+  renderTray();
 
   let editing = false;
   toggle.addEventListener("click", () => {
     editing = !editing;
     grid.classList.toggle("editing", editing);
+    tray.classList.toggle("on", editing);
     hint.classList.toggle("on", editing);
     toggle.classList.toggle("on", editing);
     toggle.textContent = editing ? "Done" : "Edit layout";
-    [...grid.children].forEach(c => { c.draggable = editing; });
-    if (!editing) saveLayout();
+    cards().forEach(c => { c.draggable = editing; });
+    if (editing) renderTray(); else saveLayout();
   });
 
   grid.addEventListener("click", (e) => {
     if (!editing) return;
     e.preventDefault();
+    const del = e.target.closest(".del-btn");
+    if (del) {
+      const card = del.closest(".card");
+      card.hidden = true;
+      renderTray();
+      saveLayout();
+      return;
+    }
     const btn = e.target.closest(".size-btn");
     if (btn) {
       const card = btn.closest(".card");
-      const next = SIZES[(SIZES.indexOf(card.dataset.size) + 1) % SIZES.length];
-      applySize(card, next);
+      applySize(card, SIZES[(SIZES.indexOf(card.dataset.size) + 1) % SIZES.length]);
       saveLayout();
     }
   });
 
-  let dragged = null;
+  let dragged = null, fromTray = false;
   grid.addEventListener("dragstart", (e) => {
+    if (e.target.closest(".resize-handle")) { e.preventDefault(); return; }
     dragged = e.target.closest(".card");
+    fromTray = false;
     if (dragged) dragged.classList.add("dragging");
   });
   grid.addEventListener("dragend", () => {
     if (dragged) dragged.classList.remove("dragging");
-    dragged = null;
+    dragged = null; fromTray = false;
     saveLayout();
   });
   grid.addEventListener("dragover", (e) => {
@@ -274,7 +399,37 @@
     if (!over || over === dragged) return;
     const rect = over.getBoundingClientRect();
     const after = (e.clientY - rect.top) > rect.height / 2 || (e.clientX - rect.left) > rect.width / 2;
-    grid.insertBefore(dragged, after ? over.nextSibling : over);
+    const ref = after ? over.nextSibling : over;
+    if (fromTray) showCard(dragged.dataset.card, ref);
+    else grid.insertBefore(dragged, ref);
+  });
+  grid.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (fromTray && dragged) showCard(dragged.dataset.card, null);
+  });
+
+  // Corner-drag resize: snaps to grid rectangles (1-4 wide, 1-2 tall).
+  grid.addEventListener("pointerdown", (e) => {
+    const handle = e.target.closest(".resize-handle");
+    if (!handle || !editing) return;
+    e.preventDefault();
+    const card = handle.closest(".card");
+    const startRect = card.getBoundingClientRect();
+    const gridRect = grid.getBoundingClientRect();
+    const gap = 14, rowH = 168;
+    const cellW = (gridRect.width - gap * 3) / 4;
+    function onMove(ev) {
+      const cols = Math.max(1, Math.min(4, Math.round((ev.clientX - startRect.left) / (cellW + gap))));
+      const rows = Math.max(1, Math.min(2, Math.round((ev.clientY - startRect.top) / (rowH + gap))));
+      applySize(card, cols + "x" + rows);
+    }
+    function onUp() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      saveLayout();
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   });
 </script>
 </body>

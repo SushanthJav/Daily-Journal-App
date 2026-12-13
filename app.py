@@ -1,4 +1,4 @@
-"""Daily Journal - v49, the book (and now a dashboard).
+"""Daily Journal - v50, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -589,6 +589,11 @@ def dashboard_stats():
 
     month_prefix = today.strftime("%Y-%m")
     month_days = sum(1 for d in writing_days if d.startswith(month_prefix))
+    words_month = sum(len(r["content"].split()) for r in rows
+                      if r["entry_date"].startswith(month_prefix))
+    week_start = today - timedelta(days=today.weekday())  # Monday
+    week_days = sum(1 for i in range(7)
+                    if (week_start + timedelta(days=i)).isoformat() in writing_days)
     days_in_month = _calendar.monthrange(today.year, today.month)[1]
 
     total_words = sum(len(row["content"].split()) for row in rows)
@@ -641,6 +646,8 @@ def dashboard_stats():
         "days_in_month": days_in_month,
         "month_pct": round(100 * month_days / days_in_month) if days_in_month else 0,
         "month_name": today.strftime("%B %Y"),
+        "words_month": words_month,
+        "week_days": week_days,
         "total_words": total_words,
         "total_entries": total_entries,
         "avg_words": avg_words,
