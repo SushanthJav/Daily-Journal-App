@@ -148,11 +148,14 @@
   .grid.editing .card.dragging, .grid.editing .card.resizing { animation: none; }
   .tray-head { display: flex; align-items: center; gap: 1rem; }
   .tray-head h3 { margin: 0; }
-  .done-btn {
-    margin-left: auto; padding: 0.4rem 1.1rem; border-radius: 999px;
-    font-size: 0.92rem; font-weight: 600; cursor: pointer; color: #2a1806;
-    border: none; background: linear-gradient(135deg, #ffc46b, #ff9a3d);
+  .tray-btns { margin-left: auto; display: flex; gap: 0.5rem; }
+  .tray-btn {
+    padding: 0.4rem 1rem; border-radius: 999px;
+    font-size: 0.92rem; cursor: pointer; color: var(--ink);
+    border: 1px solid var(--line); background: #26262c;
   }
+  .tray-btn:hover { border-color: #4a4a54; }
+  .tray-btn.cancel { font-weight: 600; color: #2a1806; border: none; background: linear-gradient(135deg, #ffc46b, #ff9a3d); }
   /* iOS-style resize: a curved pill hugging the bottom-right
      corner. The 44px box is the grab area. */
   .resize-handle {
@@ -193,7 +196,7 @@
 </header>
 
 <div class="tray" id="tray">
-  <div class="tray-head"><h3>Widgets — drag onto the home screen, or tap to add</h3><button class="done-btn" id="done-btn" type="button">Done</button></div>
+  <div class="tray-head"><h3>Widgets — drag onto the home screen, or tap to add</h3><span class="tray-btns"><button class="tray-btn" id="default-btn" type="button">Return to default</button><button class="tray-btn cancel" id="cancel-btn" type="button">Cancel</button></span></div>
   <div class="chips" id="chips"></div>
 </div>
 
@@ -287,14 +290,15 @@
   </div>
 </div>
 
-<p class="hint" id="hint">Drag cards to rearrange · the − button removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · Done or Esc to finish. Your home screen is remembered on this device.</p>
+<p class="hint" id="hint">Drag cards to rearrange · the − button removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · click the background (or Esc) to finish · Cancel undoes this session's changes. Your home screen is remembered on this device.</p>
 <p class="edit-tip" id="edit-tip">Double-click (or long-press) any widget to edit your home screen.</p>
 
 <script>
   const grid = document.getElementById("grid");
   const tray = document.getElementById("tray");
   const chips = document.getElementById("chips");
-  const doneBtn = document.getElementById("done-btn");
+  const cancelBtn = document.getElementById("cancel-btn");
+  const defaultBtn = document.getElementById("default-btn");
   const hint = document.getElementById("hint");
   const SIZES = ["1x1", "2x1", "1x2", "2x2", "3x1", "4x1", "3x2", "4x2"];
   const KEY = "dash-layout-v2";
@@ -329,13 +333,27 @@
         }
       } catch (e) {}
     }
-    if (!layout) return;
+    if (layout) applyLayout(layout);
+  }
+  function applyLayout(layout) {
     (layout.order || []).forEach(id => { const c = byId(id); if (c) grid.appendChild(c); });
     Object.entries(layout.sizes || {}).forEach(([id, size]) => {
       const c = byId(id); if (c && SIZES.includes(size)) applySize(c, size);
     });
     cards().forEach(c => { c.hidden = (layout.hidden || []).includes(c.dataset.card); });
   }
+  function currentLayout() {
+    return {
+      order: cards().map(c => c.dataset.card),
+      sizes: Object.fromEntries(cards().map(c => [c.dataset.card, c.dataset.size])),
+      hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
+    };
+  }
+  const DEFAULT_LAYOUT = {
+    order: ["today", "streak", "entries", "quote", "words", "week", "longest", "total"],
+    sizes: { today: "2x1", streak: "1x2", entries: "2x1", quote: "2x1", words: "1x1", week: "1x1", longest: "1x1", total: "1x1" },
+    hidden: ["words", "week", "longest", "total"],
+  };
   function renderTray() {
     chips.innerHTML = "";
     const hidden = cards().filter(c => c.hidden);
@@ -373,9 +391,11 @@
   // Cards jiggle iOS-style; Done or Esc exits. There is no
   // permanent Edit button anymore.
   let editing = false;
+  let editSnapshot = null;
   function enterEdit() {
     if (editing) return;
     editing = true;
+    editSnapshot = currentLayout();
     grid.classList.add("editing");
     tray.classList.add("on");
     hint.classList.add("on");
@@ -385,14 +405,31 @@
   function exitEdit() {
     if (!editing) return;
     editing = false;
+    editSnapshot = null;
     grid.classList.remove("editing");
     tray.classList.remove("on");
     hint.classList.remove("on");
     cards().forEach(c => { c.draggable = false; });
     saveLayout();
   }
-  doneBtn.addEventListener("click", exitEdit);
+  function cancelEdit() {
+    if (!editing) return;
+    if (editSnapshot) applyLayout(editSnapshot);
+    exitEdit();
+  }
+  cancelBtn.addEventListener("click", cancelEdit);
+  defaultBtn.addEventListener("click", () => {
+    applyLayout(DEFAULT_LAYOUT);
+    renderTray();
+  });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
+  // Clicking the bare background (not a card, the tray, or the
+  // top bar) finishes editing and keeps the changes.
+  document.addEventListener("click", (e) => {
+    if (!editing) return;
+    if (e.target.closest(".card") || e.target.closest(".tray") || e.target.closest("header.top")) return;
+    exitEdit();
+  });
   grid.addEventListener("dblclick", (e) => {
     if (e.target.closest(".card")) { e.preventDefault(); enterEdit(); }
   });

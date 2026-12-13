@@ -1,4 +1,4 @@
-"""Daily Journal - v54, the book (and now a dashboard).
+"""Daily Journal - v55, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -306,6 +306,14 @@ curved pill hugging the bottom-right corner.
 
 v54: the streak card shrinks its ring at the smallest
 size so its bottom line no longer clips.
+
+v55: finishing an edit session works three ways now.
+Clicking the bare background (or Esc) keeps the changes.
+The tray's Done button became Cancel: it undoes
+everything changed since edit mode opened. A "Return to
+default" button next to it restores the stock home
+screen (today, streak, entries, quote; the rest back in
+the tray).
 """
 import calendar as _calendar
 import os

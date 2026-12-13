@@ -272,6 +272,11 @@ resize grip is a curved pill on the bottom-right corner.
 v54: small fix — the streak card's ring shrinks at the
 smallest size so its bottom line doesn't clip.
 
+v55: click the background to finish editing (keeps your
+changes). The tray now has Cancel — undoes everything
+from this edit session — and "Return to default", which
+restores the stock home screen.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
