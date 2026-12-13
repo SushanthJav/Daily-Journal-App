@@ -1,4 +1,4 @@
-"""Daily Journal - v47, the book.
+"""Daily Journal - v48, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -253,6 +253,15 @@ be verified from outside.
 
 v47: removes the temporary diagnostic; the ink-centering
 fix stays.
+
+v48: every past date in the calendar is clickable. Clicking
+a date goes to that day's entry; a past day with no entry
+opens a blank page ("No entry for this day yet") with a
+"Write this entry" button, so a missed day can be filled
+in. The blank day only becomes a real entry (and earns its
+calendar dot) when saved; leaving it still empty drops it.
+Future dates stay locked and dimmed. Calendar clicks now
+also keep whatever is on screen before switching days.
 """
 import os
 import re

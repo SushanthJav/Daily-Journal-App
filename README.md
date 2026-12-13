@@ -227,6 +227,11 @@ v45: the date numbers themselves are now ink-centered in
 their cells (the handwriting font's digits sat off-center),
 so today sits dead-center in its square.
 
+v48: clicking any past date in the calendar goes to that
+day — its entry if it has one, or a blank page with a
+"Write this entry" button if it doesn't, so missed days
+can be filled in. Future dates stay locked.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

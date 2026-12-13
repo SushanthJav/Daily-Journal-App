@@ -217,6 +217,8 @@
     /* Dates outside the month named at the top sit dulled, so
        the two months on screen are easy to tell apart. */
     .cal-day.other-month { opacity: 0.45; }
+    /* Future days are locked: dimmed and not clickable. */
+    .cal-day.future-day { opacity: 0.35; }
     .cal-day.open { box-shadow: inset 0 0 0 1px rgba(245, 234, 217, 0.7); }
     .cal-day .dot {
       width: 4px; height: 4px; border-radius: 50%;
@@ -951,12 +953,14 @@
       } else {
         titleInput.style.display = "none";
         titleText.style.display = "block";
-        titleText.textContent = day.title || "Untitled";
+        titleText.textContent =
+          day.title || (day.temp ? "" : "Untitled");
       }
       // "Edit the entry" sits next to the date on a previous day.
       if (!day.editable && !day.future) {
         editBtn.style.display = "";
-        editBtn.textContent = isEditingPrev ? "Cancel" : "Edit the entry";
+        editBtn.textContent = isEditingPrev ? "Cancel" :
+          (day.temp ? "Write this entry" : "Edit the entry");
       } else {
         editBtn.style.display = "none";
       }
@@ -977,11 +981,11 @@
       if (day.future) {
         taLeft.placeholder = "This page unlocks tomorrow.";
         taRight.placeholder = "";
-      } else if (day.editable) {
+      } else if (canEdit) {
         taLeft.placeholder = "Start writing...";
         taRight.placeholder = "...keep going over here";
       } else {
-        taLeft.placeholder = "";
+        taLeft.placeholder = day.temp ? "No entry for this day yet." : "";
         taRight.placeholder = "";
       }
       renderHead();
@@ -1077,10 +1081,10 @@
           pages.push("", "");
           flipTo(dayIdx, spread + 1, "forward", true);
         } else if (dayIdx > 0) {
-          flipTo(dayIdx - 1, 0, "forward", true);  // to a newer day (tomorrow)
+          flipTo(prepareLeaveDay(dayIdx - 1), 0, "forward", true);  // to a newer day (tomorrow)
         }
       } else if (dayIdx > 0) {
-        flipTo(dayIdx - 1, 0, "forward", true);  // to a newer day
+        flipTo(prepareLeaveDay(dayIdx - 1), 0, "forward", true);  // to a newer day
       }
       // On a locked day's last spread, Next does nothing.
     }
@@ -1091,7 +1095,8 @@
       if (spread > 0) {
         flipTo(dayIdx, spread - 1, "back", true);
       } else if (dayIdx < DAYS.length - 1) {
-        flipTo(dayIdx + 1, lastSpread(dayIdx + 1), "back", true);  // to an older day
+        const target = prepareLeaveDay(dayIdx + 1);
+        flipTo(target, lastSpread(target), "back", true);  // to an older day
       }
     }
 
@@ -1139,6 +1144,7 @@
             if (!res.ok) throw new Error("save failed");
             day.content = content;
             day.title = titleInput.value.trim();
+            day.temp = false;  // saved: a real entry now, dot appears
             editingIdx = -1;
             render();
             saveBanner.hidden = false;
@@ -1389,7 +1395,7 @@
       const todaySaved = DAYS.some((d) => d.future);
       const set = new Set();
       DAYS.forEach((d) => {
-        if (d.future) return;
+        if (d.future || d.temp) return;
         if (d.date === todayIso && !todaySaved) return;
         set.add(d.date);
       });
@@ -1553,8 +1559,10 @@
         const isToday = iso === todayIso;
         el.classList.toggle("today", isToday);
         el.classList.toggle("open", iso === openIso);
-        el.disabled = !(hasEntry || isToday);
-        el.title = el.disabled ? "" : (isToday ? "Today" : "Open this day");
+        el.disabled = iso > todayIso;
+        el.classList.toggle("future-day", iso > todayIso);
+        el.title = el.disabled ? "" :
+          (isToday ? "Today" : (hasEntry ? "Open this day" : "Write this day"));
         if (hasEntry && !el._dot) {
           const dot = document.createElement("span");
           dot.className = "dot";
@@ -1625,14 +1633,66 @@
       refreshCalendar();
     }
     function goToDate(iso) {
-      const idx = DAYS.findIndex((d) => d.date === iso);
-      if (idx < 0) return;
+      if (DAYS[dayIdx] && DAYS[dayIdx].date === iso) return;
+      saveCurrent();
+      // Leaving a still-empty temp day drops it.
+      const leaving = DAYS[dayIdx];
+      if (leaving && leaving.temp && tempDayText(dayIdx) === "") {
+        dropTempDay(dayIdx);
+      }
+      let idx = DAYS.findIndex((d) => d.date === iso);
+      if (idx < 0) {
+        if (iso >= bookTodayIso()) return;  // future days stay locked
+        // A past day with no entry: open a blank page for it so it
+        // can be written. It only becomes a real entry when saved.
+        const temp = {
+          date: iso, display: displayOf(iso), title: "", content: "",
+          editable: false, future: false, temp: true,
+        };
+        idx = DAYS.findIndex((d) => d.date < iso);
+        if (idx < 0) idx = DAYS.length;
+        DAYS.splice(idx, 0, temp);
+        pagesByDay.splice(idx, 0, splitPages(""));
+        if (editingIdx >= idx) editingIdx++;
+      }
       flipper.style.display = "none";
       flipper.className = "flipper";
       flipping = false;
       dayIdx = idx;
       spread = 0;
       render();
+    }
+    function displayOf(iso) {
+      const d = dateOfIso(iso);
+      const pad = (n) => String(n).padStart(2, "0");
+      const names = ["Sunday", "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday"];
+      return pad(d.getMonth() + 1) + " " + pad(d.getDate()) + " " +
+        pad(d.getFullYear() % 100) + " " + names[d.getDay()];
+    }
+    // A past day with no entry yet, opened from the calendar so it
+    // can be written. It lives in DAYS only in memory (temp) until
+    // it is saved; a still-empty one is dropped when you leave it.
+    function tempDayText(i) {
+      return pagesFor(i).join("").trim();
+    }
+    function dropTempDay(i) {
+      DAYS.splice(i, 1);
+      pagesByDay.splice(i, 1);
+      if (editingIdx === i) editingIdx = -1;
+      else if (editingIdx > i) editingIdx--;
+    }
+    // Before switching to another day: keep what is on screen, and
+    // drop a still-empty temp day being left. Returns the target
+    // index adjusted for the drop.
+    function prepareLeaveDay(newDay) {
+      saveCurrent();
+      const day = DAYS[dayIdx];
+      if (newDay !== dayIdx && day && day.temp && tempDayText(dayIdx) === "") {
+        dropTempDay(dayIdx);
+        if (newDay > dayIdx) newDay--;
+      }
+      return newDay;
     }
     calGrid.addEventListener("click", (e) => {
       const day = e.target.closest("button.cal-day");
