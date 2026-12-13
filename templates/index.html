@@ -98,6 +98,55 @@
     #new-journal-btn:disabled {
       opacity: 0.4; cursor: default;
     }
+    /* The mini calendar under the journals: a little glass card —
+       translucent fill, blurred backdrop, soft border — in the
+       panel's cream-and-brown colors. Seven equal columns and
+       square cells keep every day the same size. */
+    #mini-cal {
+      margin-top: 1rem; padding: 0.6rem 0.6rem 0.7rem;
+      background: rgba(255, 255, 255, 0.08);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+    .cal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.4rem;
+    }
+    #cal-title { font-size: 1.3rem; }
+    .cal-head button {
+      background: transparent; border: none; cursor: pointer;
+      color: #d8cbb8; font-size: 1.3rem; line-height: 1;
+      padding: 0.1rem 0.4rem; font-family: inherit;
+    }
+    .cal-head button:hover { color: #fff; }
+    .cal-head button:disabled { opacity: 0.3; cursor: default; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px;
+    }
+    .cal-dow {
+      text-align: center; font-size: 0.95rem; color: #d8cbb8;
+      padding: 0.1rem 0;
+    }
+    .cal-day {
+      aspect-ratio: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 1.05rem; border-radius: 50%; color: #f5ead9;
+      background: transparent; border: none; font-family: inherit;
+      padding: 0;
+    }
+    button.cal-day { cursor: pointer; }
+    button.cal-day:hover { background: rgba(255, 255, 255, 0.14); }
+    .cal-day.today { background: #e8a87c; color: #3a2e24; font-weight: 700; }
+    .cal-day.future { opacity: 0.35; }
+    .cal-day.open { box-shadow: inset 0 0 0 1px rgba(245, 234, 217, 0.7); }
+    .cal-day .dot {
+      width: 4px; height: 4px; border-radius: 50%;
+      background: #d9a066; margin-top: 1px;
+    }
+    .cal-day.today .dot { background: #3a2e24; }
     #sidebar-toggle {
       position: absolute; right: 0; top: 50%; transform: translateY(-50%);
       width: 28px; height: 56px; z-index: 2;
@@ -298,6 +347,14 @@
       <form id="new-journal-form" action="/journal/create" method="post" hidden>
         <input name="name" placeholder="Name your journal..." maxlength="40">
       </form>
+      <div id="mini-cal" aria-label="Calendar">
+        <div class="cal-head">
+          <button id="cal-prev" type="button" aria-label="Previous month">‹</button>
+          <div id="cal-title"></div>
+          <button id="cal-next" type="button" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
     </div>
     <button id="sidebar-toggle" type="button" aria-label="Show journals">›</button>
   </aside>
@@ -849,6 +906,7 @@
       doneBtn.style.display = canEdit ? "" : "none";
       doneBtn.textContent = isEditingPrev ? "Save this entry" : "Done with today's entry";
       syncCaps();
+      renderCalendar();
     }
 
     // Turn one page. dir is "forward" (to the right) or "back" (to the left).
@@ -1186,6 +1244,115 @@
         e.preventDefault();
         switchJournal(link);
       });
+    });
+
+    // Mini calendar under the journals: a little glass card showing
+    // one month at a time. Days with entries get a dot, today is
+    // filled in peach, and the day open in the book gets a ring.
+    // Clicking a dotted day (or today) opens that day in the book.
+    // The arrows flip months, never past the current one. "Today"
+    // here means the book's today (the editable day), so the
+    // calendar and the book always agree.
+    const calTitle = document.getElementById("cal-title");
+    const calGrid = document.getElementById("cal-grid");
+    const calPrev = document.getElementById("cal-prev");
+    const calNext = document.getElementById("cal-next");
+    const MONTHS = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+    let calYear = 0, calMonth = 0;  // set from the book's today below
+
+    function isoOf(y, m, d) {
+      return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+    }
+    function bookTodayIso() {
+      const t = DAYS.find((d) => d.editable);
+      if (t) return t.date;
+      const now = new Date();
+      return isoOf(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    function entryDates() {
+      // A day has an entry if the server sent it as an older day, or
+      // today was saved with Done (which is when tomorrow shows up
+      // in DAYS as the locked future day).
+      const todayIso = bookTodayIso();
+      const todaySaved = DAYS.some((d) => d.future);
+      const set = new Set();
+      DAYS.forEach((d) => {
+        if (d.future) return;
+        if (d.date === todayIso && !todaySaved) return;
+        set.add(d.date);
+      });
+      return set;
+    }
+    function renderCalendar() {
+      const todayIso = bookTodayIso();
+      if (!calYear) {
+        calYear = Number(todayIso.slice(0, 4));
+        calMonth = Number(todayIso.slice(5, 7)) - 1;
+      }
+      const entries = entryDates();
+      const openIso = DAYS[dayIdx] ? DAYS[dayIdx].date : null;
+      calTitle.textContent = MONTHS[calMonth] + " " + calYear;
+      calNext.disabled =
+        calYear === Number(todayIso.slice(0, 4)) &&
+        calMonth === Number(todayIso.slice(5, 7)) - 1;
+      calGrid.innerHTML = "";
+      ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => {
+        const el = document.createElement("div");
+        el.className = "cal-dow";
+        el.textContent = d;
+        calGrid.appendChild(el);
+      });
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      for (let i = 0; i < firstDow; i++) {
+        const blank = document.createElement("div");
+        blank.className = "cal-day";
+        calGrid.appendChild(blank);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = isoOf(calYear, calMonth, d);
+        const hasEntry = entries.has(iso);
+        const isToday = iso === todayIso;
+        const clickable = hasEntry || isToday;
+        const el = document.createElement(clickable ? "button" : "div");
+        el.className = "cal-day";
+        if (isToday) el.classList.add("today");
+        if (iso > todayIso) el.classList.add("future");
+        if (iso === openIso) el.classList.add("open");
+        el.textContent = d;
+        if (hasEntry) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          el.appendChild(dot);
+        }
+        if (clickable) {
+          el.type = "button";
+          el.title = isToday ? "Today" : "Open this day";
+          el.addEventListener("click", () => goToDate(iso));
+        }
+        calGrid.appendChild(el);
+      }
+    }
+    function goToDate(iso) {
+      const idx = DAYS.findIndex((d) => d.date === iso);
+      if (idx < 0) return;
+      flipper.style.display = "none";
+      flipper.className = "flipper";
+      flipping = false;
+      dayIdx = idx;
+      spread = 0;
+      render();
+    }
+    calPrev.addEventListener("click", () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+    calNext.addEventListener("click", () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
     });
 
     prevBtn.addEventListener("click", prevPage);

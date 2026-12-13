@@ -56,7 +56,9 @@ deleted). Each journal keeps its own entries, and the big heading at the top sho
 the name of the journal you have open. The journal you are on has a slim
 light-brown tab at its left edge, and hovering a journal only brightens
 its name — no white background, so nothing looks like the active marking
-but the tab. Clicking a journal swaps the book
+but the tab. Under the journals sits a little glass calendar of
+the month — dotted days have entries, and clicking one opens that
+day in the book. Clicking a journal swaps the book
 in place — the page never reloads, so switching never flickers or jumps.
 The panel only closes when you click
 the arrow — it stays open when you switch journals, because its state is
@@ -151,6 +153,13 @@ v30: the rename pencil is gone — double-click a journal's name (or
 anywhere on its row) to rename it. Enter or clicking away saves in
 the background; Escape cancels. Renaming the journal you are
 reading now updates the big heading right away too.
+
+v31: a little glass calendar sits under the journals in the
+panel, showing one month at a time in seven equal columns. Days
+with entries get a dot, today is filled in peach, and the day
+open in the book gets a ring. Click a dotted day (or today) to
+open it in the book; the arrows flip months, never past the
+current one.
 
 ## How the code works
 

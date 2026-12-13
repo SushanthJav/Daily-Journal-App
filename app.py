@@ -1,4 +1,4 @@
-"""Daily Journal - v30, the book.
+"""Daily Journal - v31, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -40,7 +40,9 @@ asking first; the last remaining journal cannot be deleted, so the
 book always has somewhere to open. The journal you are on has a slim
 light-brown tab at its left edge, and hovering a journal only brightens
 its name — there is no white background anywhere, so nothing looks like
-the active marking but the tab. Clicking a journal swaps the book in
+the active marking but the tab. Under the journals sits a little
+glass calendar of the month: dotted days have entries, and
+clicking one opens that day in the book. Clicking a journal swaps the book in
 place — the page never reloads, so switching never flickers or jumps.
 A blank line starts a new page. That is the only rule. The panel only
 closes when you click its arrow.
@@ -111,6 +113,17 @@ background, Escape cancels. Renaming the journal you are reading
 also updates the big heading right away — before, the heading kept
 the old name until you switched journals. Double-clicks on the
 minus button or inside the rename box itself don't count.
+
+v31: a little calendar now sits under the journals in the panel —
+a glass card (translucent, blurred backdrop, soft border) showing
+one month at a time in seven equal columns of square cells. Days
+with entries get a dot, today is filled in peach (the Done
+button's color), and the day open in the book gets a ring.
+Clicking a dotted day (or today) opens that day in the book; the
+arrows flip months, never past the current one. The calendar's
+"today" is the book's today (the editable day), so the two always
+agree, and it redraws whenever the book does — page turns,
+journal switches, and saves included.
 """
 import os
 import re
