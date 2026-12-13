@@ -190,6 +190,12 @@ month name at the top updates the moment a new month's 1st
 reaches the top row, and dates from the other month on screen
 sit dulled so the two months are easy to tell apart.
 
+v38: fixes v37 on the live site — the panel was stretching
+to fit the calendar's full height, so the page scrolled
+instead of the calendar and the month title never updated.
+One CSS line (the panel may now shrink to the book's height)
+gives the calendar its bounded scroll area back.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
