@@ -1,4 +1,4 @@
-"""Daily Journal - v33, the book.
+"""Daily Journal - v34, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -141,6 +141,16 @@ so the gap between the panel and the book's left side always
 equals the gap between the book's right side and the edge of
 the page. The book also caps at the width of its area instead
 of 96vw, so it can never crowd the panel on a narrower window.
+
+v34: the calendar's days no longer stretch or squeeze when the
+journal list grows or shrinks. Every cell keeps the same square
+size and the same gap; instead, the calendar shows as many week
+rows as fit — the named month first, then dates from the next
+month flowing in below (with a day or two of the month before
+completing the first week at the top, dimmed). Add a journal
+and the last rows drop away; delete one and more dates appear.
+The spacing itself never changes. The row count also follows
+window resizes.
 """
 import os
 import re

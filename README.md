@@ -171,6 +171,12 @@ even: the gap between the panel and the book's left side always
 matches the gap between the book's right side and the edge of
 the page.
 
+v34: the calendar's spacing never changes when you add or
+delete a journal. Instead, more dates flow in: the named month
+first, then as many dates from the next month as fit in the
+space left. Delete a journal and extra dates appear; add one
+and the last rows drop away.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
