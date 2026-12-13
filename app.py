@@ -1,4 +1,4 @@
-"""Daily Journal - v43, the book.
+"""Daily Journal - v44, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -233,6 +233,11 @@ containment, so its height comes only from the rows it
 spans (title + book): the bottoms align with the book in
 its normal place, and the calendar scrolls inside the
 panel again.
+
+v44: today's highlight is now a rounded square filling its
+cell (hover and the open-day ring match), centered on the
+date — the old circle read as off-center against the
+handwriting font's digits.
 """
 import os
 import re

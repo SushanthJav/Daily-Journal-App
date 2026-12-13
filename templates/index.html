@@ -196,21 +196,23 @@
       width: 100%; min-width: 0; align-self: start;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      font-size: 1.05rem; border-radius: 50%; color: #f5ead9;
+      font-size: 1.05rem; border-radius: 8px; color: #f5ead9;
       background: transparent; border: none; font-family: inherit;
       padding: 0; cursor: default;
     }
     .cal-day:not(:disabled) { cursor: pointer; }
     .cal-day:not(:disabled):hover { background: rgba(255, 255, 255, 0.14); }
-    /* Today's peach circle is drawn by a centered pseudo-element
-       so it sits dead-center in the cell no matter how the
-       button box itself renders. */
+    /* Today's highlight is a rounded square drawn by a centered
+       pseudo-element, filling its cell so it sits squarely on
+       the date (the handwriting font's digits sit a touch
+       off-center in their boxes, and a cell-filling square
+       reads as centered where a circle looked shifted). */
     .cal-day.today { color: #3a2e24; font-weight: 700; }
     .cal-day.today::before {
       content: ""; position: absolute; z-index: -1;
       left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: calc(100% - 4px); aspect-ratio: 1;
-      border-radius: 50%; background: #e8a87c;
+      width: calc(100% - 2px); aspect-ratio: 1;
+      border-radius: 8px; background: #e8a87c;
     }
     /* Dates outside the month named at the top sit dulled, so
        the two months on screen are easy to tell apart. */
