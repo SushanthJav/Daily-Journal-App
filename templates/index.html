@@ -110,10 +110,11 @@
     /* The mini calendar under the journals: a glass card —
        translucent fill, blurred backdrop, soft border — in the
        panel's cream-and-brown colors. The card stretches to the
-       bottom of the panel, but the days never stretch: every cell
-       is the same square size with the same 4px gap, and when
-       there is room for more rows, more dates flow in from the
-       next month instead of the spacing changing. */
+       bottom of the panel, but the days never stretch: the
+       script sizes every cell to the exact same square and sets
+       the row height to match, so the spacing cannot change.
+       When there is room for more rows, more dates flow in from
+       the next month instead. */
     #mini-cal {
       flex: 1; min-height: 0; display: flex; flex-direction: column;
       padding: 0.6rem;
@@ -137,16 +138,19 @@
     .cal-head button:hover { color: #fff; }
     .cal-head button:disabled { opacity: 0.3; cursor: default; }
     .cal-grid {
-      flex: 1; min-height: 0;
+      flex: 1; min-height: 0; width: 100%;
       display: grid; grid-template-columns: repeat(7, 1fr);
       gap: 4px; align-content: start;
     }
     .cal-dow {
       text-align: center; font-size: 0.95rem; color: #d8cbb8;
-      padding: 0.1rem 0;
+      padding: 0.1rem 0; align-self: center;
     }
+    /* The script sets each cell's height to the exact column
+       width, so every day is the same square. align-self: start
+       keeps the grid from stretching cells taller than that. */
     .cal-day {
-      aspect-ratio: 1; width: 100%;
+      width: 100%; min-width: 0; align-self: start;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
       font-size: 1.05rem; border-radius: 50%; color: #f5ead9;
@@ -326,6 +330,9 @@
       #sidebar {
         position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
         width: 280px; transform: translateX(-252px); border-radius: 0 12px 12px 0;
+        /* Nearly solid on phones: the drawer floats over the book,
+           and the book's words must not bleed through it. */
+        background: rgba(46, 38, 32, 0.97);
       }
       html.sidebar-open #sidebar { transform: translateX(0); }
     }
@@ -1272,14 +1279,19 @@
     // today (the editable day), so the calendar and the book
     // always agree.
     //
-    // The days never stretch: every cell is the same square size
-    // with the same gap, whatever the panel's height. Instead,
-    // the calendar shows as many week rows as fit — the month
-    // named at the top first, then dates from the next month
-    // flowing in below (and a day or two of the month before at
-    // the very top, to complete the first week). Add a journal
-    // and the last rows drop away; delete one and more dates
-    // appear. The spacing itself never changes.
+    // The days never stretch: the script measures the column
+    // width, sets every cell to exactly that square size, and
+    // sets the row height to match — so the spacing is fixed by
+    // construction, whatever the panel's height. Instead, the
+    // calendar shows as many week rows as fit: the month named
+    // at the top first, then dates from the next month flowing
+    // in below (and a day or two of the month before at the very
+    // top, to complete the first week). Add a journal and the
+    // last rows drop away; delete one and more dates appear. A
+    // ResizeObserver recounts the rows whenever the calendar's
+    // space changes for any reason — the new-journal form
+    // opening, a rename box, fonts settling, the window
+    // resizing — so the count is never stale.
     const calTitle = document.getElementById("cal-title");
     const calGrid = document.getElementById("cal-grid");
     const calPrev = document.getElementById("cal-prev");
@@ -1330,15 +1342,19 @@
         el.textContent = d;
         calGrid.appendChild(el);
       });
-      // How many week rows fit? A cell is square and as wide as
-      // its column, so the row height is fixed by the panel's
-      // width — only the count of rows changes with the height.
+      // Size the cells explicitly: each one is exactly as tall
+      // as its column is wide, and the rows are set to that same
+      // height. Nothing is left for the layout to stretch.
       const gap = 4;
       const cell = (calGrid.clientWidth - gap * 6) / 7;
       const dowH = calGrid.children[0] ? calGrid.children[0].offsetHeight : 0;
       let rows = 6;
       if (cell > 0 && calGrid.clientHeight > 0) {
         rows = Math.max(1, Math.floor((calGrid.clientHeight - dowH) / (cell + gap)));
+      }
+      if (cell > 0) {
+        calGrid.style.gridTemplateRows = "auto";
+        calGrid.style.gridAutoRows = cell + "px";
       }
       // Start on the Sunday of the week the 1st falls in, then
       // walk day by day, filling rows until the space runs out.
@@ -1352,6 +1368,7 @@
         const clickable = hasEntry || isToday;
         const el = document.createElement(clickable ? "button" : "div");
         el.className = "cal-day";
+        if (cell > 0) el.style.height = cell + "px";
         if (d.getMonth() !== calMonth) el.classList.add("outside");
         if (isToday) el.classList.add("today");
         if (iso > todayIso) el.classList.add("future");
@@ -1390,11 +1407,16 @@
       if (calMonth > 11) { calMonth = 0; calYear++; }
       renderCalendar();
     });
-    // The row count depends on the space available, so redraw
-    // when the window changes size (and once everything has
-    // loaded and the layout has settled).
-    window.addEventListener("resize", renderCalendar);
-    window.addEventListener("load", renderCalendar);
+    // The row count depends on the space available, so recount
+    // whenever that space changes — the new-journal form
+    // opening, a rename box, fonts settling, the window
+    // resizing. The observer watches the grid's own box, whose
+    // size comes from the panel layout, not from the dates
+    // inside it, so recounting never triggers itself.
+    new ResizeObserver(() => renderCalendar()).observe(calGrid);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => renderCalendar());
+    }
 
     prevBtn.addEventListener("click", prevPage);
     nextBtn.addEventListener("click", nextPage);

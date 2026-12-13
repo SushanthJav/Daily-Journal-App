@@ -1,4 +1,4 @@
-"""Daily Journal - v34, the book.
+"""Daily Journal - v35, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -151,6 +151,22 @@ completing the first week at the top, dimmed). Add a journal
 and the last rows drop away; delete one and more dates appear.
 The spacing itself never changes. The row count also follows
 window resizes.
+
+v35: v34's fixed spacing did not hold up on the live site — the
+browser still stretched the calendar rows taller than the
+columns were wide, so the spacing changed with the panel height
+after all, and today's peach circle spilled into its neighbors.
+The calendar now sizes every cell explicitly in the script
+(height set to the exact column width, row height set to match,
+cells pinned to the top of their rows), so there is nothing
+left for the layout to stretch. A ResizeObserver recounts the
+rows whenever the calendar's space changes for any reason — the
+new-journal form opening, a rename box, fonts settling, a
+resize — so the count is never stale. On phones the journals
+drawer is now nearly solid, so the book's words no longer bleed
+through it. And pages are sent with Cache-Control: no-store, so
+a new version always shows up on the next load instead of the
+browser serving a stale copy.
 """
 import os
 import re
@@ -177,6 +193,15 @@ USE_POSTGRES = bool(DATABASE_URL)
 MAX_JOURNALS = 5
 
 app = Flask(__name__)
+
+
+@app.after_request
+def no_store_html(response):
+    """Pages are never cached, so a new version shows up on the
+    next load instead of the browser serving a stale copy."""
+    if response.mimetype == "text/html":
+        response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def _ph(sql):

@@ -177,6 +177,13 @@ first, then as many dates from the next month as fit in the
 space left. Delete a journal and extra dates appear; add one
 and the last rows drop away.
 
+v35: v34's spacing still stretched on the live site, so the
+calendar now sizes every cell explicitly — each day is set to
+the exact column width, rows to match — and recounts its rows
+whenever its space changes for any reason. On phones the
+journals drawer is nearly solid now, and pages are never
+cached, so updates always show up right away.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
