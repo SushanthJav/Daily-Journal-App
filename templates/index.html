@@ -59,6 +59,11 @@
          like everything else. */
       grid-column: 1; grid-row: 1 / 5;
       position: relative;
+      /* Size containment: the panel's height comes from the
+         rows it spans, never from its contents — without it,
+         the calendar's full scrollable height would push the
+         grid rows (and the book) down the page. */
+      contain: size;
       width: 28px; overflow: hidden;
       min-height: 0;
       transition: width 0.45s ease, transform 0.45s ease;

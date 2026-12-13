@@ -1,4 +1,4 @@
-"""Daily Journal - v42, the book.
+"""Daily Journal - v43, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -225,6 +225,14 @@ week rows as fit that height (cell size and spacing unchanged;
 more or fewer dates visible at a time). The grid span also
 replaces the old viewport height cap as the thing bounding
 the calendar's scroll area.
+
+v43: v42 aligned the bottoms the wrong way — the panel's
+contents pushed the grid rows taller, ballooning the page
+and pushing the book far down. The panel now has size
+containment, so its height comes only from the rows it
+spans (title + book): the bottoms align with the book in
+its normal place, and the calendar scrolls inside the
+panel again.
 """
 import os
 import re

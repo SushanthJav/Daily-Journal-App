@@ -216,6 +216,10 @@ v42: the Journals panel now ends exactly at the bottom of
 the notebook, and the calendar shows as many dates as fit
 that height — same spacing, just more weeks on screen.
 
+v43: fixed v42 stretching the page tall instead of fitting
+the panel to the book — bottoms aligned, calendar scrolling
+inside its box again.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.
