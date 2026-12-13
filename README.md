@@ -269,6 +269,9 @@ v53: the edit controls look like iOS's now — delete is a
 gray minus circle on the card's top-left corner, and the
 resize grip is a curved pill on the bottom-right corner.
 
+v54: small fix — the streak card's ring shrinks at the
+smallest size so its bottom line doesn't clip.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

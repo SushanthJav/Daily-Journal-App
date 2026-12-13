@@ -1,4 +1,4 @@
-"""Daily Journal - v53, the book (and now a dashboard).
+"""Daily Journal - v54, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -303,6 +303,9 @@ v53: the edit-mode controls now look like iOS's: the
 delete button is a gray circle with a minus sitting on
 the card's top-left corner, and the resize grip is a
 curved pill hugging the bottom-right corner.
+
+v54: the streak card shrinks its ring at the smallest
+size so its bottom line no longer clips.
 """
 import calendar as _calendar
 import os

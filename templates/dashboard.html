@@ -101,6 +101,10 @@
   .bar { height: 7px; border-radius: 99px; background: rgba(40, 20, 4, 0.35); overflow: hidden; margin-top: 0.55rem; }
   .bar i { display: block; height: 100%; border-radius: 99px; background: #fff3d6; }
   .ring-wrap { display: flex; align-items: center; gap: 1rem; }
+  /* Small (1x1) streak card: shrink the ring so nothing clips */
+  .card[data-card="streak"][data-size="1x1"] .ring { width: 62px; height: 62px; }
+  .card[data-card="streak"][data-size="1x1"] .big { font-size: 1.7rem; }
+  .card[data-card="streak"][data-size="1x1"] .ring-wrap { gap: 0.6rem; }
   .ring { transform: rotate(-90deg); }
   .ring .track { stroke: rgba(40, 20, 4, 0.35); }
   .ring .fill { stroke: #fff3d6; stroke-linecap: round; }
