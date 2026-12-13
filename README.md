@@ -196,6 +196,13 @@ instead of the calendar and the month title never updated.
 One CSS line (the panel may now shrink to the book's height)
 gives the calendar its bounded scroll area back.
 
+v39: v38's fix wasn't enough — the panel still stretched.
+It now has a hard height cap (the window height minus the
+page padding), so the calendar truly scrolls inside its box:
+cursor over the calendar scrolls the dates, cursor outside
+scrolls the page. The panel also sticks in place while the
+page scrolls.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

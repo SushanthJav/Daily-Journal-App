@@ -1,4 +1,4 @@
-"""Daily Journal - v38, the book.
+"""Daily Journal - v39, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -191,6 +191,17 @@ so the panel stays at the book column's height, the
 calendar's scroll area gets a bounded height, and the
 scrolling, title flips, and bright/dulled split work as
 built in v37.
+
+v39: v38's min-height fix was not enough — a stretched flex
+item in an auto-height row still sizes to its content, so the
+panel kept growing to fit all 61 weeks and the page kept
+scrolling. The panel now has a hard height cap (viewport
+minus the page's vertical padding), which bounds the
+calendar's scroll area for real: dates scroll inside their
+box, the title flips, and the calendar opens on the current
+month. The panel is also sticky, so it stays on screen while
+the page scrolls on short windows, and scrolling inside the
+calendar no longer chains to the page at the range's end.
 """
 import os
 import re

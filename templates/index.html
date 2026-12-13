@@ -42,14 +42,18 @@
        edge — so the space on the book's left always equals the space
        on its right. */
     #sidebar {
-      position: relative; flex-shrink: 0;
+      /* Sticky so the panel (and its calendar) stays on screen
+         while the page scrolls on short windows. The max-height
+         cap is what bounds the calendar's scroll area: the
+         panel can never grow past the viewport, so the dates
+         scroll inside their box instead of stretching the page.
+         (min-height: 0 alone was not enough — a stretched flex
+         item in an auto-height row still sizes to its content.) */
+      position: sticky; top: 2rem; flex-shrink: 0;
       width: 28px; overflow: hidden;
-      /* min-height: 0 lets the stretched panel stay at the
-         book column's height instead of growing to fit the
-         calendar's full scrollable content — without it, the
-         calendar's inner scroll area never gets a bounded
-         height and the whole page scrolls instead. */
       min-height: 0;
+      max-height: calc(100vh - 5rem);
+      max-height: calc(100dvh - 5rem);
       transition: width 0.45s ease, transform 0.45s ease;
       background: rgba(0, 0, 0, 0.28); border-radius: 12px;
       color: #f5ead9;
@@ -156,6 +160,8 @@
     .cal-scroll {
       flex: 1; min-height: 0; overflow-y: auto;
       scroll-snap-type: y mandatory;
+      /* Scrolling inside the calendar never chains to the page. */
+      overscroll-behavior: contain;
       scrollbar-width: thin;
       scrollbar-color: rgba(245, 234, 217, 0.35) transparent;
     }
@@ -354,6 +360,7 @@
       #sidebar {
         position: fixed; left: 0; top: 0; bottom: 0; z-index: 60;
         width: 280px; transform: translateX(-252px); border-radius: 0 12px 12px 0;
+        max-height: none;
         /* Nearly solid on phones: the drawer floats over the book,
            and the book's words must not bleed through it. */
         background: rgba(46, 38, 32, 0.97);
