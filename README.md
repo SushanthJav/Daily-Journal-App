@@ -223,6 +223,10 @@ inside its box again.
 v44: today's highlight is a rounded square centered on the
 date instead of a circle.
 
+v45: the date numbers themselves are now ink-centered in
+their cells (the handwriting font's digits sat off-center),
+so today sits dead-center in its square.
+
 ## How the code works
 
 - `app.py` — the whole app. It uses Flask, a small Python web framework.

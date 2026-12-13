@@ -1,4 +1,4 @@
-"""Daily Journal - v44, the book.
+"""Daily Journal - v45, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -238,6 +238,12 @@ v44: today's highlight is now a rounded square filling its
 cell (hover and the open-day ring match), centered on the
 date — the old circle read as off-center against the
 handwriting font's digits.
+
+v45: the digits themselves were the off-center part — the
+handwriting font gives them uneven side bearings, so the ink
+sat right of the cell's center. Each date number (and weekday
+letter) is now measured and nudged so its ink is dead-center
+in its cell, inside the rounded square.
 """
 import os
 import re

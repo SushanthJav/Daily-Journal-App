@@ -1414,9 +1414,51 @@
       el.className = "cal-day";
       el.dataset.date = isoOf(date.getFullYear(), date.getMonth(), date.getDate());
       el.dataset.ym = date.getFullYear() * 12 + date.getMonth();
-      el.textContent = date.getDate();
+      const num = document.createElement("span");
+      num.className = "cal-num";
+      num.textContent = date.getDate();
+      el.appendChild(num);
       if (calCell > 0) el.style.height = calCell + "px";
       return el;
+    }
+    // The handwriting font's digits sit off-center inside their
+    // text boxes (uneven side bearings), so a highlight centered
+    // on the box looks shifted against the digits. Measure each
+    // label's actual ink and nudge it so the ink itself is
+    // centered in the cell.
+    const calMeasureCtx = document.createElement("canvas").getContext("2d");
+    let calNumCache = {};
+    function calInkOffset(label, weight, px) {
+      const key = weight + "|" + px + "|" + label;
+      if (key in calNumCache) return calNumCache[key];
+      calMeasureCtx.font = weight + " " + px + "px Caveat, cursive";
+      const m = calMeasureCtx.measureText(label);
+      let off = 0;
+      if (typeof m.actualBoundingBoxLeft === "number" &&
+          typeof m.actualBoundingBoxRight === "number") {
+        off = (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 2 - m.width / 2;
+      }
+      calNumCache[key] = off;
+      return off;
+    }
+    function centerCalNumbers() {
+      const nums = calGrid.querySelectorAll(".cal-num");
+      if (nums.length) {
+        const px = parseFloat(getComputedStyle(nums[0]).fontSize) || 16.8;
+        nums.forEach((el) => {
+          const weight = el.parentElement.classList.contains("today") ? 700 : 400;
+          el.style.transform =
+            "translateX(" + (-calInkOffset(el.textContent, weight, px)).toFixed(2) + "px)";
+        });
+      }
+      const dows = calDowRow.querySelectorAll(".cal-dow");
+      if (dows.length) {
+        const px = parseFloat(getComputedStyle(dows[0]).fontSize) || 15.2;
+        dows.forEach((el) => {
+          el.style.transform =
+            "translateX(" + (-calInkOffset(el.textContent, 400, px)).toFixed(2) + "px)";
+        });
+      }
     }
     function buildWeek(sunday, prepend) {
       const cells = [];
@@ -1520,6 +1562,7 @@
           el._dot = null;
         }
       });
+      centerCalNumbers();
       updateCalTitle();
       // When the book moves to a different day, bring its week
       // into view if it is off-screen.
@@ -1622,7 +1665,9 @@
       updateCalTitle();
     }).observe(calScroll);
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => renderCalendar());
+      // Re-measure once the real font arrives: ink offsets
+      // measured against the fallback font would be wrong.
+      document.fonts.ready.then(() => { calNumCache = {}; renderCalendar(); });
     }
 
     prevBtn.addEventListener("click", prevPage);
