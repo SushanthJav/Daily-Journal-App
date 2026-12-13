@@ -48,8 +48,11 @@ are just text, so they save and reload like any other writing.
 Journals live in a panel on the left: a slim rail with an arrow on its right
 edge. Click the arrow and the panel slides open, pushing the book to the
 side. There is one journal called "default" to start; make more with
-**+ New journal**, and rename any of them with the pencil next to its name.
-Each journal keeps its own entries, and the big heading at the top shows
+**+ New journal** (up to five journals in all — at five, the button
+goes quiet and clicking it does nothing), rename any of them with
+the pencil next to its name, or delete one with the minus button
+next to it (it asks first, and the last remaining journal cannot be
+deleted). Each journal keeps its own entries, and the big heading at the top shows
 the name of the journal you have open. The journal you are on has a slim
 light-brown tab at its left edge, and hovering a journal only brightens
 its name — no white background, so nothing looks like the active marking
@@ -135,6 +138,14 @@ a page moves the whole word over, and deleting pulls whole words back
 up (and finishes a word that was split by an earlier version). A giant
 spaceless run like a pasted link still splits by characters, the way a
 browser would, so the pages keep flowing.
+
+v29: journals are capped at five — at five, **+ New journal** goes
+quiet and the server refuses a sixth. Each journal row gets a minus
+button that deletes the journal and all its entries after asking
+first; the last remaining journal cannot be deleted, and deleting
+the one you are reading opens the first remaining one. The
+"default" journal is only created when no journals exist at all, so
+a deleted default stays deleted after a restart.
 
 ## How the code works
 

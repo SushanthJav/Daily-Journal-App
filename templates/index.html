@@ -75,6 +75,15 @@
       font-size: 1.2rem; padding: 0.2rem 0.4rem; flex-shrink: 0;
     }
     .rename-btn:hover { color: #fff; }
+    /* The minus button deletes a journal (after asking first). It
+       sits next to the rename pencil and only shows while there is
+       more than one journal — the last one cannot be deleted. */
+    .delete-form { flex-shrink: 0; }
+    .delete-btn {
+      background: transparent; border: none; cursor: pointer; color: #d8cbb8;
+      font-size: 1.4rem; line-height: 1; padding: 0.2rem 0.4rem;
+    }
+    .delete-btn:hover { color: #ffb3a0; }
     .rename-form { flex: 1; min-width: 0; }
     .rename-form input, #new-journal-form input {
       width: 100%; font-family: 'Caveat', cursive; font-size: 1.5rem;
@@ -87,6 +96,11 @@
       font-family: 'Caveat', cursive; font-size: 1.4rem; cursor: pointer;
       background: rgba(255, 255, 255, 0.14); color: #f5ead9;
       border: 1px dashed rgba(245, 234, 217, 0.5); border-radius: 8px; padding: 0.4rem;
+    }
+    /* At five journals the button goes quiet: dimmed, and clicking
+       it does nothing. */
+    #new-journal-btn:disabled {
+      opacity: 0.4; cursor: default;
     }
     #sidebar-toggle {
       position: absolute; right: 0; top: 50%; transform: translateY(-50%);
@@ -276,10 +290,16 @@
           <form class="rename-form" action="/journal/{{ j.id }}/rename" method="post" hidden>
             <input name="name" value="{{ j.name }}" maxlength="40">
           </form>
+          {% if journals|length > 1 %}
+          <form class="delete-form" action="/journal/{{ j.id }}/delete" method="post" data-name="{{ j.name }}">
+            <input type="hidden" name="current_journal" value="{{ current_journal.id }}">
+            <button class="delete-btn" type="submit" title="Delete journal">−</button>
+          </form>
+          {% endif %}
         </div>
         {% endfor %}
       </div>
-      <button id="new-journal-btn" type="button">+ New journal</button>
+      <button id="new-journal-btn" type="button" {% if journals|length >= max_journals %}disabled title="You already have {{ max_journals }} journals"{% endif %}>+ New journal</button>
       <form id="new-journal-form" action="/journal/create" method="post" hidden>
         <input name="name" placeholder="Name your journal..." maxlength="40">
       </form>
@@ -1073,11 +1093,13 @@
       });
     });
 
-    // New journal: type a name, Enter makes it and opens it.
+    // New journal: type a name, Enter makes it and opens it. At five
+    // journals the button is disabled and clicking does nothing.
     const newBtn = document.getElementById("new-journal-btn");
     const newForm = document.getElementById("new-journal-form");
     const newInput = newForm.querySelector("input");
     newBtn.addEventListener("click", () => {
+      if (newBtn.disabled) return;
       newBtn.hidden = true;
       newForm.hidden = false;
       newInput.focus();
@@ -1093,6 +1115,25 @@
         newForm.hidden = true;
         newBtn.hidden = false;
       }
+    });
+
+    // Delete a journal: the minus button asks first, because the
+    // journal and all its entries go away for good. The hidden
+    // "current_journal" field is refreshed from the active link, so
+    // deleting some other journal leaves you on the one you are
+    // reading even after a no-reload switch.
+    document.querySelectorAll(".delete-form").forEach((form) => {
+      form.addEventListener("submit", (e) => {
+        const name = form.dataset.name || "this journal";
+        if (!confirm(`Delete "${name}" and all its entries? This can't be undone.`)) {
+          e.preventDefault();
+          return;
+        }
+        const active = document.querySelector(".journal-link.active");
+        if (active) {
+          form.querySelector('input[name="current_journal"]').value = active.dataset.id;
+        }
+      });
     });
 
     // Switching journals does not reload the page: the new journal's

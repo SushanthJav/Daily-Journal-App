@@ -1,4 +1,4 @@
-"""Daily Journal - v28, the book.
+"""Daily Journal - v29, the book.
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -32,7 +32,11 @@ page-cap logic never undoes it, even on a full page. Bullets are just
 text, so they save and reload like any other writing.
 
 Journals live in a panel on the left: one called "default" to start, and
-you can make more and rename them. The journal you are on has a slim
+you can make more and rename them — up to five journals in all. The
+"+ New journal" button stops working once you have five. A minus
+button next to each journal deletes it (and its entries), after
+asking first; the last remaining journal cannot be deleted, so the
+book always has somewhere to open. The journal you are on has a slim
 light-brown tab at its left edge, and hovering a journal only brightens
 its name — there is no white background anywhere, so nothing looks like
 the active marking but the tab. Clicking a journal swaps the book in
@@ -88,6 +92,16 @@ a page moves the whole word over, and deleting pulls whole words back
 up (and finishes a word that was split by an earlier version). A giant
 spaceless run like a pasted link still splits by characters, the way a
 browser would, so the pages keep flowing.
+
+v29: journals are capped at five. Once you have five, the
+"+ New journal" button goes quiet — clicking it does nothing, and
+the server refuses a sixth journal too, so the cap holds even if
+the page is stale. Each journal row also gets a minus button that
+deletes the journal and all its entries, after a confirmation; the
+last remaining journal cannot be deleted. Deleting the journal you
+are reading opens the first remaining one instead. The "default"
+journal is now only created when the journals table is completely
+empty, so a deleted default stays deleted after a restart.
 """
 import os
 import re
@@ -107,6 +121,11 @@ DB_PATH = APP_DIR / "journal.db"
 # restarts, because the host's own files get wiped on redeploy.
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 USE_POSTGRES = bool(DATABASE_URL)
+
+# The most journals one person can have. The "+ New journal" button
+# stops at this many, and the server refuses any more, so the cap
+# holds even from a stale page.
+MAX_JOURNALS = 5
 
 app = Flask(__name__)
 
@@ -192,9 +211,12 @@ def init_db():
                 )
                 """
             )
+            # The "default" journal only appears when there are no
+            # journals at all — otherwise a deleted default would
+            # come back on every restart.
             conn.execute(
-                "INSERT INTO journals (id, name) VALUES (1, 'default') "
-                "ON CONFLICT (id) DO NOTHING"
+                "INSERT INTO journals (id, name) SELECT 1, 'default' "
+                "WHERE NOT EXISTS (SELECT 1 FROM journals)"
             )
             # The "default" journal above took id 1 by hand, so point the
             # auto-numbering past it, or the next new journal would try
@@ -226,8 +248,12 @@ def init_db():
             )
             """
         )
+        # The "default" journal only appears when there are no
+        # journals at all — otherwise a deleted default would come
+        # back on every restart.
         conn.execute(
-            "INSERT OR IGNORE INTO journals (id, name) VALUES (1, 'default')"
+            "INSERT INTO journals (id, name) SELECT 1, 'default' "
+            "WHERE NOT EXISTS (SELECT 1 FROM journals)"
         )
         cols = [row[1] for row in conn.execute("PRAGMA table_info(entries)")]
         if "title" not in cols:
@@ -285,7 +311,9 @@ def load_journal(journal_id):
             "SELECT id, name FROM journals ORDER BY id"
         ).fetchall()
         if not any(j["id"] == journal_id for j in journals):
-            journal_id = 1
+            # That journal is gone (deleted) — open the first one
+            # there is instead of assuming journal 1 exists.
+            journal_id = journals[0]["id"]
         rows = conn.execute(
             _ph(
                 "SELECT entry_date, title, content FROM entries "
@@ -353,6 +381,7 @@ def index():
         "index.html",
         journals=journals,
         current_journal=current,
+        max_journals=MAX_JOURNALS,
         days=days,
         first_left=today_pages[0],
         first_right=today_pages[1],
@@ -394,7 +423,11 @@ def save():
                 _ph("SELECT 1 FROM journals WHERE id = ?"), (journal_id,)
             ).fetchone()
             if not exists:
-                journal_id = 1
+                # That journal was deleted — save into the first
+                # journal there is instead of a missing journal 1.
+                journal_id = conn.execute(
+                    "SELECT id FROM journals ORDER BY id LIMIT 1"
+                ).fetchone()["id"]
             conn.execute(
                 _ph(
                     """
@@ -412,13 +445,19 @@ def save():
 
 @app.route("/journal/create", methods=["POST"])
 def create_journal():
-    """Make a new journal and open it. A blank name gets a plain one."""
+    """Make a new journal and open it. A blank name gets a plain one.
+
+    Five journals is the most: at the cap this does nothing and
+    sends you back to the book, the same as the quiet button does.
+    """
     name = request.form.get("name", "").strip()
     with get_db() as conn:
+        count = conn.execute(
+            "SELECT COUNT(*) AS total FROM journals"
+        ).fetchone()["total"]
+        if count >= MAX_JOURNALS:
+            return redirect(url_for("index"))
         if not name:
-            count = conn.execute(
-                "SELECT COUNT(*) AS total FROM journals"
-            ).fetchone()["total"]
             name = f"Journal {count + 1}"
         if USE_POSTGRES:
             # Postgres has no lastrowid, so ask it to hand back the id.
@@ -444,6 +483,35 @@ def rename_journal(jid):
                 _ph("UPDATE journals SET name = ? WHERE id = ?"), (name, jid)
             )
     return redirect(url_for("index", journal=jid))
+
+
+@app.route("/journal/<int:jid>/delete", methods=["POST"])
+def delete_journal(jid):
+    """Delete a journal and all its entries.
+
+    The last remaining journal cannot be deleted — the book always
+    needs one journal to open. If you delete the journal you are
+    reading, the first remaining one opens instead; deleting some
+    other journal leaves you where you were.
+    """
+    try:
+        current_id = int(request.form.get("current_journal", "0"))
+    except ValueError:
+        current_id = 0
+    with get_db() as conn:
+        journals = conn.execute(
+            "SELECT id FROM journals ORDER BY id"
+        ).fetchall()
+        ids = [j["id"] for j in journals]
+        if jid not in ids or len(ids) <= 1:
+            return redirect(url_for("index", journal=current_id or jid))
+        conn.execute(
+            _ph("DELETE FROM entries WHERE journal_id = ?"), (jid,)
+        )
+        conn.execute(_ph("DELETE FROM journals WHERE id = ?"), (jid,))
+        remaining = [i for i in ids if i != jid]
+    target = current_id if current_id in remaining else remaining[0]
+    return redirect(url_for("index", journal=target))
 
 
 if __name__ == "__main__":
