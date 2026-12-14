@@ -560,6 +560,86 @@
   .card[data-card="entries"][data-size="2x2"],
   .card[data-card="entries"][data-size="1x2"] { justify-content: space-between; }
 
+  /* v76: entries left column stretches over the full
+     height; the other number cards get two-column wide
+     layouts so they use the width, not just the height. */
+  .card[data-card="entries"][data-size="3x2"],
+  .card[data-card="entries"][data-size="4x2"] {
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .card[data-card="entries"][data-size="4x2"] .big { font-size: 5rem; }
+  .card[data-card="entries"][data-size="3x2"] > .sub:not(.d-md),
+  .card[data-card="entries"][data-size="4x2"] > .sub:not(.d-md) { align-self: end; }
+
+  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
+  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
+  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
+  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 1.25fr;
+    grid-template-rows: auto 1fr 1fr;
+    column-gap: 2.6rem; row-gap: 0.5rem;
+    align-content: stretch;
+  }
+  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"] {
+    grid-template-areas: "title md" "big lg" "big xl";
+  }
+  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
+  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
+  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
+    grid-template-areas: "title md" "big lg" "sub xl";
+  }
+  .card[data-card="words"][data-size="3x2"] h2, .card[data-card="words"][data-size="4x2"] h2,
+  .card[data-card="week"][data-size="3x2"] h2, .card[data-card="week"][data-size="4x2"] h2,
+  .card[data-card="longest"][data-size="3x2"] h2, .card[data-card="longest"][data-size="4x2"] h2,
+  .card[data-card="total"][data-size="3x2"] h2, .card[data-card="total"][data-size="4x2"] h2 { grid-area: title; }
+  .card[data-card="words"][data-size="3x2"] .big, .card[data-card="words"][data-size="4x2"] .big,
+  .card[data-card="week"][data-size="3x2"] .big, .card[data-card="week"][data-size="4x2"] .big,
+  .card[data-card="longest"][data-size="3x2"] .big, .card[data-card="longest"][data-size="4x2"] .big,
+  .card[data-card="total"][data-size="3x2"] .big, .card[data-card="total"][data-size="4x2"] .big {
+    grid-area: big; align-self: center; font-size: 4.6rem;
+  }
+  .card[data-card="week"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="week"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="longest"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="longest"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="total"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="total"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
+    grid-area: sub; align-self: start; font-size: 1.05rem;
+  }
+  .card[data-card="words"][data-size="3x2"] .d-md, .card[data-card="words"][data-size="4x2"] .d-md,
+  .card[data-card="week"][data-size="3x2"] .d-md, .card[data-card="week"][data-size="4x2"] .d-md,
+  .card[data-card="longest"][data-size="3x2"] .d-md, .card[data-card="longest"][data-size="4x2"] .d-md,
+  .card[data-card="total"][data-size="3x2"] .d-md, .card[data-card="total"][data-size="4x2"] .d-md {
+    grid-area: md; align-self: end; margin-top: 0; font-size: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
+  }
+  .card[data-card="words"][data-size="3x2"] .d-lg, .card[data-card="words"][data-size="4x2"] .d-lg,
+  .card[data-card="week"][data-size="3x2"] .d-lg, .card[data-card="week"][data-size="4x2"] .d-lg,
+  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg,
+  .card[data-card="total"][data-size="3x2"] .d-lg, .card[data-card="total"][data-size="4x2"] .d-lg {
+    grid-area: lg; align-self: center; margin-top: 0; font-size: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
+  }
+  .card[data-card="words"][data-size="3x2"] .d-xl, .card[data-card="words"][data-size="4x2"] .d-xl,
+  .card[data-card="week"][data-size="3x2"] .d-xl, .card[data-card="week"][data-size="4x2"] .d-xl,
+  .card[data-card="longest"][data-size="3x2"] .d-xl, .card[data-card="longest"][data-size="4x2"] .d-xl,
+  .card[data-card="total"][data-size="3x2"] .d-xl, .card[data-card="total"][data-size="4x2"] .d-xl {
+    grid-area: xl; align-self: center; margin-top: 0; font-size: 1.1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
+  }
+  .card[data-card="week"][data-size="3x2"] .week-dots i,
+  .card[data-card="week"][data-size="4x2"] .week-dots i { width: 20px; height: 20px; }
+  .card[data-card="week"][data-size="3x2"] .week-dots span,
+  .card[data-card="week"][data-size="4x2"] .week-dots span { font-size: 1rem; }
+  .card[data-card="week"][data-size="3x2"] .dots-letters .dl i,
+  .card[data-card="week"][data-size="4x2"] .dots-letters .dl i { width: 20px; height: 20px; }
+  .card[data-card="week"][data-size="3x2"] .dots-letters .dl span,
+  .card[data-card="week"][data-size="4x2"] .dots-letters .dl span { font-size: 0.95rem; }
+  .card[data-card="longest"][data-size="3x2"] .d-lg .bar,
+  .card[data-card="longest"][data-size="4x2"] .d-lg .bar { height: 16px; }
+
+
 
 
 

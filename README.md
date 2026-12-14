@@ -401,3 +401,7 @@ at the calendar's edge.
 v75: the wide entries card fills its space — progress on
 the left, days-left, week dots and tall per-week bars on
 the right.
+
+v76: the other number cards (words, this week, longest,
+total) now use two-column wide layouts too, and the
+entries card's left side stretches over the full height.
