@@ -418,3 +418,7 @@ two-column today's entry.
 
 v80: the half-width streak card's calendar now fits
 every week of the month without clipping.
+
+v81: the dashboard wears the inadiz look — glowing
+amber glass cards, stitched borders, dark text on
+bright amber, warm brown page.

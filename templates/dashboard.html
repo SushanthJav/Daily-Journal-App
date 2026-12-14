@@ -828,6 +828,107 @@
   .card[data-card="streak"][data-size="2x2"] .d-xl { grid-area: strip; margin-top: 0; }
   .card[data-card="streak"][data-size="2x2"] .bar-block { display: none; }
 
+  /* v81: inadiz-style re-skin — warm brown page, glowing
+     amber glass cards with stitched borders, dark text
+     on bright amber, soft radial highlights, pill nav
+     in a rounded bar. Same layout and behavior. */
+  body {
+    background:
+      radial-gradient(60% 40% at 20% 0%, rgba(245, 166, 35, 0.10), transparent 60%),
+      radial-gradient(50% 35% at 85% 10%, rgba(224, 122, 82, 0.08), transparent 60%),
+      #17100a;
+    color: #f3e3c2;
+  }
+  .brand { color: #f7ead0; }
+  .brand b { color: #ffb45e; }
+  .tabs {
+    background: rgba(255, 214, 150, 0.07);
+    border: 1px solid rgba(255, 214, 150, 0.16);
+    border-radius: 999px; padding: 4px; gap: 2px;
+  }
+  .tab { color: #e8cf9f; border: none; background: transparent; }
+  .tab.active {
+    background: linear-gradient(150deg, #ffd98a, #f5a623);
+    color: #33200a; font-weight: 650;
+    box-shadow: 0 2px 14px rgba(245, 166, 35, 0.45);
+  }
+  .tab.soon { color: rgba(232, 207, 159, 0.45); }
+
+  .card {
+    border-radius: 24px; border: 1px solid rgba(255, 220, 160, 0.25);
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45), 0 0 26px rgba(245, 166, 35, 0.12);
+    color: #33200a;
+  }
+  .card.journal::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(120% 90% at 15% 0%, rgba(255, 255, 255, 0.30), transparent 55%);
+    pointer-events: none;
+  }
+  .card.journal::after {
+    inset: 7px; border-radius: 18px;
+    border: 1.5px dashed rgba(255, 244, 214, 0.55);
+  }
+  .card.amber { background: linear-gradient(150deg, #f7b733, #ec8f16); }
+  .card.gold  { background: linear-gradient(150deg, #ffc94d, #f39c12); }
+  .card.terra { background: linear-gradient(150deg, #eda07c, #dd6f45); }
+  .card.brown { background: linear-gradient(150deg, #c98d45, #a56a28); }
+  .card.deep  { background: linear-gradient(150deg, #b57f3d, #8a5a24); }
+  .card h2 { opacity: 0.75; font-weight: 600; }
+  .big b { font-weight: 750; }
+  .sub { color: rgba(51, 32, 10, 0.72); }
+
+  .bar { background: rgba(51, 32, 10, 0.18); }
+  .bar i { background: #fff3d6; box-shadow: 0 0 10px rgba(255, 230, 170, 0.85); }
+  .week-dots i { background: rgba(51, 32, 10, 0.22); }
+  .week-dots i.on { background: #fff3d6; box-shadow: 0 0 9px rgba(255, 230, 170, 0.9); }
+  .dots-letters .dl i { background: rgba(51, 32, 10, 0.22); }
+  .dots-letters .dl i.on { background: #fff3d6; box-shadow: 0 0 9px rgba(255, 230, 170, 0.9); }
+  .strip30 i { background: rgba(51, 32, 10, 0.20); }
+  .strip30 i.on { background: #fff3d6; box-shadow: 0 0 7px rgba(255, 230, 170, 0.85); }
+
+  .ring .track { stroke: rgba(51, 32, 10, 0.18); stroke-width: 11; }
+  .ring .fill {
+    stroke: #fff3d6; stroke-width: 11;
+    filter: drop-shadow(0 0 7px rgba(255, 224, 160, 0.95));
+  }
+
+  .mini-cal .mc-head span { color: rgba(51, 32, 10, 0.6); }
+  .mini-cal .mc-day { background: rgba(255, 255, 255, 0.16); color: #33200a; }
+  .mini-cal .mc-day.written { background: #fff3d6; font-weight: 700; }
+  .mini-cal .mc-day.today { box-shadow: inset 0 0 0 2px #33200a; }
+
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb::before,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb::before {
+    background: rgba(51, 32, 10, 0.15);
+  }
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb i,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb i {
+    background: #fff3d6; box-shadow: 0 0 10px rgba(255, 230, 170, 0.8);
+  }
+  .week-bars .wb i { background: #fff3d6; }
+
+  .today-btn {
+    background: #33200a; color: #ffd98a; border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(51, 32, 10, 0.35);
+  }
+  .quote-text { color: #33200a; }
+
+  .card[data-card="words"] .d-md, .card[data-card="week"] .d-md,
+  .card[data-card="longest"] .d-md, .card[data-card="total"] .d-md,
+  .card[data-card="words"] .d-lg, .card[data-card="week"] .d-lg,
+  .card[data-card="longest"] .d-lg, .card[data-card="total"] .d-lg,
+  .card[data-card="words"] .d-xl, .card[data-card="week"] .d-xl,
+  .card[data-card="longest"] .d-xl, .card[data-card="total"] .d-xl {
+    border-left-color: rgba(51, 32, 10, 0.25);
+  }
+
+  .tray { background: #241407; border-color: rgba(255, 214, 150, 0.2); }
+  .tray .chip { background: rgba(255, 214, 150, 0.1); border-color: rgba(255, 214, 150, 0.25); color: #f3e3c2; }
+  .edit-tip { color: rgba(243, 227, 194, 0.45); }
+  .grid.editing .card { outline-color: rgba(51, 32, 10, 0.55); }
+  .resize-ghost { border-color: rgba(255, 180, 94, 0.6); }
+
+
 
 
 
