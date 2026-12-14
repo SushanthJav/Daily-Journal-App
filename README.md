@@ -351,3 +351,8 @@ v61: big widgets fill their space — larger type and
 ring at big sizes, plus extra content (last-14-days
 strip, goal bar, per-week bars, day-letter dots) at
 the largest sizes instead of empty card.
+
+v62: the biggest widgets spread out — ring left with
+stats right on the streak card, two columns on today's
+entry, and bigger dots/bars/buttons, so big cards look
+full instead of empty on one side.

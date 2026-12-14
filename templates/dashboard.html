@@ -200,6 +200,76 @@
   .dots-letters .dl i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
   .dots-letters .dl span { font-size: 0.7rem; opacity: 0.8; }
 
+  /* v62: the biggest cards use their full width — two-column
+     inner layouts and larger details, so nothing huddles in
+     one corner with empty space beside it. */
+  .card[data-size="3x2"], .card[data-size="4x2"] { padding: 1.5rem 1.7rem; }
+  .card[data-size="3x2"] .big, .card[data-size="4x2"] .big { font-size: 4.4rem; }
+  .card[data-size="3x2"] .week-dots i, .card[data-size="4x2"] .week-dots i { width: 16px; height: 16px; }
+  .card[data-size="3x2"] .strip14 i, .card[data-size="4x2"] .strip14 i { width: 19px; height: 19px; }
+  .card[data-size="3x2"] .bar, .card[data-size="4x2"] .bar { height: 13px; }
+  .card[data-size="3x2"] .week-bars, .card[data-size="4x2"] .week-bars { height: 92px; }
+  .card[data-size="3x2"] .btn, .card[data-size="4x2"] .btn { font-size: 1.05rem; padding: 0.6rem 1.3rem; }
+  .card[data-card="quote"][data-size="3x2"] .quote-text,
+  .card[data-card="quote"][data-size="4x2"] .quote-text { font-size: 1.65rem; line-height: 1.45; }
+
+  /* Streak at 3x2/4x2: ring on the left, stats stacked right */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    display: grid; grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto auto auto auto auto;
+    column-gap: 2.6rem; align-content: space-between;
+  }
+  .card[data-card="streak"][data-size="3x2"] h2,
+  .card[data-card="streak"][data-size="4x2"] h2 { grid-column: 1 / -1; }
+  .card[data-card="streak"][data-size="3x2"] .spacer,
+  .card[data-card="streak"][data-size="4x2"] .spacer { display: none; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap {
+    grid-column: 1; grid-row: 2 / -1; align-self: center;
+    flex-direction: column; text-align: center; gap: 0.8rem;
+  }
+  .card[data-card="streak"][data-size="3x2"] > .sub,
+  .card[data-card="streak"][data-size="4x2"] > .sub,
+  .card[data-card="streak"][data-size="3x2"] .d-lg,
+  .card[data-card="streak"][data-size="4x2"] .d-lg,
+  .card[data-card="streak"][data-size="3x2"] .d-xl,
+  .card[data-card="streak"][data-size="4x2"] .d-xl { grid-column: 2; align-self: center; }
+
+  /* Today's entry at 3x2/4x2: writing left, progress right */
+  .card[data-card="today"][data-size="3x2"],
+  .card[data-card="today"][data-size="4x2"] {
+    display: grid; grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    column-gap: 2.6rem; align-content: space-between;
+  }
+  .card[data-card="today"][data-size="3x2"] .spacer,
+  .card[data-card="today"][data-size="4x2"] .spacer { display: none; }
+  .card[data-card="today"][data-size="3x2"] h2,
+  .card[data-card="today"][data-size="4x2"] h2 { grid-column: 1; grid-row: 1; }
+  .card[data-card="today"][data-size="3x2"] > .sub,
+  .card[data-card="today"][data-size="4x2"] > .sub { grid-column: 1; grid-row: 2; }
+  .card[data-card="today"][data-size="3x2"] .today-preview,
+  .card[data-card="today"][data-size="4x2"] .today-preview {
+    grid-column: 1; grid-row: 3; align-self: center; font-size: 1.5rem;
+  }
+  .card[data-card="today"][data-size="3x2"] .btn,
+  .card[data-card="today"][data-size="4x2"] .btn { grid-column: 1; grid-row: 5; justify-self: start; }
+  .card[data-card="today"][data-size="3x2"] .d-lg,
+  .card[data-card="today"][data-size="4x2"] .d-lg { grid-column: 2; grid-row: 3; align-self: end; font-size: 1.1rem; }
+  .card[data-card="today"][data-size="3x2"] .d-xl,
+  .card[data-card="today"][data-size="4x2"] .d-xl { grid-column: 2; grid-row: 4 / 6; align-self: end; }
+
+  /* Number cards at 3x2/4x2: distribute content vertically */
+  .card[data-card="entries"][data-size="3x2"], .card[data-card="entries"][data-size="4x2"],
+  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
+  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
+  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
+  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
+    justify-content: space-between;
+  }
+
+
 
   .ring { transform: rotate(-90deg); }
   .ring .track { stroke: rgba(40, 20, 4, 0.35); }

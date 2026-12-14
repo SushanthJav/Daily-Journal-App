@@ -1,4 +1,4 @@
-"""Daily Journal - v61, the book (and now a dashboard).
+"""Daily Journal - v62, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -352,6 +352,14 @@ strip and goal bar on the streak card, month progress
 on today's entry, per-week bars on entries, day letters
 under the week dots, and more. No more vast empty
 cards.
+
+v62: the biggest cards (3x2 / 4x2) now use their full
+width: the streak card puts the ring on the left with
+its stats stacked on the right, today's entry splits
+writing and month progress into two columns, details
+(dots, strips, bars, buttons) render bigger, and the
+number cards spread their content out — so a big widget
+reads big instead of huddling in one corner.
 """
 import calendar as _calendar
 import os
