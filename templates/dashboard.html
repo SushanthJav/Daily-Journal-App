@@ -1027,6 +1027,29 @@
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
   });
+
+  // TEMP DIAGNOSTIC (v72): measure the wide streak card layout.
+  setTimeout(() => {
+    const card = document.querySelector('.card[data-card="streak"]');
+    if (!card) return;
+    card.className = card.className.replace(/s\dx\d/, "s4x2");
+    card.dataset.size = "4x2";
+    requestAnimationFrame(() => {
+      const cs = getComputedStyle(card);
+      const dlg = card.querySelector(".d-lg:not(.sub)");
+      const cal = card.querySelector(".mini-cal");
+      const ring = card.querySelector(".ring-wrap");
+      const strip = card.querySelector(".strip-block");
+      const bar = card.querySelector(".bar-block");
+      document.title = "DIAG cardH=" + card.offsetHeight +
+        " rows=" + cs.gridTemplateRows +
+        " dlg=" + (dlg ? dlg.offsetHeight : -1) +
+        " cal=" + (cal ? cal.offsetHeight : -1) +
+        " ring=" + (ring ? ring.offsetHeight : -1) +
+        " strip=" + (strip ? strip.offsetHeight : -1) +
+        " bar=" + (bar ? bar.offsetHeight : -1);
+    });
+  }, 600);
 </script>
 </body>
 </html>
