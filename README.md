@@ -429,3 +429,7 @@ back to the v80 look.
 v83: freecode-style redesign integrated properly —
 espresso page, amber glass faces (dial, prompt,
 wave, pills, flame) at every widget size.
+
+v87: dashboard is now the freecode version exactly
+(faces, Arial, art, words) with resizing fixes so
+the faces work at every widget size.

@@ -1,0 +1,40 @@
+body{background:#2c1c12;color:#ffebca;padding:0 2.6vw 24px;--row:clamp(275px,22vw,390px);--gap:1.65vw;font-family:Arial,sans-serif}
+header.top{max-width:none;justify-content:space-between;padding:16px 0;background:#1d130d;box-shadow:0 0 0 3vw #1d130d;clip-path:inset(0 -4vw)}
+.brand{font-size:23px;letter-spacing:-.6px}.brand span{color:#ffce7f}
+nav.tabs,#customize{margin:0;background:#302015;border:1px dashed #755038;padding:4px;border-radius:40px;color:#efd3ab;gap:0}
+nav.tabs :is(a,span.soon),nav.tabs a.active{background:none;color:#efd3ab;border:none;font-size:14px;padding:9px 15px;opacity:.78}
+nav.tabs a.active,nav.tabs a:hover,#customize:hover{background:#513927;opacity:1;color:#fff0d6}
+#customize{border-style:solid;padding:11px 19px;cursor:pointer;font-size:14px}
+.grid{max-width:none;margin:3vw auto 0}.edit-tip{color:#b5987e;text-align:center;font-size:13px}
+.grid .card.journal{border-radius:26px;border:1px solid #ffce875c;box-shadow:inset 0 1px 4px #fff2b64d,0 5px 16px #18090040;color:#ffedca}
+.grid .card.journal:after{border-radius:20px;border:2px dashed #ffe8ae50}
+.card.gold{background:radial-gradient(circle at 30% 80%,#d28c21,#b57617)}.card[data-card=week]{background:radial-gradient(circle at 35% 20%,#ad621f,#854813)}.card.amber{background:radial-gradient(circle at 72% 25%,#f7ad32,#c56b12 75%)}.card.brown{background:linear-gradient(125deg,#d47654,#bf6044)}.card.terra{background:radial-gradient(circle at 16% 24%,#ffcf67,#ffab20 48%,#efa016)}
+.face{display:none;position:absolute;inset:0;padding:var(--pad);--pad:clamp(22px,1.85vw,34px);font-size:clamp(20px,1.65vw,30px);line-height:1.06;letter-spacing:-.03em}
+#grid .card.s2x1 .face:is(.entries,.today,.words),#grid [data-size='1x1'] .face:is(.week,.streak){display:block}
+#grid .card.s2x1 .face:is(.entries,.today,.words)~*,#grid [data-size='1x1'] .face:is(.week,.streak)~*{display:none!important}
+.face small{display:block;font-size:.69em;opacity:.84;margin-top:6px;letter-spacing:0}.face strong{display:block;font-size:2.45em;font-weight:500;margin-bottom:8px}.face b{font-weight:500;font-size:1.14em}
+.dial{position:absolute;top:39%;left:4%;width:42%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#fff2ae var(--pct),#ffcd665c 0);box-shadow:inset 0 0 6px #ffe29a,0 0 24px #ffba4340;display:grid;place-items:center}
+.dial:before{content:'';position:absolute;inset:16%;background:#bd7c1b;border-radius:50%;box-shadow:0 0 12px #ffdf93}.dial strong{position:relative;font-size:2em}
+aside{position:absolute;left:51%;right:5%;top:9%;bottom:9%}.calendar{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;align-items:center;height:74%;margin-top:4%;font-size:.66em}.calendar em{font-style:normal;opacity:.7}.calendar span{line-height:1.65;border-radius:30px}.current{outline:1px solid #ffdf9a}.filled{background:#ffdf90!important;color:#653404}
+.today{color:#482407}.card.terra:has(.today):after{border-color:#a552194f!important}.today article{font:1.13em/1.27 monospace;position:absolute;left:44%;right:6%;top:50%;transform:translateY(-50%);display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.today footer{position:absolute;bottom:10%;background:#733e0ce6;color:#fff2cf;border-radius:15px;padding:1em;font-size:.74em;letter-spacing:0}
+.ribbon{position:absolute;right:0;top:6%;width:68%;height:67%;opacity:.8}.summary{position:absolute;bottom:9%;left:var(--pad);right:var(--pad);display:flex;justify-content:space-between}.words .summary{border-top:2px dashed #ffdab477;padding-top:3%}.pills{display:flex;justify-content:space-between;margin:10% 0;font-size:.65em;text-align:center}.pills i{display:block;width:1.45em;height:calc(var(--row)*.31);border:2px solid #efb65e;border-radius:50%;background:#ffcd6838;margin-bottom:9px}.flame{display:block;margin:5% auto;height:49%;filter:drop-shadow(0 0 16px #ffdc6a99)}
+@media(max-width:920px){nav.tabs{order:3;width:100%;justify-content:center}body{--gap:16px}}
+@media(max-width:560px){nav.tabs :is(a,span.soon){font-size:12px;padding:8px 5px}.grid .card{min-height:275px;min-width:0}.face{font-size:19px;--pad:19px}.today article{left:6%;font-size:1em;-webkit-line-clamp:3}.dial{top:45%}.dial strong{font-size:1.5em}.pills{margin:18px 0}.flame{margin:6px auto}.brand{font-size:19px}.calendar{height:66%}}
+
+/* --- resizing fixes: faces at every size, scaled --- */
+.face{display:block;overflow:hidden;border-radius:26px}
+#grid .card .face ~ *{display:none!important}
+.card[data-size='1x1'] .face{font-size:calc(clamp(20px,1.65vw,30px)*.72)}
+.card[data-size='1x2'] .face{font-size:calc(clamp(20px,1.65vw,30px)*.82)}
+.card[data-size='3x1'] .face,.card[data-size='4x1'] .face{font-size:calc(clamp(20px,1.65vw,30px)*1.05)}
+.card[data-size='2x2'] .face{font-size:calc(clamp(20px,1.65vw,30px)*1.18)}
+.card[data-size='3x2'] .face,.card[data-size='4x2'] .face{font-size:calc(clamp(20px,1.65vw,30px)*1.32)}
+.dial{width:min(42%,330px)}
+.entries aside{left:min(51%,430px)}
+.card[data-size='1x1'] .entries aside,.card[data-size='1x2'] .entries aside{left:0;right:0;top:auto;bottom:5%;text-align:center}
+.card[data-size='1x1'] .entries .calendar,.card[data-size='1x2'] .entries .calendar{display:none}
+.card[data-size='1x1'] .entries .dial,.card[data-size='1x2'] .entries .dial{left:50%;transform:translateX(-50%);top:26%;width:62%}
+.card[data-size='1x1'] .today article,.card[data-size='1x2'] .today article{left:6%;right:6%;top:40%}
+.pills{height:54%}
+.pills>div{display:flex;flex-direction:column;height:100%}
+.pills i{flex:1;height:auto;min-height:0}

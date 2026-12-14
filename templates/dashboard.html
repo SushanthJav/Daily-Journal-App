@@ -828,218 +828,6 @@
   .card[data-card="streak"][data-size="2x2"] .d-xl { grid-area: strip; margin-top: 0; }
   .card[data-card="streak"][data-size="2x2"] .bar-block { display: none; }
 
-  /* v83: freecode redesign integrated properly —
-     espresso page, radial amber glass, card faces
-     (dial, prompt, wave, pills, flame) at every size. */
-  :root { --row: 252px; }
-  body { background: #2c1c12; color: #ffebca; }
-  header.top {
-    background: #1d130d; margin: 0 -1.2rem 0; padding: 1rem 2rem;
-    max-width: none;
-  }
-  .brand { color: #f7ead0; font-size: 1.45rem; letter-spacing: -0.02em; }
-  .brand b { color: #ffce7f; }
-  .tabs {
-    background: #302015; border: 1px dashed #755038;
-    border-radius: 999px; padding: 4px; gap: 0;
-  }
-  .tab { color: #efd3ab; border: none; background: transparent; opacity: 0.8; }
-  .tab.active { background: #513927; color: #fff0d6; opacity: 1; }
-  .tab.soon { color: rgba(239, 211, 171, 0.4); }
-  .grid { max-width: 1440px; }
-  .tray { background: #241407; border-color: rgba(255, 214, 150, 0.2); }
-  .tray .chip { background: rgba(255, 214, 150, 0.1); border-color: rgba(255, 214, 150, 0.25); color: #f3e3c2; }
-  .edit-tip { color: #b5987e; }
-  .resize-ghost { border-color: rgba(255, 180, 94, 0.6); }
-
-  .card {
-    border-radius: 26px; border: 1px solid rgba(255, 206, 135, 0.36);
-    box-shadow: inset 0 1px 4px rgba(255, 242, 182, 0.3), 0 5px 16px rgba(24, 9, 0, 0.25);
-    color: #ffedca; padding: 1.3rem 1.4rem;
-  }
-  .card.journal::after {
-    inset: 7px; border-radius: 20px;
-    border: 2px dashed rgba(255, 232, 174, 0.32);
-  }
-  .card.gold  { background: radial-gradient(circle at 30% 80%, #d28c21, #b57617); }
-  .card.amber { background: radial-gradient(circle at 72% 25%, #f7ad32, #c56b12 75%); }
-  .card.terra { background: radial-gradient(circle at 16% 24%, #ffcf67, #ffab20 48%, #efa016); color: #482407; }
-  .card.brown { background: linear-gradient(125deg, #d47654, #bf6044); }
-  .card.deep  { background: radial-gradient(circle at 35% 20%, #ad621f, #854813); }
-  .card.terra::after { border-color: rgba(165, 82, 25, 0.31); }
-  .card h2 { font-size: 1em; font-weight: 550; opacity: 0.95; letter-spacing: 0; }
-  .sub { color: rgba(255, 237, 202, 0.8); }
-  .card.terra .sub { color: rgba(72, 36, 7, 0.75); }
-  .bar { background: rgba(72, 36, 7, 0.25); }
-  .bar i { background: #fff2ae; box-shadow: 0 0 10px rgba(255, 230, 170, 0.8); }
-  .week-dots i { background: rgba(72, 36, 7, 0.3); }
-  .week-dots i.on { background: #fff2ae; box-shadow: 0 0 9px rgba(255, 230, 170, 0.9); }
-  .strip30 i { background: rgba(72, 36, 7, 0.28); }
-  .strip30 i.on { background: #fff2ae; }
-  .mini-cal .mc-head span, .mini-cal .mc-head { color: rgba(255, 237, 202, 0.65); }
-  .mini-cal .mc-day { background: rgba(255, 255, 255, 0.14); color: #ffedca; }
-  .mini-cal .mc-day.written { background: #ffdf90; color: #653404; font-weight: 700; }
-  .mini-cal .mc-day.today { box-shadow: inset 0 0 0 2px #fff2ae; }
-  .btn { background: rgba(115, 62, 12, 0.92); color: #fff2cf; border-radius: 15px; }
-  .card[data-card="words"] .d-md, .card[data-card="week"] .d-md,
-  .card[data-card="longest"] .d-md, .card[data-card="total"] .d-md,
-  .card[data-card="words"] .d-lg, .card[data-card="week"] .d-lg,
-  .card[data-card="longest"] .d-lg, .card[data-card="total"] .d-lg,
-  .card[data-card="words"] .d-xl, .card[data-card="week"] .d-xl,
-  .card[data-card="longest"] .d-xl, .card[data-card="total"] .d-xl {
-    border-left-color: rgba(255, 237, 202, 0.3);
-  }
-
-  /* Face cards lay out with flex at every size (the old
-     named-area grid rules targeted the old markup). */
-  .card[data-card="entries"], .card[data-card="today"],
-  .card[data-card="words"], .card[data-card="week"],
-  .card[data-card="streak"] { display: flex; flex-direction: column; }
-  .card[data-card="entries"][data-size="2x2"], .card[data-card="entries"][data-size="3x2"], .card[data-card="entries"][data-size="4x2"],
-  .card[data-card="today"][data-size="2x2"], .card[data-card="today"][data-size="3x2"], .card[data-card="today"][data-size="4x2"],
-  .card[data-card="words"][data-size="2x2"], .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
-  .card[data-card="week"][data-size="2x2"], .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
-  .card[data-card="streak"][data-size="2x2"], .card[data-card="streak"][data-size="3x2"], .card[data-card="streak"][data-size="4x2"] {
-    display: flex; flex-direction: column;
-  }
-
-  /* Card type scales with size; faces are sized in em. */
-  .card[data-size="2x1"], .card[data-size="3x1"], .card[data-size="4x1"],
-  .card[data-size="1x2"] { font-size: 1.08rem; }
-  .card[data-size="2x2"] { font-size: 1.22rem; }
-  .card[data-size="3x2"], .card[data-size="4x2"] { font-size: 1.38rem; }
-
-  /* Face detail tiers: bigger shows more, fading mid-drag. */
-  .f-md, .f-lg, .f-xl {
-    max-height: 0; opacity: 0; overflow: hidden;
-    transition: max-height 0.25s ease, opacity 0.2s ease;
-  }
-  .card[data-size="2x1"] .f-md, .card[data-size="3x1"] .f-md, .card[data-size="4x1"] .f-md,
-  .card[data-size="1x2"] .f-md, .card[data-size="2x2"] .f-md,
-  .card[data-size="3x2"] .f-md, .card[data-size="4x2"] .f-md { max-height: 700px; opacity: 1; }
-  .card[data-size="2x1"] .f-lg, .card[data-size="3x1"] .f-lg, .card[data-size="4x1"] .f-lg,
-  .card[data-size="2x2"] .f-lg, .card[data-size="3x2"] .f-lg,
-  .card[data-size="4x2"] .f-lg { max-height: 700px; opacity: 1; }
-  .card[data-size="2x2"] .f-xl, .card[data-size="3x2"] .f-xl,
-  .card[data-size="4x2"] .f-xl { max-height: 700px; opacity: 1; }
-
-  .face { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: 0.4em; }
-
-  /* Entries face: percentage dial + calendar. */
-  .fe-main { flex: 1; display: flex; gap: 1.4em; min-height: 0; }
-  .fe-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7em; }
-  .dial {
-    width: 7.2em; aspect-ratio: 1; border-radius: 50%; position: relative;
-    background: conic-gradient(#fff2ae var(--pct), rgba(255, 205, 102, 0.35) 0);
-    display: grid; place-items: center;
-    box-shadow: inset 0 0 6px #ffe29a, 0 0 24px rgba(255, 186, 67, 0.25);
-  }
-  .dial::before {
-    content: ""; position: absolute; inset: 15%; background: #bd7c1b;
-    border-radius: 50%; box-shadow: 0 0 12px #ffdf93;
-  }
-  .dial strong { position: relative; font-size: 1.9em; font-weight: 600; }
-  .fe-cap { text-align: center; font-size: 0.85em; opacity: 0.9; }
-  .fe-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .fe-count { font-size: 1.5em; }
-  .fe-count b { font-weight: 650; }
-  .fe-cal { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: 0.4em; }
-  .fe-cal .mini-cal { flex: 1; grid-auto-rows: minmax(12px, 1fr); }
-  .card[data-card="entries"][data-size="1x1"] .fe-main,
-  .card[data-card="entries"][data-size="1x2"] .fe-main { flex-direction: column; align-items: center; justify-content: center; }
-  .card[data-card="entries"][data-size="1x1"] .dial { width: 5.4em; }
-  .card[data-card="entries"][data-size="1x1"] .fe-right,
-  .card[data-card="entries"][data-size="1x2"] .fe-right { align-items: center; text-align: center; }
-
-  /* Today face: prompt quote + write button. */
-  .ft-main { flex: 1; display: flex; gap: 1.4em; min-height: 0; }
-  .ft-left { display: flex; flex-direction: column; gap: 0.5em; min-width: 0; }
-  .ft-quote {
-    flex: 1; display: flex; align-items: center;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 1.22em; line-height: 1.35;
-  }
-  .ft-btn { align-self: flex-start; margin-top: 0.8em; }
-  .card[data-card="today"][data-size="1x1"] .ft-main,
-  .card[data-card="today"][data-size="1x2"] .ft-main { flex-direction: column; }
-  .card[data-card="today"][data-size="1x1"] .ft-btn { font-size: 0.85em; padding: 0.4em 0.9em; }
-
-  /* Words face: real wave chart + summary row. */
-  .face-words { position: relative; }
-  .wave { position: absolute; right: 0; top: 0; width: 72%; height: 60%; opacity: 0.85; pointer-events: none; }
-  .fw-top { position: relative; z-index: 1; }
-  .fw-summary {
-    display: flex; gap: 1.6em; margin-top: auto;
-    border-top: 2px dashed rgba(255, 218, 180, 0.45); padding-top: 0.6em;
-  }
-  .fw-summary > div { font-size: 1.3em; font-weight: 600; }
-  .fw-summary small { display: block; font-size: 0.55em; font-weight: 400; opacity: 0.85; }
-
-  /* Week face: oval day pills. */
-  .pills { flex: 1; display: flex; justify-content: space-between; align-items: stretch; gap: 0.4em; margin: 0.4em 0; min-height: 0; }
-  .pill { display: flex; flex-direction: column; align-items: center; gap: 0.35em; flex: 1; min-height: 0; }
-  .pill i {
-    flex: 1; width: 1.5em; max-width: 26px; min-height: 0;
-    border: 2px solid #efb65e; border-radius: 50%;
-    background: rgba(255, 205, 104, 0.22);
-  }
-  .pill i.on { background: #ffdf90; box-shadow: 0 0 12px rgba(255, 223, 144, 0.8); }
-  .pill span { font-size: 0.8em; opacity: 0.85; }
-  .fwk-bottom { display: flex; align-items: baseline; gap: 0.8em; }
-
-  /* Streak face: flame + entry-days calendar. */
-  .fs-main { flex: 1; display: flex; gap: 1.4em; min-height: 0; }
-  .fs-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5em; }
-  .flame { height: 5.2em; filter: drop-shadow(0 0 16px rgba(255, 220, 106, 0.6)); }
-  .fs-summary { display: flex; gap: 1.4em; text-align: center; }
-  .fs-summary b { font-size: 1.5em; display: block; font-weight: 650; }
-  .fs-summary small { opacity: 0.85; }
-  .fs-right { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .fs-right .mini-cal { flex: 1; grid-auto-rows: minmax(10px, 1fr); }
-  .card[data-card="streak"][data-size="1x1"] .fs-main,
-  .card[data-card="streak"][data-size="1x2"] .fs-main { flex-direction: column; align-items: center; justify-content: center; }
-  .card[data-card="streak"][data-size="1x1"] .flame { height: 3.8em; }
-
-
-  /* v84: face fixes from the v83 live check — calendars
-     stretch full width and fit one-row cards; the words
-     wave uses a user-space gradient so a flat (zero-data)
-     wave still renders. */
-  .fe-cal .mini-cal, .fs-right .mini-cal {
-    max-width: none; width: 100%; grid-auto-rows: minmax(0, 1fr);
-  }
-  .fe-cal .mc-day, .fs-right .mc-day {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 0; font-size: 0.78em; line-height: 1;
-  }
-  .card[data-card="entries"][data-size="2x1"] .fe-cap,
-  .card[data-card="entries"][data-size="3x1"] .fe-cap,
-  .card[data-card="entries"][data-size="4x1"] .fe-cap { display: none; }
-  .card[data-card="entries"][data-size="2x1"] .dial,
-  .card[data-card="entries"][data-size="3x1"] .dial,
-  .card[data-card="entries"][data-size="4x1"] .dial { width: 5.8em; }
-  .card[data-card="entries"][data-size="2x1"] .fe-count,
-  .card[data-card="entries"][data-size="3x1"] .fe-count,
-  .card[data-card="entries"][data-size="4x1"] .fe-count { font-size: 1.25em; }
-  .wave { height: 68%; opacity: 0.9; }
-
-  /* v85: the entries calendar still obeyed an old 420px
-     max-width (higher-specificity legacy rule); outrank
-     it. The words wave sits higher and glows brighter. */
-  .card[data-card="entries"] .fe-cal .mini-cal,
-  .card[data-card="streak"] .fs-right .mini-cal {
-    max-width: none; width: 100%;
-  }
-  .wave {
-    top: 6%; height: 58%; opacity: 0.95;
-    filter: drop-shadow(0 0 14px rgba(255, 220, 160, 0.55));
-  }
-  @media (max-width: 560px) {
-    .grid .card { min-height: 240px; }
-    header.top { margin: 0 -1.2rem 0; padding: 0.8rem 1.2rem; }
-  }
-
-
 
 
 
@@ -1125,47 +913,13 @@
     .grid { grid-template-columns: repeat(2, 1fr); }
     .s3x1, .s4x1, .s3x2, .s4x2 { grid-column: span 2; }
   }
-
-  /* v84: face fixes from the v83 live check — calendars
-     stretch full width and fit one-row cards; the words
-     wave uses a user-space gradient so a flat (zero-data)
-     wave still renders. */
-  .fe-cal .mini-cal, .fs-right .mini-cal {
-    max-width: none; width: 100%; grid-auto-rows: minmax(0, 1fr);
-  }
-  .fe-cal .mc-day, .fs-right .mc-day {
-    display: flex; align-items: center; justify-content: center;
-    min-height: 0; font-size: 0.78em; line-height: 1;
-  }
-  .card[data-card="entries"][data-size="2x1"] .fe-cap,
-  .card[data-card="entries"][data-size="3x1"] .fe-cap,
-  .card[data-card="entries"][data-size="4x1"] .fe-cap { display: none; }
-  .card[data-card="entries"][data-size="2x1"] .dial,
-  .card[data-card="entries"][data-size="3x1"] .dial,
-  .card[data-card="entries"][data-size="4x1"] .dial { width: 5.8em; }
-  .card[data-card="entries"][data-size="2x1"] .fe-count,
-  .card[data-card="entries"][data-size="3x1"] .fe-count,
-  .card[data-card="entries"][data-size="4x1"] .fe-count { font-size: 1.25em; }
-  .wave { height: 68%; opacity: 0.9; }
-
-  /* v85: the entries calendar still obeyed an old 420px
-     max-width (higher-specificity legacy rule); outrank
-     it. The words wave sits higher and glows brighter. */
-  .card[data-card="entries"] .fe-cal .mini-cal,
-  .card[data-card="streak"] .fs-right .mini-cal {
-    max-width: none; width: 100%;
-  }
-  .wave {
-    top: 6%; height: 58%; opacity: 0.95;
-    filter: drop-shadow(0 0 14px rgba(255, 220, 160, 0.55));
-  }
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
     .s2x1, .s3x1, .s4x1, .s1x2, .s2x2, .s3x2, .s4x2 { grid-column: span 1; grid-row: span 1; }
     .card { min-height: 150px; }
   }
 </style>
-</head>
+<link rel="stylesheet" href="/static/home.css"></head>
 <body>
 <header class="top">
   <div class="brand">Daily <span>Journal</span></div>
@@ -1176,7 +930,7 @@
     <span class="soon" title="Coming in a later piece">Training</span>
     <span class="soon" title="Coming in a later piece">Mood</span>
     <span class="soon" title="Coming later">Analytics</span>
-  </nav>
+  </nav><button id="customize">☷ &nbsp; Customize</button>
 </header>
 
 <div class="tray" id="tray">
@@ -1185,90 +939,67 @@
 </div>
 
 <div class="grid" id="grid">
-  <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>entries this month</h2>
-    <div class="face face-entries">
-      <div class="fe-main">
-        <div class="fe-left">
-          <div class="dial" style="--pct:{{ stats.month_pct }}%"><strong>{{ stats.month_pct }}%</strong></div>
-          <div class="fe-cap f-md">{{ stats.month_days }} of {{ stats.days_in_month }} days written</div>
-        </div>
-        <div class="fe-right">
-          <div class="fe-count"><b>{{ stats.month_days }}</b> of {{ stats.days_in_month }} days</div>
-          <div class="sub">{{ stats.month_name }}</div>
-          <div class="f-lg fe-cal"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">bright days have entries</div></div>
-          <div class="f-md sub">{{ stats.month_remaining }} days left this month</div>
-          <div class="f-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ (n * 100 // 7) }}%"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <a class="card journal terra s2x1" data-card="today" data-name="Today's entry" data-size="2x1" href="/journal">
     <button class="del-btn" type="button" title="Remove widget"></button>
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
+    {% set face = "today" %}{% include "face.html" %}
     <h2>today's entry</h2>
-    <div class="face face-today">
-      <div class="ft-main">
-        <div class="ft-left">
-          <div class="sub">{{ stats.today_display }}</div>
-          <div class="f-md sub">{{ stats.streak }}-day streak · {{ stats.month_days }} of {{ stats.days_in_month }} days this month</div>
-          <div class="f-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-          <div class="f-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
-          <div class="f-xl"><div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.month_days }} of {{ stats.days_in_month }} days written in {{ stats.month_name }}</div></div>
-        </div>
-        <div class="ft-quote f-md">{% if stats.today_written %}“{{ stats.today_preview }}”{% else %}“What’s one moment from today you want to remember?”{% endif %}</div>
-      </div>
-      <div class="btn ft-btn">{% if stats.today_written %}Open today's page →{% else %}✎ &nbsp;Write today's entry →{% endif %}</div>
-    </div>
+    <div class="sub">{{ stats.today_display }}</div>
+    <div class="spacer"></div>
+    {% if stats.today_written %}
+      <div class="today-preview">“{{ stats.today_preview }}”</div>
+      <div class="btn">Open today's page →</div>
+    {% else %}
+      <div class="today-preview">Nothing written yet today.</div>
+      <div class="btn">Write today's entry →</div>
+    {% endif %}
+    <div class="d-md sub">{{ stats.streak }}-day streak · {{ stats.month_days }} of {{ stats.days_in_month }} days this month</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
+    <div class="d-xl"><div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.month_days }} of {{ stats.days_in_month }} days written in {{ stats.month_name }}</div></div>
   </a>
 
-  <div class="card journal brown s2x1" data-card="words" data-name="Total words" data-size="2x1">
+  <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
     <button class="del-btn" type="button" title="Remove widget"></button>
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>total words</h2>
-    <div class="face face-words">
-      <svg class="wave f-lg" viewBox="0 0 400 180" preserveAspectRatio="none"><defs><linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180"><stop stop-color="#ffe9c4"/><stop offset="1" stop-color="#ffc98f" stop-opacity="0.25"/></linearGradient></defs><path d="{{ stats.words_wave }}" stroke="url(#silk)" stroke-width="42" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="fw-top"><div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div><div class="sub">total words written</div></div>
-      <div class="fw-summary f-md"><div>{{ stats.words_today }}<small>today</small></div><div>{{ "{:,}".format(stats.words_month) }}<small>this month</small></div><div>{{ stats.avg_words }}<small>per entry</small></div></div>
-      <div class="f-lg sub">{% if stats.longest_entry %}longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}) · {% endif %}the wave charts words written per week this month</div>
-      <div class="f-xl sub">~{{ stats.avg_per_writing_day }} words per writing day · {{ stats.writing_days_total }} writing days total</div>
-    </div>
-  </div>
-
-  <div class="card journal deep" data-card="week" data-name="This week" data-size="1x1">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>this week</h2>
-    <div class="face face-week">
-      <div class="pills">{% for on in stats.week_pattern %}<div class="pill"><i class="{{ 'on' if on else '' }}"></i><span>{{ 'MTWTFSS'[loop.index0] }}</span></div>{% endfor %}</div>
-      <div class="fwk-bottom"><div class="big"><b>{{ stats.week_days }}</b> / 7</div><div class="sub">days written this week</div></div>
-      <div class="f-lg sub">{{ stats.entries_week }} entries this week · {{ stats.streak }}-day streak</div>
-      <div class="f-xl"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days to your streak goal</div></div>
-    </div>
-  </div>
-
-  <div class="card journal amber" data-card="streak" data-name="Journal streak" data-size="1x1">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
+    {% set face = "streak" %}{% include "face.html" %}
     <h2>journal streak</h2>
-    <div class="face face-streak">
-      <div class="fs-main">
-        <div class="fs-left">
-          <svg class="flame" viewBox="0 0 100 120"><path d="M50 4C67 42 8 46 25 79Q10 75 12 60C-8 129 100 136 90 68Q86 39 50 4Z" fill="#ffd579" stroke="#ffe9a7" stroke-width="2"/><path d="M51 60C57 79 26 85 42 109Q76 118 68 87Z" fill="#fff1bd"/></svg>
-          <div class="fs-summary"><div><b>{{ stats.streak }}</b><small>days</small></div><div><b>{{ stats.longest_streak }}</b><small>best streak</small></div></div>
-        </div>
-        <div class="fs-right f-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
+    <div class="spacer"></div>
+    <div class="ring-wrap">
+      <svg class="ring" width="118" height="118" viewBox="0 0 118 118">
+        <circle class="track" cx="59" cy="59" r="50" fill="none" stroke-width="9"></circle>
+        <circle class="fill" cx="59" cy="59" r="50" fill="none" stroke-width="9"
+          stroke-dasharray="{{ (314.16 * [stats.streak, stats.streak_goal]|min / stats.streak_goal)|round(1) }} 314.16"></circle>
+      </svg>
+      <div>
+        <div class="big"><b>{{ stats.streak }}</b></div>
+        <div class="sub">day streak</div>
       </div>
-      <div class="f-md sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
-      <div class="f-xl strip-block"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
     </div>
+    <div class="spacer"></div>
+    <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
+    <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
+    <div class="d-xl strip-block"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>
+    <div class="d-xl bar-block"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
+  </div>
+
+  <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
+    {% set face = "entries" %}{% include "face.html" %}
+    <h2>entries this month</h2>
+    <div class="big"><b>{{ stats.month_days }}</b> / {{ stats.days_in_month }}</div>
+    <div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div>
+    <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
+    <div class="d-md sub">{{ stats.month_remaining }} days left this month</div>
+    <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ (n * 100 // 7) }}%"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
   </div>
 
   {% if stats.quote %}
-  <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal" hidden>
+  <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal">
     <button class="del-btn" type="button" title="Remove widget"></button>
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>from your journal</h2>
@@ -1278,6 +1009,30 @@
     <div class="btn">View entry →</div>
   </a>
   {% endif %}
+
+  <div class="card journal brown" data-card="words" data-name="Total words" data-size="1x1" hidden>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
+    {% set face = "words" %}{% include "face.html" %}
+    <h2>total words</h2>
+    <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
+    <div class="sub">words written in total</div>
+    <div class="d-md sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
+    <div class="d-lg sub">{{ stats.words_today }} words today{% if stats.longest_entry %} · longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}){% endif %}</div>
+    <div class="d-xl sub">~{{ stats.avg_per_writing_day }} words per writing day · {{ stats.writing_days_total }} writing days total</div>
+  </div>
+
+  <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
+    <button class="del-btn" type="button" title="Remove widget"></button>
+    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
+    {% set face = "week" %}{% include "face.html" %}
+    <h2>this week</h2>
+    <div class="big"><b>{{ stats.week_days }}</b> / 7</div>
+    <div class="sub">days written this week</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg sub">{{ stats.entries_week }} entries this week · {{ stats.streak }}-day streak</div>
+    <div class="d-xl"><div class="dots-letters">{% if stats.week_pattern[0] %}<div class="dl"><i class="on"></i><span>M</span></div>{% else %}<div class="dl"><i></i><span>M</span></div>{% endif %}{% if stats.week_pattern[1] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[2] %}<div class="dl"><i class="on"></i><span>W</span></div>{% else %}<div class="dl"><i></i><span>W</span></div>{% endif %}{% if stats.week_pattern[3] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[4] %}<div class="dl"><i class="on"></i><span>F</span></div>{% else %}<div class="dl"><i></i><span>F</span></div>{% endif %}{% if stats.week_pattern[5] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}{% if stats.week_pattern[6] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}</div></div>
+  </div>
 
   <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
     <button class="del-btn" type="button" title="Remove widget"></button>
@@ -1345,7 +1100,7 @@
         }
       } catch (e) {}
     }
-    if (layout) applyLayout(layout);
+    applyLayout(layout || DEFAULT_LAYOUT);
   }
   function applyLayout(layout) {
     (layout.order || []).forEach(id => { const c = byId(id); if (c) grid.appendChild(c); });
@@ -1363,7 +1118,7 @@
   }
   const DEFAULT_LAYOUT = {
     order: ["entries", "today", "words", "week", "streak", "quote", "longest", "total"],
-    sizes: { entries: "2x1", today: "2x1", words: "2x1", week: "1x1", streak: "1x1", quote: "2x1", longest: "1x1", total: "1x1" },
+    sizes: { today: "2x1", streak: "1x1", entries: "2x1", quote: "2x1", words: "2x1", week: "1x1", longest: "1x1", total: "1x1" },
     hidden: ["quote", "longest", "total"],
   };
   function renderTray() {
@@ -1404,9 +1159,11 @@
   // permanent Edit button anymore.
   let editing = false;
   let editSnapshot = null;
+  const customize = document.querySelector('#customize');
+  customize.onclick = e => { e.stopPropagation(); editing ? exitEdit() : enterEdit(); };
   function enterEdit() {
     if (editing) return;
-    editing = true;
+    editing = true; customize.textContent='Done';
     editSnapshot = currentLayout();
     grid.classList.add("editing");
     tray.classList.add("on");
@@ -1416,7 +1173,7 @@
   }
   function exitEdit() {
     if (!editing) return;
-    editing = false;
+    editing = false; customize.textContent='☷   Customize';
     editSnapshot = null;
     grid.classList.remove("editing");
     tray.classList.remove("on");
@@ -1529,9 +1286,9 @@
     const card = handle.closest(".card");
     const startRect = card.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gap")) || 14, rowH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row")) || 252;
+    const gap = () => parseFloat(getComputedStyle(grid).gap) || 14, rowH = () => parseFloat(getComputedStyle(grid).gridAutoRows) || 300;
     const cellW = (gridRect.width - gap * 3) / 4;
-    const maxW = gridRect.width, maxH = rowH * 2 + gap;
+    const maxW = gridRect.width, maxH = rowH() * 2 + gap();
 
     const ghost = document.createElement("div");
     ghost.className = "resize-ghost";
@@ -1551,12 +1308,12 @@
     let w = startRect.width, h = startRect.height;
     function liveSize() {
       const c = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const r = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
+      const r = Math.max(1, Math.min(2, Math.round((h + gap()) / (rowH() + gap()))));
       return c + "x" + r;
     }
     function onMove(ev) {
       w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
-      h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
+      h = Math.max(rowH(), Math.min(maxH, ev.clientY - startRect.top));
       card.style.width = w + "px";
       card.style.height = h + "px";
       // Detail tier follows the live size, so extra stats
@@ -1572,7 +1329,7 @@
       // whole number, so the tipping point is the true
       // midpoint between two sizes.
       const cols = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const rows = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
+      const rows = Math.max(1, Math.min(2, Math.round((h + gap()) / (rowH() + gap()))));
       const size = cols + "x" + rows;
       // Size the ghost to the target, measure where the card
       // will land, then glide the floating card into it.

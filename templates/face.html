@@ -1,0 +1,21 @@
+<section class="face {{face}}">
+{% if face == 'entries' %}
+<div>entries<br>this month</div>
+<div class="dial" style="--pct:{{stats.month_pct}}%"><strong>{{stats.month_pct}}%</strong></div>
+<aside><b>{{stats.month_days}} of {{stats.days_in_month}} days</b><small>{{stats.month_name}}</small>
+<div class="calendar">{% for l in 'MTWTFSS' %}<em>{{l}}</em>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}<span class="{{'filled' if c and c.written}} {{'current' if c and c.today}}">{{c.day if c else ''}}</span>{% endfor %}{% endfor %}</div></aside>
+{% elif face == 'today' %}
+<div>today’s entry<small>{{stats.today_display}}</small></div>
+<article>{{stats.today_preview if stats.today_written else '“What’s one moment from today you want to remember?”'}}</article>
+<footer>✎ &nbsp; {{'Open' if stats.today_written else 'Write'}} today’s entry &nbsp; →</footer>
+{% elif face == 'words' %}
+<svg class="ribbon" viewBox="0 0 400 180" preserveAspectRatio="none"><defs><linearGradient id="silk" x2="0" y2="1"><stop stop-color="#ffe0ab"/><stop offset="1" stop-color="#ffb381" stop-opacity="0"/></linearGradient></defs><path d="M0 190 Q98 4 150 89 T254 89 Q350 -28 350 52 T410 130" stroke="url(#silk)" stroke-width="46" fill="none"/></svg>
+<strong>{{'{:,}'.format(stats.total_words)}}</strong>total words<br>written
+<div class="summary"><div>{{stats.words_today}}<small>today</small></div><div>{{stats.words_month}}<small>this month</small></div><div>{{stats.avg_words}}<small>per entry</small></div></div>
+{% elif face == 'week' %}
+this week<div class="pills">{% for on in stats.week_pattern %}<div><i class="{{'filled' if on}}"></i>{{'MTWTFSS'[loop.index0]}}</div>{% endfor %}</div>
+<b>{{stats.week_days}} / 7</b><small>days written</small>
+{% else %}
+journal streak<svg class="flame" viewBox="0 0 100 120"><path d="M50 4C67 42 8 46 25 79Q10 75 12 60C-8 129 100 136 90 68Q86 39 50 4Z" fill="#ffd579" stroke="#ffe9a7" stroke-width="2"/><path d="M51 60C57 79 26 85 42 109Q76 118 68 87Z" fill="#fff1bd"/></svg>
+<div class="summary"><div>{{stats.streak}}<small>days</small></div><div>{{stats.longest_streak}}<small>best streak</small></div></div>
+{% endif %}</section>
