@@ -1,4 +1,4 @@
-"""Daily Journal - v87, the book (and now a dashboard).
+"""Daily Journal - v88, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and

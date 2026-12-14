@@ -1286,9 +1286,9 @@
     const card = handle.closest(".card");
     const startRect = card.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
-    const gap = () => parseFloat(getComputedStyle(grid).gap) || 14, rowH = () => parseFloat(getComputedStyle(grid).gridAutoRows) || 300;
+    const gap = parseFloat(getComputedStyle(grid).gap) || 14, rowH = parseFloat(getComputedStyle(grid).gridAutoRows) || 300;
     const cellW = (gridRect.width - gap * 3) / 4;
-    const maxW = gridRect.width, maxH = rowH() * 2 + gap();
+    const maxW = gridRect.width, maxH = rowH * 2 + gap;
 
     const ghost = document.createElement("div");
     ghost.className = "resize-ghost";
@@ -1308,12 +1308,12 @@
     let w = startRect.width, h = startRect.height;
     function liveSize() {
       const c = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const r = Math.max(1, Math.min(2, Math.round((h + gap()) / (rowH() + gap()))));
+      const r = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
       return c + "x" + r;
     }
     function onMove(ev) {
       w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
-      h = Math.max(rowH(), Math.min(maxH, ev.clientY - startRect.top));
+      h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
       card.style.width = w + "px";
       card.style.height = h + "px";
       // Detail tier follows the live size, so extra stats
@@ -1329,7 +1329,7 @@
       // whole number, so the tipping point is the true
       // midpoint between two sizes.
       const cols = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const rows = Math.max(1, Math.min(2, Math.round((h + gap()) / (rowH() + gap()))));
+      const rows = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
       const size = cols + "x" + rows;
       // Size the ghost to the target, measure where the card
       // will land, then glide the floating card into it.

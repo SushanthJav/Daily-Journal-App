@@ -38,3 +38,5 @@ aside{position:absolute;left:51%;right:5%;top:9%;bottom:9%}.calendar{display:gri
 .pills{height:54%}
 .pills>div{display:flex;flex-direction:column;height:100%}
 .pills i{flex:1;height:auto;min-height:0}
+.card[data-size='1x1'] .today article{top:34%}
+.card[data-size='1x1'] .today footer{bottom:7%}
