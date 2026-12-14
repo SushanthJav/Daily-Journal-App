@@ -639,6 +639,49 @@
   .card[data-card="longest"][data-size="3x2"] .d-lg .bar,
   .card[data-card="longest"][data-size="4x2"] .d-lg .bar { height: 16px; }
 
+  /* v77: polish the wide number cards — right-column
+     stats stretch so the divider runs the full height,
+     week dots spread across their column, the left
+     caption sits at the bottom, bigger numbers. */
+  .card[data-card="words"][data-size="3x2"] .d-md, .card[data-card="words"][data-size="4x2"] .d-md,
+  .card[data-card="week"][data-size="3x2"] .d-md, .card[data-card="week"][data-size="4x2"] .d-md,
+  .card[data-card="longest"][data-size="3x2"] .d-md, .card[data-card="longest"][data-size="4x2"] .d-md,
+  .card[data-card="total"][data-size="3x2"] .d-md, .card[data-card="total"][data-size="4x2"] .d-md,
+  .card[data-card="words"][data-size="3x2"] .d-lg, .card[data-card="words"][data-size="4x2"] .d-lg,
+  .card[data-card="week"][data-size="3x2"] .d-lg, .card[data-card="week"][data-size="4x2"] .d-lg,
+  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg,
+  .card[data-card="total"][data-size="3x2"] .d-lg, .card[data-card="total"][data-size="4x2"] .d-lg,
+  .card[data-card="words"][data-size="3x2"] .d-xl, .card[data-card="words"][data-size="4x2"] .d-xl,
+  .card[data-card="week"][data-size="3x2"] .d-xl, .card[data-card="week"][data-size="4x2"] .d-xl,
+  .card[data-card="longest"][data-size="3x2"] .d-xl, .card[data-card="longest"][data-size="4x2"] .d-xl,
+  .card[data-card="total"][data-size="3x2"] .d-xl, .card[data-card="total"][data-size="4x2"] .d-xl {
+    align-self: stretch; display: flex; align-items: center; font-size: 1.2rem;
+  }
+  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg {
+    flex-direction: column; align-items: stretch; justify-content: center;
+  }
+  .card[data-card="week"][data-size="3x2"] .d-md .week-dots,
+  .card[data-card="week"][data-size="4x2"] .d-md .week-dots {
+    width: 100%; justify-content: space-between;
+  }
+  .card[data-card="week"][data-size="3x2"] .d-xl .dots-letters,
+  .card[data-card="week"][data-size="4x2"] .d-xl .dots-letters {
+    width: 100%; justify-content: space-between;
+  }
+  .card[data-card="week"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="week"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="longest"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="longest"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="total"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="total"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
+    align-self: end;
+  }
+  .card[data-card="words"][data-size="4x2"] .big, .card[data-card="week"][data-size="4x2"] .big,
+  .card[data-card="longest"][data-size="4x2"] .big, .card[data-card="total"][data-size="4x2"] .big {
+    font-size: 5.4rem;
+  }
+
+
 
 
 

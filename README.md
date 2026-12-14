@@ -405,3 +405,6 @@ the right.
 v76: the other number cards (words, this week, longest,
 total) now use two-column wide layouts too, and the
 entries card's left side stretches over the full height.
+
+v77: wide number cards polished — full-height divider,
+week dots spread across the column, bigger numbers.
