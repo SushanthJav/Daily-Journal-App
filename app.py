@@ -1,4 +1,4 @@
-"""Daily Journal - v60, the book (and now a dashboard).
+"""Daily Journal - v61, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -344,6 +344,14 @@ dashboard_stats() gained the extra numbers the tiers
 show (words today, week pattern, longest entry, journal
 count, first entry, streak goal percent, month days
 left).
+
+v61: big widgets use their space. Typography and the
+streak ring scale up at large sizes, and an extra-large
+tier (3x2 / 4x2) adds filling content: a last-14-days
+strip and goal bar on the streak card, month progress
+on today's entry, per-week bars on entries, day letters
+under the week dots, and more. No more vast empty
+cards.
 """
 import calendar as _calendar
 import os
@@ -692,6 +700,23 @@ def dashboard_stats():
             "SELECT COUNT(*) AS n FROM journals").fetchone()["n"]
     month_remaining = days_in_month - today.day
     streak_pct = round(100 * streak / 30) if streak else 0
+    last14 = [(today - timedelta(days=13 - i)).isoformat() in writing_days
+              for i in range(14)]
+    month_week_days = []
+    first_of_month = today.replace(day=1)
+    cursor = first_of_month
+    while cursor.month == today.month:
+        week_end = min(cursor + timedelta(days=6),
+                       first_of_month + timedelta(days=days_in_month - 1))
+        month_week_days.append(sum(
+            1 for i in range((week_end - cursor).days + 1)
+            if (cursor + timedelta(days=i)).isoformat() in writing_days))
+        cursor = week_end + timedelta(days=1)
+    with get_db() as conn:
+        journal_names = [r["name"] for r in conn.execute(
+            "SELECT name FROM journals ORDER BY id").fetchall()]
+    days_to_beat_best = max(longest - streak + 1, 0) if longest else 0
+    avg_per_writing_day = round(total_words / len(writing_days)) if writing_days else 0
 
     quote = None
     past_rows = [r for r in rows if r["entry_date"] < iso(today)] or rows
@@ -750,6 +775,11 @@ def dashboard_stats():
         "month_remaining": month_remaining,
         "streak_pct": streak_pct,
         "writing_days_total": len(writing_days),
+        "last14": last14,
+        "month_week_days": month_week_days,
+        "journal_names": journal_names,
+        "days_to_beat_best": days_to_beat_best,
+        "avg_per_writing_day": avg_per_writing_day,
         "total_words": total_words,
         "total_entries": total_entries,
         "avg_words": avg_words,

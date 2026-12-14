@@ -151,6 +151,56 @@
   .card[data-card="quote"][data-size="3x1"] .quote-text,
   .card[data-card="quote"][data-size="4x1"] .quote-text { font-size: 1.3rem; }
 
+  /* Extra-large tier (3x2 / 4x2): fill the space — bigger
+     type, bigger ring, extra content blocks. */
+  .d-xl {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transform: translateY(4px);
+    transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .card[data-size="3x2"] .d-xl, .card[data-size="4x2"] .d-xl {
+    max-height: 160px; opacity: 1; transform: none; margin-top: 0.5rem;
+  }
+  .card[data-size="2x2"] .big { font-size: 3.2rem; }
+  .card[data-size="3x2"] .big, .card[data-size="4x2"] .big { font-size: 4rem; }
+  .card[data-size="3x1"] .big, .card[data-size="4x1"] .big { font-size: 3rem; }
+  .card .ring { transition: width 0.3s ease, height 0.3s ease; }
+  .card[data-size="2x2"] .ring { width: 150px; height: 150px; }
+  .card[data-size="3x2"] .ring, .card[data-size="4x2"] .ring { width: 176px; height: 176px; }
+  .card[data-size="3x2"] .ring-wrap, .card[data-size="4x2"] .ring-wrap {
+    gap: 2rem; justify-content: center;
+  }
+  .card[data-size="3x2"] h2, .card[data-size="4x2"] h2 { font-size: 1.15rem; }
+  .card[data-size="3x2"] .sub, .card[data-size="4x2"] .sub { font-size: 1rem; }
+  .card[data-card="today"][data-size="2x2"] .today-preview,
+  .card[data-card="today"][data-size="3x2"] .today-preview,
+  .card[data-card="today"][data-size="4x2"] .today-preview { font-size: 1.25rem; }
+  .strip14 { display: flex; gap: 5px; align-items: center; }
+  .strip14 i {
+    width: 14px; height: 14px; border-radius: 4px; flex: none;
+    background: rgba(255, 255, 255, 0.2);
+  }
+  .strip14 i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
+  .strip14 span { font-size: 0.82rem; opacity: 0.85; margin-left: 0.3rem; }
+  .week-bars { display: flex; gap: 8px; align-items: flex-end; height: 64px; }
+  .week-bars .wb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .week-bars .wb i {
+    display: block; width: 100%; border-radius: 6px 6px 0 0;
+    background: linear-gradient(180deg, #fff3e0, rgba(255, 243, 224, 0.45));
+    min-height: 4px;
+  }
+  .week-bars .wb span { font-size: 0.72rem; opacity: 0.85; }
+  .dots-letters { display: flex; gap: 6px; }
+  .dots-letters .dl { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .dots-letters .dl i {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .dots-letters .dl i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
+  .dots-letters .dl span { font-size: 0.7rem; opacity: 0.8; }
+
+
   .ring { transform: rotate(-90deg); }
   .ring .track { stroke: rgba(40, 20, 4, 0.35); }
   .ring .fill { stroke: #fff3d6; stroke-linecap: round; }
@@ -266,6 +316,7 @@
       <div class="btn">Write today's entry →</div>
     {% endif %}
     <div class="d-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
+    <div class="d-xl"><div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.month_days }} of {{ stats.days_in_month }} days written in {{ stats.month_name }}</div></div>
   </a>
 
   <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
@@ -288,6 +339,8 @@
     <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
     <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
     <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
+    <div class="d-xl"><div class="strip14">{% for on in stats.last14 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>last 14 days</span></div></div>
+    <div class="d-xl"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
   </div>
 
   <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
@@ -299,6 +352,7 @@
     <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
     <div class="d-md sub">{{ stats.month_remaining }} days left this month</div>
     <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ 6 + n * 8 }}px"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
   </div>
 
   {% if stats.quote %}
@@ -320,6 +374,7 @@
     <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
     <div class="d-md sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
     <div class="d-lg sub">{{ stats.words_today }} words today{% if stats.longest_entry %} · longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}){% endif %}</div>
+    <div class="d-xl sub">~{{ stats.avg_per_writing_day }} words per writing day · {{ stats.writing_days_total }} writing days total</div>
   </div>
 
   <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
@@ -330,6 +385,7 @@
     <div class="sub">days written this week</div>
     <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
     <div class="d-lg sub">{{ stats.entries_week }} entries this week · {{ stats.streak }}-day streak</div>
+    <div class="d-xl"><div class="dots-letters">{% if stats.week_pattern[0] %}<div class="dl"><i class="on"></i><span>M</span></div>{% else %}<div class="dl"><i></i><span>M</span></div>{% endif %}{% if stats.week_pattern[1] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[2] %}<div class="dl"><i class="on"></i><span>W</span></div>{% else %}<div class="dl"><i></i><span>W</span></div>{% endif %}{% if stats.week_pattern[3] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[4] %}<div class="dl"><i class="on"></i><span>F</span></div>{% else %}<div class="dl"><i></i><span>F</span></div>{% endif %}{% if stats.week_pattern[5] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}{% if stats.week_pattern[6] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}</div></div>
   </div>
 
   <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
@@ -340,6 +396,7 @@
     <div class="sub">days in a row, best ever</div>
     <div class="d-md sub">current streak: {{ stats.streak }} days</div>
     <div class="d-lg"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days to your goal</div></div>
+    <div class="d-xl sub">{% if stats.longest_streak %}{{ stats.days_to_beat_best }} more day{{ 's' if stats.days_to_beat_best != 1 else '' }} to beat your best{% else %}write today to start your first streak{% endif %}</div>
   </div>
 
   <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
@@ -350,6 +407,7 @@
     <div class="sub">entries written so far</div>
     <div class="d-md sub">across {{ stats.journals_count }} journal{{ 's' if stats.journals_count != 1 else '' }} · {{ stats.writing_days_total }} writing days</div>
     <div class="d-lg sub">{% if stats.first_entry %}first entry {{ stats.first_entry }} · {% endif %}~{{ stats.avg_words }} words per entry</div>
+    <div class="d-xl sub">journals: {{ stats.journal_names|join(', ') }}</div>
   </div>
 </div>
 

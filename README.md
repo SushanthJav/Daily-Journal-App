@@ -346,3 +346,8 @@ shrink — extra stats (week dots, words today, longest
 entry, goal progress, and more) fade in smoothly at
 bigger sizes and away at smaller ones, with no text
 overlap while resizing.
+
+v61: big widgets fill their space — larger type and
+ring at big sizes, plus extra content (last-14-days
+strip, goal bar, per-week bars, day-letter dots) at
+the largest sizes instead of empty card.
