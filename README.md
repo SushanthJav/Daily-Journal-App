@@ -340,3 +340,9 @@ two sizes now (it was a few pixels past halfway before).
 v59: widgets can't shrink below the smallest size
 anymore, and small cards compact their text so nothing
 spills out.
+
+v60: widgets show more as they grow and less as they
+shrink — extra stats (week dots, words today, longest
+entry, goal progress, and more) fade in smoothly at
+bigger sizes and away at smaller ones, with no text
+overlap while resizing.

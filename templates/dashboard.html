@@ -115,6 +115,42 @@
   .card[data-card="quote"][data-size="1x1"] .btn { display: none; }
   .card[data-card="entries"][data-size="1x1"] .big { font-size: 1.9rem; }
   .card[data-size="1x1"] h2 { font-size: 0.88rem; }
+
+  /* Detail tiers: bigger widgets show more, smaller show less.
+     .d-md appears at medium sizes and up, .d-lg at large sizes.
+     They fade/slide (max-height + opacity) so resizing never
+     pops or overlaps text. */
+  .d-md, .d-lg {
+    max-height: 0; opacity: 0; overflow: hidden;
+    transform: translateY(4px);
+    transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease, margin 0.3s ease;
+    margin-top: 0;
+  }
+  .card[data-size="2x1"] .d-md, .card[data-size="3x1"] .d-md,
+  .card[data-size="4x1"] .d-md, .card[data-size="1x2"] .d-md,
+  .card[data-size="2x2"] .d-md, .card[data-size="3x2"] .d-md,
+  .card[data-size="4x2"] .d-md {
+    max-height: 90px; opacity: 1; transform: none; margin-top: 0.4rem;
+  }
+  .card[data-size="3x1"] .d-lg, .card[data-size="4x1"] .d-lg,
+  .card[data-size="2x2"] .d-lg, .card[data-size="3x2"] .d-lg,
+  .card[data-size="4x2"] .d-lg {
+    max-height: 120px; opacity: 1; transform: none; margin-top: 0.4rem;
+  }
+  .card .big { transition: font-size 0.25s ease; }
+  .week-dots { display: flex; gap: 6px; align-items: center; }
+  .week-dots i {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.22); flex: none;
+  }
+  .week-dots i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
+  .week-dots span { font-size: 0.8rem; opacity: 0.85; margin-left: 0.3rem; }
+  .card[data-card="quote"][data-size="2x2"] .quote-text,
+  .card[data-card="quote"][data-size="3x2"] .quote-text,
+  .card[data-card="quote"][data-size="4x2"] .quote-text,
+  .card[data-card="quote"][data-size="3x1"] .quote-text,
+  .card[data-card="quote"][data-size="4x1"] .quote-text { font-size: 1.3rem; }
+
   .ring { transform: rotate(-90deg); }
   .ring .track { stroke: rgba(40, 20, 4, 0.35); }
   .ring .fill { stroke: #fff3d6; stroke-linecap: round; }
@@ -229,6 +265,7 @@
       <div class="today-preview">Nothing written yet today.</div>
       <div class="btn">Write today's entry →</div>
     {% endif %}
+    <div class="d-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
   </a>
 
   <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
@@ -249,6 +286,8 @@
     </div>
     <div class="spacer"></div>
     <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
+    <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
   </div>
 
   <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
@@ -258,6 +297,8 @@
     <div class="big"><b>{{ stats.month_days }}</b> / {{ stats.days_in_month }}</div>
     <div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div>
     <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
+    <div class="d-md sub">{{ stats.month_remaining }} days left this month</div>
+    <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
   </div>
 
   {% if stats.quote %}
@@ -277,7 +318,8 @@
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>total words</h2>
     <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
-    <div class="sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
+    <div class="d-md sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
+    <div class="d-lg sub">{{ stats.words_today }} words today{% if stats.longest_entry %} · longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}){% endif %}</div>
   </div>
 
   <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
@@ -286,6 +328,8 @@
     <h2>this week</h2>
     <div class="big"><b>{{ stats.week_days }}</b> / 7</div>
     <div class="sub">days written this week</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg sub">{{ stats.entries_week }} entries this week · {{ stats.streak }}-day streak</div>
   </div>
 
   <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
@@ -294,6 +338,8 @@
     <h2>longest streak</h2>
     <div class="big"><b>{{ stats.longest_streak }}</b></div>
     <div class="sub">days in a row, best ever</div>
+    <div class="d-md sub">current streak: {{ stats.streak }} days</div>
+    <div class="d-lg"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days to your goal</div></div>
   </div>
 
   <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
@@ -302,6 +348,8 @@
     <h2>total entries</h2>
     <div class="big"><b>{{ stats.total_entries }}</b></div>
     <div class="sub">entries written so far</div>
+    <div class="d-md sub">across {{ stats.journals_count }} journal{{ 's' if stats.journals_count != 1 else '' }} · {{ stats.writing_days_total }} writing days</div>
+    <div class="d-lg sub">{% if stats.first_entry %}first entry {{ stats.first_entry }} · {% endif %}~{{ stats.avg_words }} words per entry</div>
   </div>
 </div>
 
@@ -552,11 +600,19 @@
     card.style.transition = "none";
 
     let w = startRect.width, h = startRect.height;
+    function liveSize() {
+      const c = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
+      const r = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
+      return c + "x" + r;
+    }
     function onMove(ev) {
       w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
       h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
       card.style.width = w + "px";
       card.style.height = h + "px";
+      // Detail tier follows the live size, so extra stats
+      // fade in/out as the card passes each midpoint.
+      card.dataset.size = liveSize();
     }
     function onUp() {
       window.removeEventListener("pointermove", onMove);

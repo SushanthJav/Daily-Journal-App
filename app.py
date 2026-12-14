@@ -1,4 +1,4 @@
-"""Daily Journal - v59, the book (and now a dashboard).
+"""Daily Journal - v60, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -334,6 +334,16 @@ v59: widgets can no longer be resized below the smallest
 size (1x1) — the drag stops there — and the today/quote/
 entries cards compact their content at 1x1 so nothing
 spills out.
+
+v60: widgets show more as they grow and less as they
+shrink. Each card has detail tiers (small / medium /
+large); during a resize drag the tier follows the live
+size past each midpoint and detail lines fade/slide in
+or out smoothly, so text never overlaps or pops.
+dashboard_stats() gained the extra numbers the tiers
+show (words today, week pattern, longest entry, journal
+count, first entry, streak goal percent, month days
+left).
 """
 import calendar as _calendar
 import os
@@ -657,6 +667,32 @@ def dashboard_stats():
     total_entries = len(rows)
     avg_words = round(total_words / total_entries) if total_entries else 0
 
+    # Extra numbers for the widgets' bigger-size detail tiers.
+    words_today = sum(len(r["content"].split()) for r in rows
+                      if r["entry_date"] == iso(today))
+    entries_week = sum(1 for r in rows
+                       if iso(week_start) <= r["entry_date"]
+                       <= iso(week_start + timedelta(days=6)))
+    week_pattern = [(week_start + timedelta(days=i)).isoformat() in writing_days
+                    for i in range(7)]
+    longest_entry = None
+    for r in rows:
+        n = len(r["content"].split())
+        if longest_entry is None or n > longest_entry["words"]:
+            longest_entry = {"words": n, "date": r["entry_date"]}
+    if longest_entry:
+        d = datetime.strptime(longest_entry["date"], "%Y-%m-%d")
+        longest_entry["date"] = d.strftime("%b %-d, %Y" if os.name != "nt" else "%b %d, %Y")
+    first_entry = None
+    if writing_days:
+        d = datetime.strptime(writing_days[0], "%Y-%m-%d")
+        first_entry = d.strftime("%b %-d, %Y" if os.name != "nt" else "%b %d, %Y")
+    with get_db() as conn:
+        journals_count = conn.execute(
+            "SELECT COUNT(*) AS n FROM journals").fetchone()["n"]
+    month_remaining = days_in_month - today.day
+    streak_pct = round(100 * streak / 30) if streak else 0
+
     quote = None
     past_rows = [r for r in rows if r["entry_date"] < iso(today)] or rows
     if past_rows:
@@ -705,6 +741,15 @@ def dashboard_stats():
         "month_name": today.strftime("%B %Y"),
         "words_month": words_month,
         "week_days": week_days,
+        "words_today": words_today,
+        "entries_week": entries_week,
+        "week_pattern": week_pattern,
+        "longest_entry": longest_entry,
+        "journals_count": journals_count,
+        "first_entry": first_entry,
+        "month_remaining": month_remaining,
+        "streak_pct": streak_pct,
+        "writing_days_total": len(writing_days),
         "total_words": total_words,
         "total_entries": total_entries,
         "avg_words": avg_words,
