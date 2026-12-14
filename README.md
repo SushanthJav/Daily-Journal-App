@@ -336,3 +336,7 @@ shrinks back) instead of snapping.
 
 v58: the resize tipping point is exactly halfway between
 two sizes now (it was a few pixels past halfway before).
+
+v59: widgets can't shrink below the smallest size
+anymore, and small cards compact their text so nothing
+spills out.
