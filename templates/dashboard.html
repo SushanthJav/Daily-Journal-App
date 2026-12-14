@@ -453,28 +453,16 @@
 
 
 
-  /* Streak at 3x2/4x2: ring on the left, stats stacked right */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    display: grid; grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto auto auto auto auto;
-    column-gap: 2.6rem; align-content: space-between;
-  }
-  .card[data-card="streak"][data-size="3x2"] h2,
-  .card[data-card="streak"][data-size="4x2"] h2 { grid-column: 1 / -1; }
+  /* v73: the old v62 wide-streak block that sat here
+     overrode the named-area layout (six auto rows, centred
+     blocks) and squeezed the calendar. Removed; the
+     v66-v70 area layout above now governs. */
   .card[data-card="streak"][data-size="3x2"] .spacer,
   .card[data-card="streak"][data-size="4x2"] .spacer { display: none; }
   .card[data-card="streak"][data-size="3x2"] .ring-wrap,
   .card[data-card="streak"][data-size="4x2"] .ring-wrap {
-    grid-column: 1; grid-row: 2 / -1; align-self: center;
-    flex-direction: column; text-align: center; gap: 0.8rem;
+    flex-direction: column; text-align: center;
   }
-  .card[data-card="streak"][data-size="3x2"] > .sub,
-  .card[data-card="streak"][data-size="4x2"] > .sub,
-  .card[data-card="streak"][data-size="3x2"] .d-lg,
-  .card[data-card="streak"][data-size="4x2"] .d-lg,
-  .card[data-card="streak"][data-size="3x2"] .d-xl,
-  .card[data-card="streak"][data-size="4x2"] .d-xl { grid-column: 2; align-self: center; }
 
   /* Today's entry at 3x2/4x2: writing left, progress right */
   .card[data-card="today"][data-size="3x2"],
@@ -1028,28 +1016,6 @@
     window.addEventListener("pointerup", onUp);
   });
 
-  // TEMP DIAGNOSTIC (v72): measure the wide streak card layout.
-  setTimeout(() => {
-    const card = document.querySelector('.card[data-card="streak"]');
-    if (!card) return;
-    card.className = card.className.replace(/s\dx\d/, "s4x2");
-    card.dataset.size = "4x2";
-    requestAnimationFrame(() => {
-      const cs = getComputedStyle(card);
-      const dlg = card.querySelector(".d-lg:not(.sub)");
-      const cal = card.querySelector(".mini-cal");
-      const ring = card.querySelector(".ring-wrap");
-      const strip = card.querySelector(".strip-block");
-      const bar = card.querySelector(".bar-block");
-      document.title = "DIAG cardH=" + card.offsetHeight +
-        " rows=" + cs.gridTemplateRows +
-        " dlg=" + (dlg ? dlg.offsetHeight : -1) +
-        " cal=" + (cal ? cal.offsetHeight : -1) +
-        " ring=" + (ring ? ring.offsetHeight : -1) +
-        " strip=" + (strip ? strip.offsetHeight : -1) +
-        " bar=" + (bar ? bar.offsetHeight : -1);
-    });
-  }, 600);
 </script>
 </body>
 </html>

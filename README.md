@@ -389,3 +389,7 @@ beside its strip, calendar rows clip cleanly).
 v70: fixed the wide calendar collapse for real — the
 ring column was eating the calendar's height; it is
 smaller now and the calendar row has a protected floor.
+
+v73: removed an old style block that was overriding the
+wide streak layout and squeezing the calendar (found
+with a temporary on-page measurement).
