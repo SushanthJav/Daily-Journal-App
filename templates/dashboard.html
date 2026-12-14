@@ -321,6 +321,76 @@
   .card[data-card="today"][data-size="2x2"] .d-lg { order: 6; }
   .card[data-card="today"][data-size="2x2"] .d-xl { order: 7; }
 
+  /* v66: named grid areas for the biggest cards. Every
+     block owns a named area, stretches to it, and the
+     calendar flexes inside its area — nothing can paint
+     over a neighbour. */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title title"
+      "ring longest"
+      "ring cal"
+      "ring strip"
+      "ring bar";
+    column-gap: 2.6rem; row-gap: 0.45rem;
+    align-content: stretch;
+  }
+  .card[data-card="streak"][data-size="3x2"] h2,
+  .card[data-card="streak"][data-size="4x2"] h2 { grid-area: title; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap {
+    grid-area: ring; align-self: center; justify-self: center;
+  }
+  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
+  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) { grid-area: longest; align-self: end; }
+  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
+  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) {
+    grid-area: cal; align-self: stretch; min-height: 0;
+    display: flex; flex-direction: column;
+  }
+  .card[data-card="streak"][data-size="3x2"] .d-xl:nth-of-type(1),
+  .card[data-card="streak"][data-size="4x2"] .d-xl:nth-of-type(1) { grid-area: strip; }
+  .card[data-card="streak"][data-size="3x2"] .d-xl,
+  .card[data-card="streak"][data-size="4x2"] .d-xl { align-self: stretch; min-height: 0; }
+  .card[data-card="streak"][data-size="3x2"] .mini-cal,
+  .card[data-card="streak"][data-size="4x2"] .mini-cal { flex: 1; min-height: 0; }
+
+  .card[data-card="today"][data-size="3x2"],
+  .card[data-card="today"][data-size="4x2"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title mdsub"
+      "date dots"
+      "preview lg"
+      "preview xl"
+      "btn xl";
+    column-gap: 2.6rem; row-gap: 0.4rem;
+    align-content: stretch;
+  }
+  .card[data-card="today"][data-size="3x2"] h2,
+  .card[data-card="today"][data-size="4x2"] h2 { grid-area: title; }
+  .card[data-card="today"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg),
+  .card[data-card="today"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg) { grid-area: date; }
+  .card[data-card="today"][data-size="3x2"] .today-preview,
+  .card[data-card="today"][data-size="4x2"] .today-preview { grid-area: preview; align-self: center; }
+  .card[data-card="today"][data-size="3x2"] .btn,
+  .card[data-card="today"][data-size="4x2"] .btn { grid-area: btn; justify-self: start; align-self: end; }
+  .card[data-card="today"][data-size="3x2"] .d-md.sub,
+  .card[data-card="today"][data-size="4x2"] .d-md.sub { grid-area: mdsub; align-self: end; }
+  .card[data-card="today"][data-size="3x2"] .d-md:not(.sub),
+  .card[data-card="today"][data-size="4x2"] .d-md:not(.sub) { grid-area: dots; }
+  .card[data-card="today"][data-size="3x2"] .d-lg,
+  .card[data-card="today"][data-size="4x2"] .d-lg { grid-area: lg; align-self: end; }
+  .card[data-card="today"][data-size="3x2"] .d-xl,
+  .card[data-card="today"][data-size="4x2"] .d-xl { grid-area: xl; align-self: end; }
+
+
 
 
 

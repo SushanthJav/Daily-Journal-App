@@ -370,3 +370,7 @@ v65: fixed the remaining overlaps on big cards (dots on
 calendar letters, streak line on the date, garbled 2x2
 calendar, clipped "day streak") and put the tall
 today's-entry button back at the bottom.
+
+v66: rebuilt the biggest cards' layouts with named grid
+areas so no block can overlap another (the calendar was
+still painting over its neighbours).
