@@ -408,3 +408,6 @@ entries card's left side stretches over the full height.
 
 v77: wide number cards polished — full-height divider,
 week dots spread across the column, bigger numbers.
+
+v78: tall number cards spread over the full height,
+and the wide divider is one unbroken line.

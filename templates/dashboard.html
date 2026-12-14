@@ -681,6 +681,23 @@
     font-size: 5.4rem;
   }
 
+  /* v78: number cards at tall sizes spread over the
+     full height too, and the wide divider runs
+     unbroken (no row gaps splitting it). */
+  .card[data-card="words"][data-size="1x2"], .card[data-card="words"][data-size="2x2"],
+  .card[data-card="week"][data-size="1x2"], .card[data-card="week"][data-size="2x2"],
+  .card[data-card="longest"][data-size="1x2"], .card[data-card="longest"][data-size="2x2"],
+  .card[data-card="total"][data-size="1x2"], .card[data-card="total"][data-size="2x2"] {
+    justify-content: space-between;
+  }
+  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
+  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
+  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
+  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
+    row-gap: 0;
+  }
+
+
 
 
 
