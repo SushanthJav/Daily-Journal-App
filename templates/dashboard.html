@@ -270,6 +270,58 @@
   .card[data-card="today"][data-size="2x2"] .spacer { display: none; }
   .card[data-card="today"][data-size="1x2"] .btn { align-self: stretch; text-align: center; }
 
+  /* v65: explicit placement everywhere on big cards — no
+     auto-placement collisions, no compressed rows. */
+  /* Streak 3x2/4x2: every block gets its own row */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    row-gap: 0.5rem;
+  }
+  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
+  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) { grid-row: 2; }
+  .card[data-card="streak"][data-size="3x2"] .d-md,
+  .card[data-card="streak"][data-size="4x2"] .d-md { display: none; }
+  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
+  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) { grid-row: 3; min-height: 0; }
+  .card[data-card="streak"][data-size="3x2"] .d-xl,
+  .card[data-card="streak"][data-size="4x2"] .d-xl { grid-row: auto; }
+  .card[data-card="streak"][data-size="3x2"] .ring,
+  .card[data-card="streak"][data-size="4x2"] .ring { width: 148px; height: 148px; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 3.4rem; }
+  .card[data-card="streak"][data-size="3x2"] .mini-cal,
+  .card[data-card="streak"][data-size="4x2"] .mini-cal { max-width: none; }
+
+  /* Streak 2x2: compact stack that fits */
+  .card[data-card="streak"][data-size="2x2"] .spacer { display: none; }
+  .card[data-card="streak"][data-size="2x2"] .d-md { display: none; }
+  .card[data-card="streak"][data-size="2x2"] .d-lg.sub { display: none; }
+  .card[data-card="streak"][data-size="2x2"] .ring { width: 82px; height: 82px; }
+  .card[data-card="streak"][data-size="2x2"] .ring-wrap { gap: 0.9rem; margin: 0.3rem 0; }
+  .card[data-card="streak"][data-size="2x2"] .d-lg:not(.sub) { flex: 1; min-height: 0; margin-top: 0.3rem; }
+  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.72rem; border-radius: 5px; }
+  .card[data-card="streak"][data-size="2x2"] .mini-cal { gap: 3px; }
+
+  /* Today 3x2/4x2: date line is only the date line */
+  .card[data-card="today"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg),
+  .card[data-card="today"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg) { grid-column: 1; grid-row: 2; }
+  .card[data-card="today"][data-size="3x2"] .d-md,
+  .card[data-card="today"][data-size="4x2"] .d-md { grid-column: 2; }
+  .card[data-card="today"][data-size="3x2"] .d-md.sub,
+  .card[data-card="today"][data-size="4x2"] .d-md.sub { grid-row: 1; align-self: end; }
+  .card[data-card="today"][data-size="3x2"] .d-md:not(.sub),
+  .card[data-card="today"][data-size="4x2"] .d-md:not(.sub) { grid-row: 2; }
+
+  /* Today tall sizes: button last, details above it */
+  .card[data-card="today"][data-size="1x2"] .btn,
+  .card[data-card="today"][data-size="2x2"] .btn { order: 9; margin-top: 0.6rem; }
+  .card[data-card="today"][data-size="1x2"] .d-md,
+  .card[data-card="today"][data-size="2x2"] .d-md { order: 5; }
+  .card[data-card="today"][data-size="2x2"] .d-lg { order: 6; }
+  .card[data-card="today"][data-size="2x2"] .d-xl { order: 7; }
+
+
 
 
   /* Streak at 3x2/4x2: ring on the left, stats stacked right */

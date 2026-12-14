@@ -365,3 +365,8 @@ the biggest size.
 v64: fixed overlapping text on the big streak card
 (the calendar now fits its space) and filled the empty
 middle of tall today's-entry cards.
+
+v65: fixed the remaining overlaps on big cards (dots on
+calendar letters, streak line on the date, garbled 2x2
+calendar, clipped "day streak") and put the tall
+today's-entry button back at the bottom.

@@ -1,4 +1,4 @@
-"""Daily Journal - v64, the book (and now a dashboard).
+"""Daily Journal - v65, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -372,6 +372,15 @@ streak calendar no longer overlaps the lines around it
 30-day strip is one row), and tall today's-entry cards
 fill their middle with streak/month details and week
 dots instead of sitting empty.
+
+v65: second round of overlap fixes from live testing —
+big-card blocks get explicit grid rows (auto-placement
+was stacking the week dots on the calendar letters and
+the streak line on the date), the 2x2 streak calendar
+gets a compact stack that fits, the ring column no
+longer clips at the bottom, the calendar fills the
+right column's width, and tall today's-entry keeps its
+button at the bottom.
 """
 import calendar as _calendar
 import os
