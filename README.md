@@ -422,3 +422,6 @@ every week of the month without clipping.
 v81: the dashboard wears the inadiz look — glowing
 amber glass cards, stitched borders, dark text on
 bright amber, warm brown page.
+
+v82: the v81 re-skin was reverted the same day —
+back to the v80 look.
