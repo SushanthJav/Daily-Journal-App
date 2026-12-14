@@ -1000,6 +1000,28 @@
   .card[data-card="streak"][data-size="1x2"] .fs-main { flex-direction: column; align-items: center; justify-content: center; }
   .card[data-card="streak"][data-size="1x1"] .flame { height: 3.8em; }
 
+
+  /* v84: face fixes from the v83 live check — calendars
+     stretch full width and fit one-row cards; the words
+     wave uses a user-space gradient so a flat (zero-data)
+     wave still renders. */
+  .fe-cal .mini-cal, .fs-right .mini-cal {
+    max-width: none; width: 100%; grid-auto-rows: minmax(0, 1fr);
+  }
+  .fe-cal .mc-day, .fs-right .mc-day {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; font-size: 0.78em; line-height: 1;
+  }
+  .card[data-card="entries"][data-size="2x1"] .fe-cap,
+  .card[data-card="entries"][data-size="3x1"] .fe-cap,
+  .card[data-card="entries"][data-size="4x1"] .fe-cap { display: none; }
+  .card[data-card="entries"][data-size="2x1"] .dial,
+  .card[data-card="entries"][data-size="3x1"] .dial,
+  .card[data-card="entries"][data-size="4x1"] .dial { width: 5.8em; }
+  .card[data-card="entries"][data-size="2x1"] .fe-count,
+  .card[data-card="entries"][data-size="3x1"] .fe-count,
+  .card[data-card="entries"][data-size="4x1"] .fe-count { font-size: 1.25em; }
+  .wave { height: 68%; opacity: 0.9; }
   @media (max-width: 560px) {
     .grid .card { min-height: 240px; }
     header.top { margin: -2rem -1rem 0; padding: 0.8rem 1rem; }
@@ -1091,6 +1113,28 @@
     .grid { grid-template-columns: repeat(2, 1fr); }
     .s3x1, .s4x1, .s3x2, .s4x2 { grid-column: span 2; }
   }
+
+  /* v84: face fixes from the v83 live check — calendars
+     stretch full width and fit one-row cards; the words
+     wave uses a user-space gradient so a flat (zero-data)
+     wave still renders. */
+  .fe-cal .mini-cal, .fs-right .mini-cal {
+    max-width: none; width: 100%; grid-auto-rows: minmax(0, 1fr);
+  }
+  .fe-cal .mc-day, .fs-right .mc-day {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 0; font-size: 0.78em; line-height: 1;
+  }
+  .card[data-card="entries"][data-size="2x1"] .fe-cap,
+  .card[data-card="entries"][data-size="3x1"] .fe-cap,
+  .card[data-card="entries"][data-size="4x1"] .fe-cap { display: none; }
+  .card[data-card="entries"][data-size="2x1"] .dial,
+  .card[data-card="entries"][data-size="3x1"] .dial,
+  .card[data-card="entries"][data-size="4x1"] .dial { width: 5.8em; }
+  .card[data-card="entries"][data-size="2x1"] .fe-count,
+  .card[data-card="entries"][data-size="3x1"] .fe-count,
+  .card[data-card="entries"][data-size="4x1"] .fe-count { font-size: 1.25em; }
+  .wave { height: 68%; opacity: 0.9; }
   @media (max-width: 560px) {
     .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
     .s2x1, .s3x1, .s4x1, .s1x2, .s2x2, .s3x2, .s4x2 { grid-column: span 1; grid-row: span 1; }
@@ -1162,7 +1206,7 @@
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>total words</h2>
     <div class="face face-words">
-      <svg class="wave f-lg" viewBox="0 0 400 180" preserveAspectRatio="none"><defs><linearGradient id="silk" x2="0" y2="1"><stop stop-color="#ffe0ab"/><stop offset="1" stop-color="#ffb381" stop-opacity="0"/></linearGradient></defs><path d="{{ stats.words_wave }}" stroke="url(#silk)" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="wave f-lg" viewBox="0 0 400 180" preserveAspectRatio="none"><defs><linearGradient id="silk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="180"><stop stop-color="#ffe0ab"/><stop offset="1" stop-color="#ffb381" stop-opacity="0"/></linearGradient></defs><path d="{{ stats.words_wave }}" stroke="url(#silk)" stroke-width="34" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div class="fw-top"><div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div><div class="sub">total words written</div></div>
       <div class="fw-summary f-md"><div>{{ stats.words_today }}<small>today</small></div><div>{{ "{:,}".format(stats.words_month) }}<small>this month</small></div><div>{{ stats.avg_words }}<small>per entry</small></div></div>
       <div class="f-lg sub">{% if stats.longest_entry %}longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}) · {% endif %}the wave charts words written per week this month</div>
