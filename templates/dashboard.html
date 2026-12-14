@@ -165,6 +165,11 @@
   }
   .resize-handle svg { display: block; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
   .grid.editing .card { overflow: visible; }
+  .resize-ghost {
+    border-radius: 16px; border: 1.5px dashed rgba(242, 242, 244, 0.35);
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .card.floating { margin: 0; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
   .grid.editing .resize-handle { display: block; }
   .hint { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.9rem; display: none; }
   .hint.on { display: block; }
@@ -503,34 +508,80 @@
     if (fromTray && dragged) showCard(dragged.dataset.card, null);
   });
 
-  // Corner-drag resize: grab the bottom-right grip and drag
-  // bigger or smaller; the card snaps to grid rectangles
-  // (1-4 wide, 1-2 tall). HTML5 dragging is switched off on
-  // the card during the resize so it can't steal the pointer.
+  // Corner-drag resize, smooth like iOS: the card lifts out
+  // of the grid and stretches/squeezes with your pointer (a
+  // dashed ghost holds its spot). On release, the halfway
+  // rule picks the size — past halfway to the next size
+  // settles bigger, before halfway settles back smaller —
+  // and the card glides into place instead of snapping.
   grid.addEventListener("pointerdown", (e) => {
     const handle = e.target.closest(".resize-handle");
     if (!handle || !editing) return;
     e.preventDefault();
     e.stopPropagation();
     const card = handle.closest(".card");
-    card.draggable = false;
-    card.classList.add("resizing");
     const startRect = card.getBoundingClientRect();
     const gridRect = grid.getBoundingClientRect();
     const gap = 14, rowH = 168;
     const cellW = (gridRect.width - gap * 3) / 4;
+    const maxW = gridRect.width, maxH = rowH * 2 + gap;
+
+    const ghost = document.createElement("div");
+    ghost.className = "resize-ghost";
+    SIZES.forEach(sz => { if (card.classList.contains("s" + sz)) ghost.classList.add("s" + sz); });
+    grid.insertBefore(ghost, card);
+
+    card.draggable = false;
+    card.classList.add("resizing", "floating");
+    card.style.position = "fixed";
+    card.style.left = startRect.left + "px";
+    card.style.top = startRect.top + "px";
+    card.style.width = startRect.width + "px";
+    card.style.height = startRect.height + "px";
+    card.style.zIndex = "60";
+    card.style.transition = "none";
+
+    let w = startRect.width, h = startRect.height;
     function onMove(ev) {
-      const cols = Math.max(1, Math.min(4, Math.round((ev.clientX - startRect.left) / (cellW + gap))));
-      const rows = Math.max(1, Math.min(2, Math.round((ev.clientY - startRect.top) / (rowH + gap))));
-      applySize(card, cols + "x" + rows);
+      w = Math.max(cellW * 0.55, Math.min(maxW, ev.clientX - startRect.left));
+      h = Math.max(rowH * 0.55, Math.min(maxH, ev.clientY - startRect.top));
+      card.style.width = w + "px";
+      card.style.height = h + "px";
     }
     function onUp() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      card.classList.remove("resizing");
-      card.draggable = editing;
-      suppressClickUntil = Date.now() + 200;
-      saveLayout();
+      // Halfway rule: round to the nearest whole size.
+      const cols = Math.max(1, Math.min(4, Math.floor(w / (cellW + gap) + 0.5)));
+      const rows = Math.max(1, Math.min(2, Math.floor(h / (rowH + gap) + 0.5)));
+      const size = cols + "x" + rows;
+      // Size the ghost to the target, measure where the card
+      // will land, then glide the floating card into it.
+      SIZES.forEach(sz => ghost.classList.remove("s" + sz));
+      if (size !== "1x1") ghost.classList.add("s" + size);
+      const target = ghost.getBoundingClientRect();
+      card.style.transition = "left 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), top 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), width 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), height 0.22s cubic-bezier(0.22, 0.9, 0.3, 1)";
+      requestAnimationFrame(() => {
+        card.style.left = target.left + "px";
+        card.style.top = target.top + "px";
+        card.style.width = target.width + "px";
+        card.style.height = target.height + "px";
+      });
+      setTimeout(() => {
+        applySize(card, size);
+        ghost.remove();
+        card.classList.remove("resizing", "floating");
+        card.style.position = "";
+        card.style.left = "";
+        card.style.top = "";
+        card.style.width = "";
+        card.style.height = "";
+        card.style.zIndex = "";
+        card.style.transition = "";
+        card.draggable = editing;
+        suppressClickUntil = Date.now() + 200;
+        saveLayout();
+      }, 240);
     }
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);

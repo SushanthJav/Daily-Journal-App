@@ -328,3 +328,8 @@ Ideas for later versions, one at a time:
 v56: two small edit-mode fixes — releasing a resize drag
 outside the card no longer finishes editing, and tapping
 a tray chip to add a widget no longer exits edit mode.
+
+v57: resizing feels smooth — the card stretches and
+squeezes with your pointer, and when you let go it glides
+to the nearest size (past halfway grows, before halfway
+shrinks back) instead of snapping.
