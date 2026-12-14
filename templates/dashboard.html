@@ -431,6 +431,22 @@
   .strip-block .strip30 { flex: 1; }
   .strip-block .sub { margin-top: 0 !important; white-space: nowrap; }
 
+  /* v70: the ring column was absorbing the calendar row's
+     height through grid span sizing. Ring shrinks so its
+     content fits inside the calendar row's floor, and the
+     calendar row gets a floor the ring cannot eat. */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    grid-template-rows: auto minmax(106px, 1fr) auto auto;
+  }
+  .card[data-card="streak"][data-size="3x2"] .ring,
+  .card[data-card="streak"][data-size="4x2"] .ring { width: 104px; height: 104px; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap { gap: 0.4rem; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 2.4rem; }
+
+
 
 
 

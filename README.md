@@ -385,3 +385,7 @@ sizes.
 v69: restructured the wide streak card so the full
 month calendar fits (longest line moved up, strip label
 beside its strip, calendar rows clip cleanly).
+
+v70: fixed the wide calendar collapse for real — the
+ring column was eating the calendar's height; it is
+smaller now and the calendar row has a protected floor.
