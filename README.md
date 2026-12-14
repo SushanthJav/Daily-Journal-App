@@ -397,3 +397,7 @@ with a temporary on-page measurement).
 v74: today's date highlight on the streak calendar is
 now drawn inside its cell, so it never looks cut off
 at the calendar's edge.
+
+v75: the wide entries card fills its space — progress on
+the left, days-left, week dots and tall per-week bars on
+the right.

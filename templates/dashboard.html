@@ -497,6 +497,70 @@
     justify-content: space-between;
   }
 
+  /* v75: entries card at wide sizes uses the full card —
+     number + progress on the left, days-left, week dots
+     and tall per-week bars on the right. */
+  .card[data-card="entries"][data-size="3x2"],
+  .card[data-card="entries"][data-size="4x2"] {
+    display: grid;
+    grid-template-columns: minmax(280px, 1.05fr) 1fr;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "title days"
+      "big dots"
+      "bar bars"
+      "pct bars";
+    column-gap: 2.6rem; row-gap: 0.5rem;
+    align-content: stretch;
+  }
+  .card[data-card="entries"][data-size="3x2"] h2,
+  .card[data-card="entries"][data-size="4x2"] h2 { grid-area: title; }
+  .card[data-card="entries"][data-size="3x2"] .big,
+  .card[data-card="entries"][data-size="4x2"] .big { grid-area: big; align-self: center; }
+  .card[data-card="entries"][data-size="3x2"] .bar,
+  .card[data-card="entries"][data-size="4x2"] .bar { grid-area: bar; height: 16px; }
+  .card[data-card="entries"][data-size="3x2"] > .sub:not(.d-md),
+  .card[data-card="entries"][data-size="4x2"] > .sub:not(.d-md) { grid-area: pct; font-size: 1.05rem; }
+  .card[data-card="entries"][data-size="3x2"] .d-md.sub,
+  .card[data-card="entries"][data-size="4x2"] .d-md.sub {
+    grid-area: days; align-self: end; font-size: 1.05rem; margin-top: 0;
+  }
+  .card[data-card="entries"][data-size="3x2"] .d-lg,
+  .card[data-card="entries"][data-size="4x2"] .d-lg { grid-area: dots; align-self: center; margin-top: 0; }
+  .card[data-card="entries"][data-size="3x2"] .week-dots i,
+  .card[data-card="entries"][data-size="4x2"] .week-dots i { width: 18px; height: 18px; }
+  .card[data-card="entries"][data-size="3x2"] .week-dots span,
+  .card[data-card="entries"][data-size="4x2"] .week-dots span { font-size: 1rem; }
+  .card[data-card="entries"][data-size="3x2"] .d-xl,
+  .card[data-card="entries"][data-size="4x2"] .d-xl {
+    grid-area: bars; display: flex; flex-direction: column; min-height: 0; margin-top: 0;
+  }
+  .card[data-card="entries"][data-size="3x2"] .week-bars,
+  .card[data-card="entries"][data-size="4x2"] .week-bars { flex: 1; height: auto; min-height: 0; gap: 10px; }
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb {
+    position: relative; height: 100%; justify-content: flex-end;
+  }
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb::before,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 24px;
+    background: rgba(255, 255, 255, 0.13); border-radius: 8px;
+  }
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb i,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb i {
+    position: relative; width: 100%; min-height: 5px;
+    background: #fff3e0; border-radius: 8px 8px 0 0;
+  }
+  .card[data-card="entries"][data-size="3x2"] .week-bars .wb span,
+  .card[data-card="entries"][data-size="4x2"] .week-bars .wb span {
+    position: relative; height: 24px; display: flex; align-items: center;
+    justify-content: center; font-size: 0.85rem;
+  }
+  /* entries tall sizes: spread content over the full height */
+  .card[data-card="entries"][data-size="2x2"],
+  .card[data-card="entries"][data-size="1x2"] { justify-content: space-between; }
+
+
 
 
   .ring { transform: rotate(-90deg); }
@@ -653,7 +717,7 @@
     <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
     <div class="d-md sub">{{ stats.month_remaining }} days left this month</div>
     <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-    <div class="d-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ 6 + n * 8 }}px"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
+    <div class="d-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ (n * 100 // 7) }}%"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
   </div>
 
   {% if stats.quote %}
