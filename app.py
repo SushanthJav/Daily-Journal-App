@@ -1,4 +1,4 @@
-"""Daily Journal - v63, the book (and now a dashboard).
+"""Daily Journal - v64, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -365,6 +365,13 @@ v63: the streak widget shows the actual days written —
 a mini calendar of the current month (filled days have
 entries, today is ringed) at large sizes, and a
 last-30-days strip at extra-large.
+
+v64: layout fixes from Sushanth's screenshots — the
+streak calendar no longer overlaps the lines around it
+(it flexes to fit its space, detail caps raised, the
+30-day strip is one row), and tall today's-entry cards
+fill their middle with streak/month details and week
+dots instead of sitting empty.
 """
 import calendar as _calendar
 import os

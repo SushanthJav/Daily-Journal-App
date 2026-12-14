@@ -233,6 +233,44 @@
   .strip30 i { aspect-ratio: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.2); }
   .strip30 i.on { background: #fff3e0; box-shadow: 0 0 7px rgba(255, 220, 160, 0.8); }
 
+  /* v64: no overlaps, no hollow middles. Detail blocks get
+     roomier caps, the streak calendar flexes to the space
+     it is given, and tall cards distribute their content. */
+  .card[data-size="2x1"] .d-md, .card[data-size="3x1"] .d-md,
+  .card[data-size="4x1"] .d-md, .card[data-size="1x2"] .d-md,
+  .card[data-size="2x2"] .d-md, .card[data-size="3x2"] .d-md,
+  .card[data-size="4x2"] .d-md { max-height: 200px; }
+  .card[data-size="3x1"] .d-lg, .card[data-size="4x1"] .d-lg,
+  .card[data-size="2x2"] .d-lg, .card[data-size="3x2"] .d-lg,
+  .card[data-size="4x2"] .d-lg { max-height: 400px; }
+  .card[data-size="3x2"] .d-xl, .card[data-size="4x2"] .d-xl { max-height: 300px; }
+
+  /* Calendar fills its block instead of overflowing it */
+  .card[data-card="streak"] .d-lg { display: flex; flex-direction: column; }
+  .mini-cal { flex: 1; min-height: 0; grid-auto-rows: 1fr; width: 100%; }
+  .mini-cal .mc-day { aspect-ratio: auto; min-height: 0; }
+  .card[data-card="streak"][data-size="2x2"] .ring { width: 104px; height: 104px; }
+  .card[data-card="streak"][data-size="2x2"] .d-lg { flex: 1; min-height: 0; }
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+    align-content: stretch; row-gap: 0.45rem;
+  }
+  .card[data-card="streak"][data-size="3x2"] .d-lg,
+  .card[data-card="streak"][data-size="4x2"] .d-lg { min-height: 0; }
+  .card[data-card="streak"][data-size="3x2"] .d-lg.sub,
+  .card[data-card="streak"][data-size="4x2"] .d-lg.sub { display: none; }
+  .strip30 { grid-template-columns: repeat(30, 1fr); max-width: none; }
+  .strip30 i { aspect-ratio: auto; height: 16px; }
+
+  /* Tall today's-entry: preview centered, details fill */
+  .card[data-card="today"][data-size="1x2"] .today-preview,
+  .card[data-card="today"][data-size="2x2"] .today-preview { margin: auto 0; font-size: 1.3rem; }
+  .card[data-card="today"][data-size="1x2"] .spacer,
+  .card[data-card="today"][data-size="2x2"] .spacer { display: none; }
+  .card[data-card="today"][data-size="1x2"] .btn { align-self: stretch; text-align: center; }
+
+
 
   /* Streak at 3x2/4x2: ring on the left, stats stacked right */
   .card[data-card="streak"][data-size="3x2"],
@@ -406,6 +444,8 @@
       <div class="today-preview">Nothing written yet today.</div>
       <div class="btn">Write today's entry →</div>
     {% endif %}
+    <div class="d-md sub">{{ stats.streak }}-day streak · {{ stats.month_days }} of {{ stats.days_in_month }} days this month</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
     <div class="d-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
     <div class="d-xl"><div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.month_days }} of {{ stats.days_in_month }} days written in {{ stats.month_name }}</div></div>
   </a>
@@ -428,6 +468,7 @@
     </div>
     <div class="spacer"></div>
     <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
+    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
     <div class="d-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
     <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
     <div class="d-xl"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>

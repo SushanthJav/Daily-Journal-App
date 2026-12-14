@@ -361,3 +361,7 @@ v63: the streak widget shows the actual days written —
 a mini calendar of the current month at large sizes
 (bright days have entries) and a last-30-days strip at
 the biggest size.
+
+v64: fixed overlapping text on the big streak card
+(the calendar now fits its space) and filled the empty
+middle of tall today's-entry cards.
