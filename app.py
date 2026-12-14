@@ -1,4 +1,4 @@
-"""Daily Journal - v68, the book (and now a dashboard).
+"""Daily Journal - v69, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -393,6 +393,11 @@ so their named areas attach reliably.
 v68: calendar rows get a height floor (and the ring
 column shrank a little) so the month calendar can never
 collapse into stacked digits at wide sizes.
+
+v69: streak wide layout restructured — the longest line
+shares the title row, the last-30 label sits beside its
+strip, and calendar rows clip inside their own box, so
+the full month always fits at wide sizes.
 """
 import calendar as _calendar
 import os

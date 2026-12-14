@@ -381,3 +381,7 @@ their named areas reliably.
 v68: the streak calendar rows now have a minimum height
 so they can't collapse into stacked digits at wide
 sizes.
+
+v69: restructured the wide streak card so the full
+month calendar fits (longest line moved up, strip label
+beside its strip, calendar rows clip cleanly).

@@ -407,6 +407,31 @@
   .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
   .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) { overflow: hidden; }
 
+  /* v69: streak wide layout restructured — longest shares
+     the title row, calendar rows have a hard floor and
+     clip inside their own box instead of painting over
+     the caption. */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "title longest"
+      "ring cal"
+      "ring strip"
+      "ring bar";
+  }
+  .card[data-card="streak"][data-size="3x2"] h2,
+  .card[data-card="streak"][data-size="4x2"] h2 { grid-area: title; }
+  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
+  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) {
+    grid-area: longest; align-self: center; text-align: right;
+  }
+  .mini-cal { grid-auto-rows: minmax(14px, 1fr); overflow: hidden; }
+  .strip-block { display: flex; align-items: center; gap: 0.6rem; }
+  .strip-block .strip30 { flex: 1; }
+  .strip-block .sub { margin-top: 0 !important; white-space: nowrap; }
+
+
 
 
 
