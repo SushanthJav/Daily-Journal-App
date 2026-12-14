@@ -333,3 +333,6 @@ v57: resizing feels smooth — the card stretches and
 squeezes with your pointer, and when you let go it glides
 to the nearest size (past halfway grows, before halfway
 shrinks back) instead of snapping.
+
+v58: the resize tipping point is exactly halfway between
+two sizes now (it was a few pixels past halfway before).

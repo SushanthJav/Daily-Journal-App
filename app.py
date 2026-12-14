@@ -1,4 +1,4 @@
-"""Daily Journal - v57, the book (and now a dashboard).
+"""Daily Journal - v58, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -325,6 +325,10 @@ pointer over a dashed ghost; on release the halfway rule
 picks the size (past halfway settles bigger, before
 halfway settles back) and the card glides into place
 instead of snapping.
+
+v58: the halfway tipping point is now the true midpoint
+between two sizes (it sat a few pixels past halfway
+before, because the grid gap was counted twice).
 """
 import calendar as _calendar
 import os

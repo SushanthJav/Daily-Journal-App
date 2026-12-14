@@ -551,9 +551,13 @@
     function onUp() {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
-      // Halfway rule: round to the nearest whole size.
-      const cols = Math.max(1, Math.min(4, Math.floor(w / (cellW + gap) + 0.5)));
-      const rows = Math.max(1, Math.min(2, Math.floor(h / (rowH + gap) + 0.5)));
+      // Halfway rule: settle to whichever whole size the
+      // card's current width/height is closer to. Adding the
+      // gap first makes each size's exact width land on a
+      // whole number, so the tipping point is the true
+      // midpoint between two sizes.
+      const cols = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
+      const rows = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
       const size = cols + "x" + rows;
       // Size the ghost to the target, measure where the card
       // will land, then glide the floating card into it.
