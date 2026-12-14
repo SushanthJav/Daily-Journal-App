@@ -374,3 +374,6 @@ today's-entry button back at the bottom.
 v66: rebuilt the biggest cards' layouts with named grid
 areas so no block can overlap another (the calendar was
 still painting over its neighbours).
+
+v67: small fix so the strip and goal bar attach to
+their named areas reliably.

@@ -352,8 +352,10 @@
     grid-area: cal; align-self: stretch; min-height: 0;
     display: flex; flex-direction: column;
   }
-  .card[data-card="streak"][data-size="3x2"] .d-xl:nth-of-type(1),
-  .card[data-card="streak"][data-size="4x2"] .d-xl:nth-of-type(1) { grid-area: strip; }
+  .card[data-card="streak"][data-size="3x2"] .strip-block,
+  .card[data-card="streak"][data-size="4x2"] .strip-block { grid-area: strip; }
+  .card[data-card="streak"][data-size="3x2"] .bar-block,
+  .card[data-card="streak"][data-size="4x2"] .bar-block { grid-area: bar; }
   .card[data-card="streak"][data-size="3x2"] .d-xl,
   .card[data-card="streak"][data-size="4x2"] .d-xl { align-self: stretch; min-height: 0; }
   .card[data-card="streak"][data-size="3x2"] .mini-cal,
@@ -593,8 +595,8 @@
     <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
     <div class="d-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
     <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
-    <div class="d-xl"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>
-    <div class="d-xl"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
+    <div class="d-xl strip-block"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>
+    <div class="d-xl bar-block"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
   </div>
 
   <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">

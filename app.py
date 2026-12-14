@@ -1,4 +1,4 @@
-"""Daily Journal - v66, the book (and now a dashboard).
+"""Daily Journal - v67, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -386,6 +386,9 @@ v66: biggest cards use named grid areas — every block
 owns a named area and stretches to it, so the calendar
 can no longer paint over the lines around it and the
 streak/month line stays in its own column.
+
+v67: the strip and goal-bar blocks got explicit classes
+so their named areas attach reliably.
 """
 import calendar as _calendar
 import os
