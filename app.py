@@ -1,4 +1,4 @@
-"""Daily Journal - v55, the book (and now a dashboard).
+"""Daily Journal - v56, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -314,6 +314,10 @@ everything changed since edit mode opened. A "Return to
 default" button next to it restores the stock home
 screen (today, streak, entries, quote; the rest back in
 the tray).
+
+v56: two edit-mode papercuts fixed: releasing a resize
+drag outside the card no longer counts as a background
+click, and tapping a tray chip no longer exits edit mode.
 """
 import calendar as _calendar
 import os

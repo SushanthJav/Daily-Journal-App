@@ -324,3 +324,7 @@ Ideas for later versions, one at a time:
 - A calendar view of which days you wrote.
 - AI insights: read your entries and point out patterns (good weeks, things
   that keep coming up, streaks).
+
+v56: two small edit-mode fixes — releasing a resize drag
+outside the card no longer finishes editing, and tapping
+a tray chip to add a widget no longer exits edit mode.

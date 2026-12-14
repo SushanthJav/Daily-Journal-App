@@ -367,7 +367,7 @@
       chip.textContent = "+ " + c.dataset.name;
       chip.draggable = true;
       chip.dataset.card = c.dataset.card;
-      chip.addEventListener("click", () => showCard(c.dataset.card, null));
+      chip.addEventListener("click", (e) => { e.stopPropagation(); showCard(c.dataset.card, null); });
       chip.addEventListener("dragstart", (e) => {
         dragged = c; fromTray = true;
         e.dataTransfer.setData("text/plain", c.dataset.card);
@@ -425,8 +425,10 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
   // Clicking the bare background (not a card, the tray, or the
   // top bar) finishes editing and keeps the changes.
+  let suppressClickUntil = 0;
   document.addEventListener("click", (e) => {
     if (!editing) return;
+    if (Date.now() < suppressClickUntil) return;
     if (e.target.closest(".card") || e.target.closest(".tray") || e.target.closest("header.top")) return;
     exitEdit();
   });
@@ -527,6 +529,7 @@
       window.removeEventListener("pointerup", onUp);
       card.classList.remove("resizing");
       card.draggable = editing;
+      suppressClickUntil = Date.now() + 200;
       saveLayout();
     }
     window.addEventListener("pointermove", onMove);
