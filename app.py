@@ -1,4 +1,4 @@
-"""Daily Journal - v62, the book (and now a dashboard).
+"""Daily Journal - v63, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -360,6 +360,11 @@ writing and month progress into two columns, details
 (dots, strips, bars, buttons) render bigger, and the
 number cards spread their content out — so a big widget
 reads big instead of huddling in one corner.
+
+v63: the streak widget shows the actual days written —
+a mini calendar of the current month (filled days have
+entries, today is ringed) at large sizes, and a
+last-30-days strip at extra-large.
 """
 import calendar as _calendar
 import os
@@ -725,6 +730,26 @@ def dashboard_stats():
             "SELECT name FROM journals ORDER BY id").fetchall()]
     days_to_beat_best = max(longest - streak + 1, 0) if longest else 0
     avg_per_writing_day = round(total_words / len(writing_days)) if writing_days else 0
+    last30 = [(today - timedelta(days=29 - i)).isoformat() in writing_days
+              for i in range(30)]
+    # Mini month calendar for the streak card: weeks of
+    # (day number or None, written?, is today?).
+    month_grid = []
+    first_weekday = first_of_month.weekday()  # Monday = 0
+    cells = [None] * first_weekday + list(range(1, days_in_month + 1))
+    while len(cells) % 7:
+        cells.append(None)
+    for i in range(0, len(cells), 7):
+        week = []
+        for day_num in cells[i:i + 7]:
+            if day_num is None:
+                week.append(None)
+            else:
+                d = first_of_month + timedelta(days=day_num - 1)
+                week.append({"day": day_num,
+                             "written": d.isoformat() in writing_days,
+                             "today": d == today})
+        month_grid.append(week)
 
     quote = None
     past_rows = [r for r in rows if r["entry_date"] < iso(today)] or rows
@@ -788,6 +813,8 @@ def dashboard_stats():
         "journal_names": journal_names,
         "days_to_beat_best": days_to_beat_best,
         "avg_per_writing_day": avg_per_writing_day,
+        "last30": last30,
+        "month_grid": month_grid,
         "total_words": total_words,
         "total_entries": total_entries,
         "avg_words": avg_words,

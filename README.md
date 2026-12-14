@@ -356,3 +356,8 @@ v62: the biggest widgets spread out — ring left with
 stats right on the streak card, two columns on today's
 entry, and bigger dots/bars/buttons, so big cards look
 full instead of empty on one side.
+
+v63: the streak widget shows the actual days written —
+a mini calendar of the current month at large sizes
+(bright days have entries) and a last-30-days strip at
+the biggest size.

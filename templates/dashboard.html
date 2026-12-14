@@ -213,6 +213,27 @@
   .card[data-card="quote"][data-size="3x2"] .quote-text,
   .card[data-card="quote"][data-size="4x2"] .quote-text { font-size: 1.65rem; line-height: 1.45; }
 
+  /* Mini month calendar on the streak card */
+  .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 340px; }
+  .mini-cal .mc-head { font-size: 0.68rem; opacity: 0.75; text-align: center; }
+  .mini-cal .mc-day {
+    aspect-ratio: 1; border-radius: 7px; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 0.78rem; background: rgba(255, 255, 255, 0.13);
+  }
+  .mini-cal .mc-day.written {
+    background: #fff3e0; color: #7a3b00; font-weight: 700;
+    box-shadow: 0 0 7px rgba(255, 220, 160, 0.75);
+  }
+  .mini-cal .mc-day.today { outline: 2px solid #fff3e0; outline-offset: 1px; }
+  .mini-cal .mc-day.blank { background: transparent; }
+  .card[data-size="3x2"] .mini-cal, .card[data-size="4x2"] .mini-cal { max-width: 420px; gap: 5px; }
+  .card[data-size="3x2"] .mini-cal .mc-day, .card[data-size="4x2"] .mini-cal .mc-day { font-size: 0.9rem; }
+  .strip30 { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; max-width: 420px; }
+  .strip30 i { aspect-ratio: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.2); }
+  .strip30 i.on { background: #fff3e0; box-shadow: 0 0 7px rgba(255, 220, 160, 0.8); }
+
+
   /* Streak at 3x2/4x2: ring on the left, stats stacked right */
   .card[data-card="streak"][data-size="3x2"],
   .card[data-card="streak"][data-size="4x2"] {
@@ -407,9 +428,9 @@
     </div>
     <div class="spacer"></div>
     <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
-    <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
+    <div class="d-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
     <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
-    <div class="d-xl"><div class="strip14">{% for on in stats.last14 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>last 14 days</span></div></div>
+    <div class="d-xl"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>
     <div class="d-xl"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
   </div>
 
