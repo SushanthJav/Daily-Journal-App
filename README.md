@@ -393,3 +393,7 @@ smaller now and the calendar row has a protected floor.
 v73: removed an old style block that was overriding the
 wide streak layout and squeezing the calendar (found
 with a temporary on-page measurement).
+
+v74: today's date highlight on the streak calendar is
+now drawn inside its cell, so it never looks cut off
+at the calendar's edge.
