@@ -377,3 +377,7 @@ still painting over its neighbours).
 
 v67: small fix so the strip and goal bar attach to
 their named areas reliably.
+
+v68: the streak calendar rows now have a minimum height
+so they can't collapse into stacked digits at wide
+sizes.

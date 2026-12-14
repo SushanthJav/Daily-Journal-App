@@ -392,6 +392,22 @@
   .card[data-card="today"][data-size="3x2"] .d-xl,
   .card[data-card="today"][data-size="4x2"] .d-xl { grid-area: xl; align-self: end; }
 
+  /* v68: calendar rows get a floor so they can never
+     collapse into digit stacks at wide sizes. */
+  .card[data-card="streak"][data-size="3x2"],
+  .card[data-card="streak"][data-size="4x2"] {
+    grid-template-rows: auto auto minmax(120px, 1fr) auto auto;
+  }
+  .card[data-card="streak"][data-size="3x2"] .ring,
+  .card[data-card="streak"][data-size="4x2"] .ring { width: 132px; height: 132px; }
+  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
+  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 3rem; }
+  .mini-cal { grid-auto-rows: minmax(16px, 1fr); }
+  .mini-cal .mc-day { overflow: hidden; line-height: 1; }
+  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
+  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) { overflow: hidden; }
+
+
 
 
 
