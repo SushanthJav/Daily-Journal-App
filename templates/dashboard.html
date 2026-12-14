@@ -793,6 +793,42 @@
     grid-area: xl; align-self: end; margin-top: 0; max-height: 300px; opacity: 1; transform: none;
   }
 
+  /* v80: streak 2x2 gets a grid — ring and longest
+     line share the header row, the calendar takes the
+     flexible middle row and shrinks its rows instead
+     of clipping the last weeks. */
+  .card[data-card="streak"][data-size="2x2"] {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title title"
+      "ring longest"
+      "cal cal"
+      "strip strip";
+    column-gap: 1.2rem; row-gap: 0.35rem;
+    align-content: stretch;
+  }
+  .card[data-card="streak"][data-size="2x2"] h2 { grid-area: title; }
+  .card[data-card="streak"][data-size="2x2"] .ring-wrap {
+    grid-area: ring; flex-direction: row; align-items: center; gap: 0.8rem;
+  }
+  .card[data-card="streak"][data-size="2x2"] .ring { width: 74px; height: 74px; }
+  .card[data-card="streak"][data-size="2x2"] .ring-wrap .big { font-size: 2rem; }
+  .card[data-card="streak"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
+    grid-area: longest; align-self: center; font-size: 1rem;
+  }
+  .card[data-card="streak"][data-size="2x2"] .d-lg {
+    grid-area: cal; display: flex; flex-direction: column; min-height: 0; margin-top: 0;
+  }
+  .card[data-card="streak"][data-size="2x2"] .mini-cal {
+    flex: 1; min-height: 0; grid-auto-rows: minmax(9px, 1fr);
+  }
+  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.82rem; }
+  .card[data-card="streak"][data-size="2x2"] .d-xl { grid-area: strip; margin-top: 0; }
+  .card[data-card="streak"][data-size="2x2"] .bar-block { display: none; }
+
+
 
 
 

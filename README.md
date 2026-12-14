@@ -415,3 +415,6 @@ and the wide divider is one unbroken line.
 v79: half-width tall widgets fill their width too —
 two-column number cards, full-width streak calendar,
 two-column today's entry.
+
+v80: the half-width streak card's calendar now fits
+every week of the month without clipping.
