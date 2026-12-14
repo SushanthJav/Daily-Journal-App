@@ -1,4 +1,4 @@
-"""Daily Journal - v84, the book (and now a dashboard).
+"""Daily Journal - v85, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -717,7 +717,7 @@ def dashboard_stats():
         if r["entry_date"].startswith(month_prefix):
             words_by_week[min((int(r["entry_date"][8:10]) - 1) // 7, 4)] += len(r["content"].split())
     wave_max = max(words_by_week) or 1
-    wave_pts = [(i * 100, 165 - round(v / wave_max * 140)) for i, v in enumerate(words_by_week)]
+    wave_pts = [(i * 100, 118 - round(v / wave_max * 92)) for i, v in enumerate(words_by_week)]
     words_wave = "M{} {} ".format(*wave_pts[0]) + " ".join(
         "Q{} {} {} {}".format((wave_pts[i][0] + wave_pts[i + 1][0]) // 2,
                               (wave_pts[i][1] + wave_pts[i + 1][1]) // 2,
