@@ -425,3 +425,7 @@ bright amber, warm brown page.
 
 v82: the v81 re-skin was reverted the same day —
 back to the v80 look.
+
+v83: freecode-style redesign integrated properly —
+espresso page, amber glass faces (dial, prompt,
+wave, pills, flame) at every widget size.

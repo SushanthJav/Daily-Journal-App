@@ -1,4 +1,4 @@
-"""Daily Journal - v82, the book (and now a dashboard).
+"""Daily Journal - v83, the book (and now a dashboard).
 
 A tiny journal app that looks like a paper book: plain pages, 26 lines each
 (24 on the first page, since the title and date take the top two lines and
@@ -712,6 +712,17 @@ def dashboard_stats():
     month_days = sum(1 for d in writing_days if d.startswith(month_prefix))
     words_month = sum(len(r["content"].split()) for r in rows
                       if r["entry_date"].startswith(month_prefix))
+    words_by_week = [0, 0, 0, 0, 0]
+    for r in rows:
+        if r["entry_date"].startswith(month_prefix):
+            words_by_week[min((int(r["entry_date"][8:10]) - 1) // 7, 4)] += len(r["content"].split())
+    wave_max = max(words_by_week) or 1
+    wave_pts = [(i * 100, 165 - round(v / wave_max * 140)) for i, v in enumerate(words_by_week)]
+    words_wave = "M{} {} ".format(*wave_pts[0]) + " ".join(
+        "Q{} {} {} {}".format((wave_pts[i][0] + wave_pts[i + 1][0]) // 2,
+                              (wave_pts[i][1] + wave_pts[i + 1][1]) // 2,
+                              wave_pts[i + 1][0], wave_pts[i + 1][1])
+        for i in range(len(wave_pts) - 1))
     week_start = today - timedelta(days=today.weekday())  # Monday
     week_days = sum(1 for i in range(7)
                     if (week_start + timedelta(days=i)).isoformat() in writing_days)
@@ -822,6 +833,8 @@ def dashboard_stats():
         today_preview = today_preview[:157].rstrip() + "…"
 
     return {
+        "words_by_week": words_by_week,
+        "words_wave": words_wave,
         "today_preview": today_preview,
         "streak": streak,
         "streak_goal": 30,
