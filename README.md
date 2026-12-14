@@ -411,3 +411,7 @@ week dots spread across the column, bigger numbers.
 
 v78: tall number cards spread over the full height,
 and the wide divider is one unbroken line.
+
+v79: half-width tall widgets fill their width too —
+two-column number cards, full-width streak calendar,
+two-column today's entry.

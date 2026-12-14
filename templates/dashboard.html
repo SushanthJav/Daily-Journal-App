@@ -697,6 +697,103 @@
     row-gap: 0;
   }
 
+  /* v79: half-width tall cards (2x2) fill their width
+     too — number cards go two-column, the streak
+     calendar stretches full width with the last-30
+     strip, today's entry splits into two columns. */
+  .card[data-card="words"][data-size="2x2"],
+  .card[data-card="week"][data-size="2x2"],
+  .card[data-card="longest"][data-size="2x2"],
+  .card[data-card="total"][data-size="2x2"] {
+    display: grid;
+    grid-template-columns: minmax(170px, 1fr) 1.25fr;
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-areas: "title md" "big lg" "sub xl";
+    column-gap: 1.8rem; row-gap: 0;
+    align-content: stretch;
+  }
+  .card[data-card="words"][data-size="2x2"] h2, .card[data-card="week"][data-size="2x2"] h2,
+  .card[data-card="longest"][data-size="2x2"] h2, .card[data-card="total"][data-size="2x2"] h2 { grid-area: title; }
+  .card[data-card="words"][data-size="2x2"] .big, .card[data-card="week"][data-size="2x2"] .big,
+  .card[data-card="longest"][data-size="2x2"] .big, .card[data-card="total"][data-size="2x2"] .big {
+    grid-area: big; align-self: center; font-size: 3.4rem;
+  }
+  .card[data-card="words"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="week"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="longest"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="total"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
+    grid-area: sub; align-self: end; font-size: 0.98rem;
+  }
+  .card[data-card="words"][data-size="2x2"] .d-md, .card[data-card="week"][data-size="2x2"] .d-md,
+  .card[data-card="longest"][data-size="2x2"] .d-md, .card[data-card="total"][data-size="2x2"] .d-md {
+    grid-area: md; align-self: stretch; display: flex; align-items: center;
+    margin-top: 0; font-size: 1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
+  }
+  .card[data-card="words"][data-size="2x2"] .d-lg, .card[data-card="week"][data-size="2x2"] .d-lg,
+  .card[data-card="longest"][data-size="2x2"] .d-lg, .card[data-card="total"][data-size="2x2"] .d-lg {
+    grid-area: lg; align-self: stretch; display: flex; align-items: center;
+    margin-top: 0; font-size: 1rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
+  }
+  .card[data-card="longest"][data-size="2x2"] .d-lg {
+    flex-direction: column; align-items: stretch; justify-content: center;
+  }
+  .card[data-card="words"][data-size="2x2"] .d-xl, .card[data-card="week"][data-size="2x2"] .d-xl,
+  .card[data-card="longest"][data-size="2x2"] .d-xl, .card[data-card="total"][data-size="2x2"] .d-xl {
+    grid-area: xl; align-self: stretch; display: flex; align-items: center;
+    margin-top: 0; font-size: 1rem; max-height: 300px; opacity: 1; transform: none;
+    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
+  }
+  .card[data-card="week"][data-size="2x2"] .d-md .week-dots { width: 100%; justify-content: space-between; }
+  .card[data-card="week"][data-size="2x2"] .d-xl .dots-letters { width: 100%; justify-content: space-between; }
+  .card[data-card="entries"][data-size="2x2"] .week-dots { width: 100%; justify-content: space-between; }
+
+  /* words wide layout gains the caption row like the others */
+  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"] {
+    grid-template-areas: "title md" "big lg" "sub xl";
+  }
+  .card[data-card="words"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
+  .card[data-card="words"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
+    grid-area: sub; align-self: end; font-size: 1.05rem;
+  }
+  .card[data-card="words"][data-size="4x2"] .big { font-size: 6rem; }
+
+  /* streak 2x2: calendar full width, strip joins */
+  .card[data-card="streak"][data-size="2x2"] .mini-cal { max-width: none; width: 100%; }
+  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.95rem; }
+  .card[data-card="streak"][data-size="2x2"] .d-xl {
+    max-height: 300px; opacity: 1; transform: none; margin-top: 0.4rem;
+  }
+
+  /* today's entry 2x2: two columns */
+  .card[data-card="today"][data-size="2x2"] {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      "title mdsub"
+      "date dots"
+      "preview lg"
+      "btn xl";
+    column-gap: 1.8rem; row-gap: 0.45rem;
+    align-content: stretch;
+  }
+  .card[data-card="today"][data-size="2x2"] h2 { grid-area: title; }
+  .card[data-card="today"][data-size="2x2"] .date-line { grid-area: date; }
+  .card[data-card="today"][data-size="2x2"] .today-preview {
+    grid-area: preview; align-self: center; font-size: 1.35rem; margin: 0;
+  }
+  .card[data-card="today"][data-size="2x2"] .today-btn { grid-area: btn; align-self: end; }
+  .card[data-card="today"][data-size="2x2"] .d-md.sub { grid-area: mdsub; align-self: end; margin-top: 0; }
+  .card[data-card="today"][data-size="2x2"] .d-md:not(.sub) { grid-area: dots; align-self: center; margin-top: 0; }
+  .card[data-card="today"][data-size="2x2"] .d-md:not(.sub) .week-dots { width: 100%; justify-content: space-between; }
+  .card[data-card="today"][data-size="2x2"] .d-lg { grid-area: lg; align-self: center; margin-top: 0; }
+  .card[data-card="today"][data-size="2x2"] .d-xl {
+    grid-area: xl; align-self: end; margin-top: 0; max-height: 300px; opacity: 1; transform: none;
+  }
+
+
 
 
 
@@ -877,6 +974,7 @@
     <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
     <h2>total words</h2>
     <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
+    <div class="sub">words written in total</div>
     <div class="d-md sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
     <div class="d-lg sub">{{ stats.words_today }} words today{% if stats.longest_entry %} · longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}){% endif %}</div>
     <div class="d-xl sub">~{{ stats.avg_per_writing_day }} words per writing day · {{ stats.writing_days_total }} writing days total</div>
