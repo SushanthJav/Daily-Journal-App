@@ -260,6 +260,227 @@
     .week{gap:13px}
     .pills{display:none}
   }
+
+  /* ===== v95 detail audit: no clipping, even spacing, info that
+     scales with widget size. Every widget's insides are a flex
+     column inside the padding box with one uniform inner gap;
+     sections distribute with space-between/auto margins instead
+     of fixed top margins that pushed content past the bottom
+     edge. Decor (ring, waves) stays behind and clear of text
+     and buttons. Small faces show hero + label + essentials;
+     wide/tall faces show more stats, bigger. ===== */
+  :root{--inner-gap:18px}
+  .card{container-type:inline-size}
+  .card-inner{gap:var(--inner-gap);min-height:0}
+  .card-inner>*{min-width:0}
+  .label,.hero,.sub,.bigstat,.preview b{overflow-wrap:break-word}
+  .preview b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  details{margin-top:0}
+  /* open log forms float as a glass panel above the summary
+     instead of pushing the card's contents past its bottom edge */
+  details .fields{position:absolute;left:0;right:0;bottom:calc(100% + 10px);z-index:8;
+    margin-top:0;padding:14px;border-radius:16px;background:rgba(10,10,14,.72);
+    border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(16px);
+    box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  summary{padding:2px 0}
+
+  /* WATER: label top-left, amount/week/buttons in a right column
+     that spans the full inner height — buttons end exactly at
+     the bottom padding, wave floats in the empty middle, clear
+     of the day labels and buttons */
+  .w-water .label{position:absolute;top:var(--pad);left:var(--pad);z-index:2}
+  .water-right{margin-left:auto;width:min(340px,60%);height:100%;
+    display:flex;flex-direction:column;min-height:0}
+  .week{margin-top:auto;justify-content:space-between;gap:12px}
+  .week .pill{height:88px}
+  .water-btns{margin-top:var(--inner-gap)}
+  .water-wave{right:var(--pad);bottom:calc(var(--pad) + 118px);
+    width:min(320px,44%);height:52px;opacity:.55}
+  .water-pct{left:104px;bottom:52px}
+
+  /* BOOKS: left column distributes hero/label/progress/preview
+     over the full height; quote vertically centered */
+  .w-books .row{flex:1;min-height:0;align-items:stretch}
+  .books-left{display:flex;flex-direction:column;gap:14px;min-height:0}
+  .books-progress{margin-top:auto}
+  .preview{margin-top:0;min-width:0}
+  .preview>div{min-width:0}
+  .books-quote{display:flex;flex-direction:column;justify-content:center;
+    padding-top:0;min-height:0;overflow:hidden}
+
+  /* JOURNAL: head top, months pinned to bottom padding, wave
+     behind the middle, clear of head text and month ticks */
+  .journal-wave{bottom:96px;height:min(240px,52%)}
+  .months .line{margin-bottom:12px}
+  .months .tick i{margin-bottom:7px}
+
+  /* WORKOUT: ovals flex to the space available instead of a
+     fixed 118px + margins that overflowed small faces */
+  .ovals{flex:1;min-height:0;margin-top:0;align-items:stretch}
+  .ovals .col{justify-content:flex-end;min-height:0}
+  .ovals .oval{flex:1;min-height:44px;max-height:132px;width:clamp(22px,9cqw,36px)}
+  .workout-stats{margin-top:0}
+
+  /* ACTIVITY: stats sit above the dock, dock on bottom padding */
+  .activity-stats{margin-top:auto}
+  .dock{margin-top:0}
+
+  /* FOOD: compact uniform macro stack, everything inside */
+  .food-stats{margin-top:0}
+  .w-food .bigstat b{font-size:2.35rem}
+  .macro{margin-top:0}
+  .w-food .card-inner{gap:14px}
+
+  /* MOOD: sections distributed, dots spread evenly */
+  .mood-btns{margin-top:0}
+  .mood-dots{margin-top:0;justify-content:space-between;width:min(560px,100%)}
+  .mood-note{margin-top:0}
+  .w-mood .card-inner{justify-content:space-between}
+
+  /* --- small faces (1 wide): essentials only, but fill the card.
+     v93 hid ovals/macros/dots/dock leaving voids; they now show
+     in compact form. Quote/preview/months/details stay hidden
+     at 1x1 only; 1x2 (tall) shows them again below. --- */
+  .card[data-size^="1x"] .ovals,.card[data-size^="1x"] .macro,
+  .card[data-size^="1x"] .mood-dots,.card[data-size^="1x"] .dock{display:flex}
+  .card[data-size^="1x"] .macro{display:block}
+  .card[data-size^="1x"] .week{display:flex}
+  .card[data-size^="1x"] .water-wave{display:none}
+  .card[data-size="1x1"] .water-right{width:100%}
+  .card[data-size="1x1"] .water-amount{font-size:1.35rem;text-align:right}
+  .card[data-size="1x1"] .water-right .sub{text-align:right}
+  .card[data-size="1x1"] .week .pill{height:54px;width:13px}
+  .card[data-size="1x1"] .water-pct{left:22px;right:auto;bottom:78px;font-size:2.1rem}
+  .card[data-size="1x1"] .water-ring{width:230px;height:230px;left:-80px;bottom:-120px}
+  .card[data-size="1x1"].w-food .bigstat b{font-size:1.7rem}
+  .card[data-size="1x1"] .dock a{width:44px;height:44px}
+  .card[data-size="1x1"] .mood-btns button{padding:8px 14px}
+  .card[data-size="1x1"] .books-left{gap:10px}
+  .card[data-size="1x1"] .ovals .oval{max-height:96px}
+  /* tall narrow (1x2): bring the extra info back, stacked */
+  .card[data-size="1x2"] .books-quote,.card[data-size="1x2"] .preview,
+  .card[data-size="1x2"] .months,.card[data-size="1x2"] .journal-wave,
+  .card[data-size="1x2"] details{display:block}
+  .card[data-size="1x2"] .w-books .row,.card[data-size="1x2"].w-books .row{flex-direction:column}
+  .card[data-size="1x2"] .books-left{width:100%;min-width:0}
+  .card[data-size="1x2"] .books-quote{width:100%;font-size:1.02rem}
+  .card[data-size="1x2"] .months .ticks{gap:5px}
+  .card[data-size="1x2"] .months .tick{font-size:.68rem}
+  .card[data-size="1x2"] .water-right{width:100%}
+  .card[data-size="1x2"] .water-amount,.card[data-size="1x2"] .water-right .sub{text-align:right}
+  .card[data-size="1x2"] .week .pill{height:120px}
+
+  /* --- wide faces (3-4 wide): bigger type, more air, decor grows --- */
+  .card[data-size^="3x"] .hero,.card[data-size^="4x"] .hero{font-size:4.3rem}
+  .card[data-size^="3x"] .label,.card[data-size^="4x"] .label{font-size:1.5rem}
+  .card[data-size^="3x"] .water-ring,.card[data-size^="4x"] .water-ring{
+    width:440px;height:440px;left:-60px;bottom:-190px}
+  .card[data-size^="3x"] .water-pct,.card[data-size^="4x"] .water-pct{
+    left:138px;bottom:70px;font-size:3.6rem}
+  .card[data-size^="3x"] .water-right,.card[data-size^="4x"] .water-right{width:min(420px,52%)}
+  .card[data-size^="3x"] .water-amount,.card[data-size^="4x"] .water-amount{font-size:2.2rem}
+  .card[data-size^="3x"] .books-quote,.card[data-size^="4x"] .books-quote{font-size:1.42rem}
+  .card[data-size^="3x"] .books-left,.card[data-size^="4x"] .books-left{width:34%}
+  .card[data-size^="3x"] .months .ticks,.card[data-size^="4x"] .months .ticks{gap:18px}
+  .card[data-size^="3x"].w-food .bigstat b,.card[data-size^="4x"].w-food .bigstat b{font-size:3.1rem}
+  .card[data-size^="3x"] .mood-dots,.card[data-size^="4x"] .mood-dots{width:min(720px,100%)}
+  .card[data-size^="3x"] .bigstat b,.card[data-size^="4x"] .bigstat b{font-size:2.2rem}
+
+  /* --- tall faces (x2): distribute over double height, scale up --- */
+  .card[data-size$="x2"] .hero{font-size:4.4rem}
+  .card[data-size$="x2"] .label{font-size:1.5rem}
+  .card[data-size$="x2"] .card-inner{gap:22px}
+  .card[data-size$="x2"] .week .pill{height:150px}
+  .card[data-size$="x2"] .water-ring{width:460px;height:460px;left:-56px;bottom:-180px}
+  .card[data-size$="x2"] .water-pct{left:146px;bottom:96px;font-size:3.8rem}
+  .card[data-size$="x2"] .books-quote{font-size:1.45rem}
+  .card[data-size$="x2"] .journal-wave{height:min(380px,54%);bottom:120px}
+  .card[data-size$="x2"] .ovals .oval{max-height:240px}
+  .card[data-size$="x2"].w-food .bigstat b{font-size:3.2rem}
+  .card[data-size$="x2"] .mood-btns button{padding:13px 26px;font-size:1.05rem}
+  .card[data-size$="x2"] .dock a{width:60px;height:60px}
+  .card[data-size$="x2"] .bigstat b{font-size:2.3rem}
+
+  .card[data-size="1x1"].w-journal .hero{font-size:3.4rem}
+  .card[data-size="1x1"].w-journal .card-inner{justify-content:center}
+  .card[data-size="1x1"].w-books .card-inner{justify-content:center}
+  /* narrow actual width (mobile / small windows): stack books,
+     shrink water type so label and amount never collide */
+  @container (max-width:430px){
+    .w-books .row{flex-direction:column}
+    .books-left{width:100%;min-width:0}
+    .books-quote{width:100%;font-size:1.02rem}
+    .water-amount{font-size:1.4rem}
+    .week{gap:9px}
+    .week .pill{width:14px}
+    .months .ticks{gap:6px}
+    .months .tick{font-size:.7rem}
+    .mood-btns button{padding:8px 14px}
+  }
+  @media (max-width:620px){
+    .brand{font-size:1.1rem}
+    .brand .when{display:block;margin-left:0;font-size:.95rem}
+    .water-pct{left:64px;bottom:84px;font-size:2.2rem}
+    .water-ring{width:280px;height:280px;left:-70px;bottom:-140px}
+    .water-right{width:100%}
+    .water-amount,.water-right .sub{text-align:right}
+    .water-wave{display:none}
+    .grid{grid-auto-rows:360px}
+  }
+
+  /* v95b: screenshot fixes */
+  .w-water .label{width:fit-content}
+  .water-wave{display:none}
+  .card[data-size^="3x"] .water-wave,.card[data-size^="4x"] .water-wave,
+  .card[data-size$="x2"] .water-wave{display:block;bottom:calc(var(--pad) + 150px)}
+  .journal-wave{right:var(--pad);width:calc(76% - var(--pad))}
+  .w-workout .spacer{display:none}
+  .search{min-width:150px}
+  .pills a{padding:8px 13px;font-size:.92rem}
+  .brand{font-size:1.22rem}
+  .brand .when{font-size:1.02rem}
+
+  /* v95c: measured overflow fixes (water wide buttons, food details) */
+  .water-right{height:auto;flex:1;min-height:0}
+  .w-food .card-inner{gap:10px}
+  .w-food .label{font-size:1.18rem;line-height:1.18}
+  .macro .sub{margin-bottom:4px;line-height:1.25}
+  .card[data-size^="3x"].w-food .label,.card[data-size^="4x"].w-food .label{font-size:1.3rem}
+  .card[data-size^="3x"].w-food .bigstat b,.card[data-size^="4x"].w-food .bigstat b{font-size:2.6rem}
+  .card[data-size$="x2"].w-food .label{font-size:1.4rem}
+
+  /* v95d: screenshot-driven face fills */
+  .card[data-size="1x1"] .water-pct{left:22px;bottom:24px;font-size:2rem}
+  .card[data-size="1x1"].w-books .preview{display:flex}
+  .card[data-size="1x1"].w-books .card-inner{justify-content:space-between}
+  .card[data-size="1x1"].w-journal .months{display:block}
+  .card[data-size="1x1"].w-journal .months .ticks{display:none}
+  .card[data-size="1x1"].w-journal .card-inner{justify-content:space-between}
+  .card[data-size="1x1"].w-food .card-inner{justify-content:space-between}
+  .card[data-size$="x2"].w-food .card-inner{justify-content:space-between}
+  .card[data-size$="x2"] .macro .bar{height:10px}
+  .card[data-size$="x2"] .macro .sub{font-size:1.08rem}
+  .card[data-size$="x2"].w-food .bigstat b{font-size:3.4rem}
+  .card[data-size$="x2"] .activity-stats .bigstat b{font-size:3.2rem}
+  .card[data-size$="x2"] .dock a{width:68px;height:68px;font-size:1.5rem}
+  .card[data-size$="x2"] .preview{padding:18px 20px}
+  .card[data-size$="x2"] .preview .covers i{width:34px;height:50px}
+  .card[data-size$="x2"] .water-wave{left:36%;right:auto;bottom:44%;width:30%;height:64px}
+  .card[data-size$="x2"] .ovals .oval{width:clamp(30px,4.5cqw,48px)}
+  .card[data-size$="x2"] .mood-note{max-width:620px}
+  @container (max-width:430px){
+    .w-books .preview{display:none}
+    .card[data-size="1x1"].w-books .preview{display:flex}
+    .books-quote{font-size:.95rem;line-height:1.4}
+  }
+  @media (max-width:620px){
+    .water-pct{left:22px;bottom:24px;font-size:2rem}
+  }
+
+  /* v95e */
+  .card[data-size="1x1"].w-books details{display:block}
+  .card[data-size="1x1"] .water-ring{left:-105px;bottom:-135px}
+  @media (max-width:620px){.water-ring{left:-105px;bottom:-155px}}
 </style>
 </head>
 <body>
@@ -298,7 +519,7 @@
           stroke-dashoffset="{{ 930 - (930 * home.water.pct // 100) }}"
           transform="rotate(-90 180 180)" style="transition:stroke-dashoffset .5s ease"/>
       </svg>
-      <div class="label" style="position:relative;z-index:2"><span>daily</span><span>water</span><span class="dim">balance</span></div>
+      <div class="label"><span>daily</span><span>water</span><span class="dim">balance</span></div>
       <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
       <div class="water-right">
         <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of 2.5L</div>
@@ -325,7 +546,7 @@
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
           <div class="label" style="margin-top:10px"><span>books</span><span class="dim">read</span></div>
-          <div style="margin-top:38px" class="sub"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
+          <div class="sub books-progress"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
           <div class="bar" style="margin-top:9px"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
           <div class="preview">
             <div class="covers"><i></i><i></i><i></i></div>
@@ -384,7 +605,7 @@
         {% endfor %}
       </div>
       <div class="spacer"></div>
-      <div class="row" style="align-items:flex-end;margin-top:30px">
+      <div class="row workout-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="body-active">{{ home.body.active_min }} min</b><span>active today</span></div>
         <div class="bigstat" style="text-align:right"><b id="body-streak">{{ home.body_streak }}</b><span>Streak</span></div>
       </div>
@@ -404,7 +625,7 @@
     <!-- ACTIVITY -->
     <section class="card w-activity" id="activity" data-card="activity" data-name="Activity" data-size="1x1">
       <div class="label"><span>daily</span><span>activity</span><span class="dim">overview</span></div>
-      <div class="row" style="margin-top:64px;align-items:flex-end">
+      <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>Days Streak</span></div>
         <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>Time</span></div>
       </div>
@@ -419,7 +640,7 @@
     <!-- FOOD -->
     <section class="card s2x1 w-food" id="food" data-card="food" data-name="Food" data-size="2x1">
       <div class="label"><span>daily</span><span>food</span><span class="dim">balance</span></div>
-      <div class="row" style="margin-top:34px;align-items:flex-end">
+      <div class="row food-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
         <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of 2,000</span></div>
       </div>
