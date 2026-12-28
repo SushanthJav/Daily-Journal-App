@@ -987,6 +987,142 @@
   .home-link:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
   .home-link .wicon{width:24px;height:24px}
   @media (max-width:620px){.brand .when{display:inline;margin-left:0}}
+
+  /* ===== v112: big widgets reveal more real info =====
+     Small faces unchanged. 3-4 wide and 2x2+ faces reveal a
+     stat row; tall (x2) faces also reveal lists/history.
+     Equal spacing: one 14px rhythm, hairline separators,
+     insets stay = card padding. */
+  .more,.more-tall,.more-inline{display:none}
+  .card[data-size="2x2"] .more,.card[data-size="3x2"] .more,
+  .card[data-size="4x2"] .more,.card[data-size="3x1"] .more,
+  .card[data-size="4x1"] .more{display:block}
+  .card[data-size="2x2"] .more-tall,.card[data-size="3x2"] .more-tall,
+  .card[data-size="4x2"] .more-tall{display:block}
+  .card[data-size="2x2"] .more-inline,.card[data-size="3x2"] .more-inline,
+  .card[data-size="4x2"] .more-inline,.card[data-size="3x1"] .more-inline,
+  .card[data-size="4x1"] .more-inline{display:inline}
+  .more-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+    border-top:1px solid rgba(255,255,255,.09);padding-top:14px}
+  .more-stats.cols2{grid-template-columns:repeat(2,1fr)}
+  .more-stats.cols3{grid-template-columns:repeat(3,1fr)}
+  .mstat b{display:block;font-size:1.28rem;font-weight:600;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mstat span{color:var(--faint);font-size:.82rem;line-height:1.3;display:block;margin-top:2px}
+  .more-list{border-top:1px solid rgba(255,255,255,.09);padding-top:6px}
+  .more-list .mrow{display:flex;gap:14px;align-items:baseline;padding:8px 0;
+    border-bottom:1px solid rgba(255,255,255,.06);min-width:0}
+  .more-list .mrow:last-child{border-bottom:none}
+  .more-list .mdate{color:var(--accent);font-size:.85rem;font-weight:600;flex:none;width:52px}
+  .more-list .mtitle{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .more-list .mex{color:var(--soft);font-size:.9rem;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;min-width:0;flex:1}
+  .more-list .mwords{color:var(--faint);font-size:.82rem;flex:none}
+  /* water last-14 mini bars */
+  .last14{display:flex;gap:6px;align-items:flex-end;height:54px}
+  .last14 .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+  .last14 .b i{display:block;width:100%;max-width:14px;border-radius:99px;
+    background:rgba(100,210,255,.55);min-height:3px}
+  .last14 .b.today i{background:#bfeaff}
+  .last14 .b span{color:var(--faint);font-size:.68rem}
+  .water-more{margin-top:16px}
+  /* books shelf */
+  .shelf{display:flex;gap:5px;align-items:flex-end;height:64px;
+    border-bottom:2px solid rgba(255,255,255,.16);padding-bottom:0}
+  .shelf i{display:block;width:22px;border-radius:3px 3px 0 0}
+  .books-more{margin-top:22px;text-align:left}
+  .books-more .more-stats{margin-bottom:18px}
+  /* journal recent list sits above month ticks */
+  .journal-more{position:relative;z-index:2;margin-top:18px}
+  .journal-more .more-stats{margin-top:14px}
+  .card[data-size="3x1"] .journal-more,.card[data-size="4x1"] .journal-more{margin-top:10px}
+  /* workout per-day minutes + mood words under day letters */
+  .oval-min,.mood-word{display:none;color:var(--faint);font-size:.72rem}
+  .card[data-size="2x2"] .oval-min,.card[data-size="3x2"] .oval-min,
+  .card[data-size="4x2"] .oval-min,.card[data-size="3x1"] .oval-min,
+  .card[data-size="4x1"] .oval-min,
+  .card[data-size="2x2"] .mood-word,.card[data-size="3x2"] .mood-word,
+  .card[data-size="4x2"] .mood-word,.card[data-size="3x1"] .mood-word,
+  .card[data-size="4x1"] .mood-word{display:block}
+  .workout-more,.activity-more,.food-more,.mood-more{margin-top:2px}
+  @media (max-height:700px){
+    /* short 1-row faces: no room for the extra row, keep clean */
+    .card[data-size="3x1"] .more,.card[data-size="4x1"] .more{display:none}
+    .card[data-size="3x1"] .oval-min,.card[data-size="4x1"] .oval-min,
+    .card[data-size="3x1"] .mood-word,.card[data-size="4x1"] .mood-word{display:none}
+  }
+  @container (max-width:560px){
+    .more-stats{grid-template-columns:repeat(2,1fr)}
+    .more-list .mex{display:none}
+    .last14{display:none!important}
+  }
+
+  /* v112b: measured fixes — 1-row faces that overflowed with
+     the extra row keep it tall-only; narrow cards drop lists */
+  @media (max-height:700px){
+    .card[data-size="3x1"] .more-inline,.card[data-size="4x1"] .more-inline{display:none}
+  }
+  @container (max-width:560px){
+    .journal-more .more-list{display:none}
+    .workout-more{display:none!important}
+    .card[data-size$="x2"] .water-pct{bottom:190px}
+  }
+
+  /* v112c: screenshot fixes — water stats clear of the ring,
+     books stats back to sans, workout ovals shrink on 1-row */
+  .w-water .water-more{margin-left:104px}
+  .card[data-size="3x2"] .w-water .water-more,.card[data-size="4x2"] .water-more{margin-left:40px}
+  .books-more{font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    font-style:normal;color:var(--ink)}
+  .books-more .sub{color:var(--soft)}
+  .card[data-size$="x1"] .ovals .oval{min-height:26px}
+  .card[data-size$="x1"] .ovals .col{gap:5px}
+
+  .minibars{display:flex;gap:8px;align-items:flex-end;height:72px;margin-top:18px}
+  .minibars .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .minibars .b i{display:block;width:100%;max-width:22px;border-radius:99px;background:rgba(255,159,10,.55);min-height:3px}
+  .minibars .b.today i{background:var(--accent)}
+  .minibars .b span{color:var(--faint);font-size:.72rem}
+  .monthdots{display:grid;grid-template-columns:repeat(15,1fr);gap:10px;margin-top:20px}
+  .monthdots i{display:block;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.13);justify-self:center}
+  .monthdots i.on{background:var(--accent)}
+  .card[data-size$="x2"].w-activity .card-inner{justify-content:space-between}
+  .card[data-size$="x2"] .activity-stats{margin-top:0}
+
+  @media (max-height:850px){
+    .minibars{height:44px;margin-top:12px}
+    .w-food .card-inner{gap:8px}
+  }
+  @container (max-width:560px){
+    .w-water .water-more{margin-left:52px}
+    .w-water .more-stats{gap:8px}
+    .w-water .mstat b{font-size:1rem}
+    .card[data-size$="x2"] .water-pct{bottom:42px}
+  }
+
+  @media (max-height:700px){
+    .card[data-size$="x1"].w-food .macro-fat{display:none}
+    .minibars{display:none}
+  }
+  @container (max-width:560px){
+    .w-water .water-more{margin-left:40px}
+    .card[data-size="2x2"] .water-pct,.card[data-size="3x2"] .water-pct,
+    .card[data-size="4x2"] .water-pct{bottom:104px}
+  }
+
+  @container (max-width:560px){
+    .w-water .water-more{display:none!important}
+    .card[data-size="1x2"] .water-pct{bottom:86px}
+    .card[data-size="2x2"] .water-pct,.card[data-size="3x2"] .water-pct,
+    .card[data-size="4x2"] .water-pct{bottom:42px}
+    /* narrow big books: quote text hides, stats/shelf stay */
+    .card[data-size$="x2"].w-books .books-quote{display:flex}
+    .card[data-size$="x2"].w-books .qtext,
+    .card[data-size$="x2"].w-books .books-quote .by{display:none}
+    .card[data-size$="x2"].w-books .books-more{margin-top:0}
+  }
+
+  @media (max-height:700px){.w-food .card-inner{gap:6px}}
 </style>
 </head>
 <body>
@@ -1061,6 +1197,19 @@
           <div class="col {{ 'today' if d.today }}"><div class="pill"><i {% if d.today %}id="water-today-fill" {% endif %}style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
           {% endfor %}
         </div>
+        <div class="more-tall water-more">
+          <div class="more-stats cols2">
+            <div class="mstat"><b>{{ home.water.week_total_l }}L</b><span>last 7 days</span></div>
+            <div class="mstat"><b>{{ home.water.week_avg_l }}L</b><span>daily average</span></div>
+            <div class="mstat"><b>{{ home.water.best_day }} · {{ home.water.best_l }}L</b><span>best day</span></div>
+            <div class="mstat"><b>{{ home.water.goal_streak }} day{{ 's' if home.water.goal_streak != 1 }}</b><span>goal streak</span></div>
+          </div>
+        </div>
+        <div class="more-tall water-more">
+          <div class="last14" aria-label="Water last 14 days">
+            {% for d in home.water.last14 %}<div class="b {{ 'today' if d.today }}" title="{{ d.ml }} ml"><i style="height:{{ [d.pct,4]|max }}%"></i><span>{{ d.label }}</span></div>{% endfor %}
+          </div>
+        </div>
         <div class="water-btns">
           <button class="round" id="water-minus" aria-label="Remove a glass">−</button>
           <button id="water-plus">+ one glass</button>
@@ -1084,8 +1233,23 @@
           </div>
         </div>
         <div class="books-quote">
-          {% if home.reading.quote %}«{{ home.reading.quote }}»{% else %}«Happiness can be found, even in the darkest of times, if one only remembers to turn on the light»{% endif %}
+          <span class="qtext">{% if home.reading.quote %}«{{ home.reading.quote }}»{% else %}«Happiness can be found, even in the darkest of times, if one only remembers to turn on the light»{% endif %}</span>
           <div class="by">({% if home.reading.quote_by %}{{ home.reading.quote_by }}{% else %}Albus Dumbledore{% endif %})</div>
+          <div class="more books-more">
+            <div class="more-stats">
+              <div class="mstat"><b>{{ home.reading.pages_left }}</b><span>pages left</span></div>
+              <div class="mstat"><b>{{ home.reading.pages_today }}</b><span>pages today</span></div>
+              <div class="mstat"><b>{% if home.reading.pace_days %}~{{ home.reading.pace_days }} days{% else %}—{% endif %}</b><span>to finish at this pace</span></div>
+              <div class="mstat"><b>{{ home.reading.books_done }} of {{ [7, home.reading.books_done]|max }}</b><span>books finished</span></div>
+            </div>
+            <div class="more-tall">
+              <div class="shelf" aria-hidden="true">
+                {% for i in range([home.reading.books_done, 10]|min) %}<i style="height:{{ 44 + (i * 7) % 20 }}px;background:{{ ['#3c5a46','#8a7648','#33415e','#5e3c46','#46605a'][i % 5] }}"></i>{% endfor %}
+                {% if home.reading.book %}<i style="height:58px;background:var(--accent);opacity:.85"></i>{% endif %}
+              </div>
+              <p class="sub" style="margin-top:10px">{% if home.reading.book %}now reading · {{ home.reading.book }}{% if home.reading.author %} by {{ home.reading.author }}{% endif %}{% else %}your shelf is waiting for its first book{% endif %}</p>
+            </div>
+          </div>
         </div>
       </div>
       <details id="book-details">
@@ -1120,6 +1284,19 @@
           <span class="jp-cta">{% if home.journal.today_written %}continue writing{% else %}write today's entry{% endif %} ›</span>
         </div>
       </div>
+      <div class="more journal-more">
+        <div class="more-tall more-list">
+          {% for e in home.journal.recent_entries[:3] %}
+          <div class="mrow"><span class="mdate">{{ e.date }}</span><span class="mtitle">{{ e.title }}</span><span class="mex">{{ e.excerpt }}</span><span class="mwords">{{ e.words }}w</span></div>
+          {% endfor %}
+        </div>
+        <div class="more-tall"><div class="more-stats">
+          <div class="mstat"><b>{{ "{:,}".format(home.journal.words_week) }}</b><span>words this week</span></div>
+          <div class="mstat"><b>{{ "{:,}".format(home.journal.words_month) }}</b><span>words this month</span></div>
+          <div class="mstat"><b>{{ home.journal.longest_streak }} days</b><span>best streak</span></div>
+          <div class="mstat"><b>{{ home.journal.avg_words }}</b><span>avg words / entry</span></div>
+        </div></div>
+      </div>
       <div class="months">
         <div class="line"><i style="width:{{ home.journal.month_pct }}%"></i></div>
         <div class="ticks">
@@ -1138,6 +1315,7 @@
         <div class="col {{ 'today' if d.today }}">
           <div class="oval lvl{{ d.level }}" title="{{ d.active_min }} active min"></div>
           <div class="day">{{ d.label }}</div>
+          <div class="oval-min">{{ d.active_min }}m</div>
         </div>
         {% endfor %}
       </div>
@@ -1145,6 +1323,14 @@
       <div class="row workout-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="body-active">{{ home.body.active_min }} min</b><span>active today</span></div>
         <div class="bigstat" style="text-align:right"><b id="body-streak">{{ home.body_streak }}</b><span>streak</span></div>
+      </div>
+      <div class="more workout-more">
+        <div class="more-stats">
+          <div class="mstat"><b>{{ home.body.week_total }} min</b><span>last 7 days</span></div>
+          <div class="mstat"><b>{{ home.body.week_avg }} min</b><span>daily average</span></div>
+          <div class="mstat"><b>{{ home.body.active_days_week }} of 7</b><span>active days</span></div>
+          <div class="mstat"><b>{{ home.body.best_day }} · {{ home.body.best_min }}m</b><span>best day</span></div>
+        </div>
       </div>
       <details>
         <summary id="body-summary">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}log today{% endif %} ›</summary>
@@ -1165,6 +1351,16 @@
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>day streak</span></div>
         <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>active time</span></div>
       </div>
+      <div class="more-tall activity-more">
+        <div class="monthdots" aria-label="Active days, last 30 days">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}"></i>{% endfor %}</div>
+        <p class="sub" style="margin-top:10px">active days · last 30 days</p>
+        <div class="more-stats cols2">
+          <div class="mstat"><b>{{ home.body.month_active_days }}</b><span>active days this month</span></div>
+          <div class="mstat"><b>{{ home.body.week_total }} min</b><span>active, last 7 days</span></div>
+          <div class="mstat"><b>{{ home.journal.longest_streak }} days</b><span>best journal streak</span></div>
+          <div class="mstat"><b>{{ home.journal.month_days }}</b><span>journal days this month</span></div>
+        </div>
+      </div>
       <nav class="dock" aria-label="Quick links">
         <a class="on" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>
         <a href="/journal" aria-label="Journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></a>
@@ -1179,12 +1375,23 @@
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal today</span></div>
         <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of 2,000</span></div>
       </div>
-      <div class="macro"><div class="sub"><span>protein</span><span><span id="food-protein">{{ home.food.protein }}</span>g</span></div>
+      <div class="macro"><div class="sub"><span>protein<span class="more-inline"> · {{ home.food.protein_share }}% of kcal</span></span><span><span id="food-protein">{{ home.food.protein }}</span>g</span></div>
         <div class="bar"><i id="food-protein-bar" style="width:{{ home.food.protein_pct }}%"></i></div></div>
-      <div class="macro"><div class="sub"><span>carbs</span><span><span id="food-carbs">{{ home.food.carbs }}</span>g</span></div>
+      <div class="macro"><div class="sub"><span>carbs<span class="more-inline"> · {{ home.food.carbs_share }}% of kcal</span></span><span><span id="food-carbs">{{ home.food.carbs }}</span>g</span></div>
         <div class="bar"><i id="food-carbs-bar" style="width:{{ home.food.carbs_pct }}%"></i></div></div>
-      <div class="macro"><div class="sub"><span>fat</span><span><span id="food-fat">{{ home.food.fat }}</span>g</span></div>
+      <div class="macro macro-fat"><div class="sub"><span>fat<span class="more-inline"> · {{ home.food.fat_share }}% of kcal</span></span><span><span id="food-fat">{{ home.food.fat }}</span>g</span></div>
         <div class="bar"><i id="food-fat-bar" style="width:{{ home.food.fat_pct }}%"></i></div></div>
+      <div class="more-tall food-more">
+        <div class="more-stats">
+          <div class="mstat"><b>{{ "{:,}".format(home.food.week_avg) }}</b><span>avg kcal, last 7 days</span></div>
+          <div class="mstat"><b>{{ home.food.days_logged }} of 7</b><span>days logged</span></div>
+          <div class="mstat"><b>{{ home.food.protein_left }}g</b><span>protein to goal</span></div>
+          <div class="mstat"><b>{{ home.food.pct }}%</b><span>of today's goal</span></div>
+        </div>
+        <div class="minibars" aria-label="Kcal last 7 days">
+          {% for d in home.food.last7 %}<div class="b {{ 'today' if d.today }}" title="{{ d.kcal }} kcal"><i style="height:{{ [d.pct,4]|max }}%"></i><span>{{ d.label }}</span></div>{% endfor %}
+        </div>
+      </div>
       <details>
         <summary id="food-summary">{% if home.food.kcal == 0 %}+ log a meal{% else %}+ Add a meal{% endif %}</summary>
         <div class="fields">
@@ -1211,9 +1418,26 @@
         <div class="col {{ 'today' if d.today }}">
           <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>
           <div class="day">{{ d.label }}</div>
+          <div class="mood-word">{{ d.word or "—" }}</div>
         </div>
         {% endfor %}
       </div>
+      <div class="more mood-more">
+        <div class="more-stats cols3">
+          <div class="mstat"><b>{{ home.mood.common or "—" }}</b><span>most common, 30 days</span></div>
+          <div class="mstat"><b>{{ home.mood.checkins_week }} of 7</b><span>check-ins, last 7 days</span></div>
+          <div class="mstat"><b>{{ home.mood.checkins_30 }}</b><span>check-ins, 30 days</span></div>
+        </div>
+      </div>
+      {% if home.mood.recent_notes %}
+      <div class="more-tall mood-more">
+        <div class="more-list">
+          {% for n in home.mood.recent_notes %}
+          <div class="mrow"><span class="mdate">{{ n.date }}</span><span class="mtitle">{{ n.word }}</span><span class="mex">{{ n.note }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
       <div class="mood-note"><input id="mood-note" placeholder="one-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
     </section>
   </main>

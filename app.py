@@ -898,7 +898,27 @@ def dashboard_stats():
             "is_today": r["entry_date"] == iso(today),
         }
 
+    # v112 big-face info: recent entries + words this week.
+    recent_entries = []
+    for r in rows[:4]:
+        lines = [ln.strip().lstrip("●○■").strip()
+                 for ln in r["content"].splitlines() if ln.strip()]
+        excerpt = " ".join(lines[:2])
+        if len(excerpt) > 110:
+            excerpt = excerpt[:107].rstrip() + "…"
+        d = datetime.strptime(r["entry_date"], "%Y-%m-%d")
+        recent_entries.append({
+            "title": r["title"].strip() or d.strftime("%b %-d" if os.name != "nt" else "%b %d"),
+            "date": d.strftime("%b %-d" if os.name != "nt" else "%b %d"),
+            "excerpt": excerpt,
+            "words": len(r["content"].split()),
+        })
+    words_week = sum(len(r["content"].split()) for r in rows
+                     if iso(week_start) <= r["entry_date"] <= iso(week_start + timedelta(days=6)))
+
     return {
+        "recent_entries": recent_entries,
+        "words_week": words_week,
         "latest_entry": latest_entry,
         "words_by_week": words_by_week,
         "words_wave": words_wave,
@@ -967,13 +987,21 @@ def home_stats():
             r["day"]: r["ml"]
             for r in conn.execute(
                 _ph("SELECT day, ml FROM water_days WHERE day >= ? AND day <= ?"),
-                (week_days[0].isoformat(), week_days[6].isoformat()),
+                ((week_days[0] - timedelta(days=60)).isoformat(), week_days[6].isoformat()),
             ).fetchall()
         }
         food = conn.execute(
             _ph("SELECT kcal, protein, carbs, fat FROM food_days WHERE day = ?"),
             (today_iso,),
         ).fetchone()
+        food_rows = {
+            r["day"]: dict(r)
+            for r in conn.execute(
+                _ph("SELECT day, kcal, protein, carbs, fat FROM food_days "
+                    "WHERE day >= ? AND day <= ?"),
+                ((today - timedelta(days=6)).isoformat(), week_days[6].isoformat()),
+            ).fetchall()
+        }
         body = conn.execute(
             _ph(
                 "SELECT sleep_min, steps, active_min, workout "
@@ -982,13 +1010,14 @@ def home_stats():
             (today_iso,),
         ).fetchone()
         active_rows = {
-            r["day"]: r["active_min"]
+            r["day"]: dict(r)
             for r in conn.execute(
                 _ph(
-                    "SELECT day, active_min FROM body_days "
+                    "SELECT day, active_min, workout, steps FROM body_days "
                     "WHERE day >= ? AND day <= ?"
                 ),
-                (week_days[0].isoformat(), week_days[6].isoformat()),
+                ((today.replace(day=1) - timedelta(days=31)).isoformat(),
+                 week_days[6].isoformat()),
             ).fetchall()
         }
         mood_rows = {
@@ -996,9 +1025,9 @@ def home_stats():
             for r in conn.execute(
                 _ph(
                     "SELECT day, score, note FROM mood_days "
-                    "WHERE day >= ? AND day <= ?"
+                    "WHERE day >= ? AND day <= ? ORDER BY day"
                 ),
-                (week_days[0].isoformat(), week_days[6].isoformat()),
+                ((today - timedelta(days=29)).isoformat(), week_days[6].isoformat()),
             ).fetchall()
         }
         reading = conn.execute(
@@ -1065,6 +1094,58 @@ def home_stats():
         body_streak += 1
         cursor -= timedelta(days=1)
 
+    # ---- v112 big-face extras (real logged data only) ----
+    elapsed = today.weekday() + 1  # Mon..today
+    last7 = [today - timedelta(days=6 - i) for i in range(7)]
+    water_week_ml = [water_rows.get(d.isoformat(), 0) for d in last7]
+    water_week_total = sum(water_week_ml)
+    water_best_i = max(range(7), key=lambda i: water_week_ml[i])
+    water_goal_streak = 0
+    cursor = today if water_rows.get(today_iso, 0) >= water_goal else today - timedelta(days=1)
+    while water_rows.get(cursor.isoformat(), 0) >= water_goal:
+        water_goal_streak += 1
+        cursor -= timedelta(days=1)
+    water_last14 = [
+        {"label": (today - timedelta(days=13 - i)).strftime("%a")[0],
+         "ml": water_rows.get((today - timedelta(days=13 - i)).isoformat(), 0),
+         "pct": min(100, round(100 * water_rows.get((today - timedelta(days=13 - i)).isoformat(), 0) / water_goal)),
+         "today": i == 13}
+        for i in range(14)
+    ]
+    food_logged = [food_rows[d.isoformat()] for d in last7
+                   if d.isoformat() in food_rows and food_rows[d.isoformat()]["kcal"] > 0]
+    food_week_avg = round(sum(r["kcal"] for r in food_logged) / len(food_logged)) if food_logged else 0
+    macro_kcal = food["protein"] * 4 + food["carbs"] * 4 + food["fat"] * 9
+    def _share(part):
+        return round(100 * part / macro_kcal) if macro_kcal else 0
+    body_week_min = [active_rows.get(d.isoformat(), {}).get("active_min", 0) for d in last7]
+    body_week_total = sum(body_week_min)
+    body_active_days_week = sum(1 for i in range(7)
+                                if body_week_min[i] > 0
+                                or active_rows.get(last7[i].isoformat(), {}).get("workout"))
+    body_best_i = max(range(7), key=lambda i: body_week_min[i])
+    month_prefix = today.strftime("%Y-%m")
+    activity_month_days = sum(
+        1 for day, r in active_rows.items()
+        if day.startswith(month_prefix) and day <= today_iso
+        and (r.get("active_min", 0) > 0 or r.get("workout")))
+    mood_names = {1: "heavy", 2: "tired", 3: "steady", 4: "calm", 5: "bright"}
+    mood_scores_30 = [r["score"] for r in mood_rows.values() if r["score"]]
+    mood_common = ""
+    if mood_scores_30:
+        mood_common = mood_names[max(set(mood_scores_30), key=mood_scores_30.count)]
+    mood_week_checkins = sum(1 for d in last7
+                             if d.isoformat() in mood_rows and mood_rows[d.isoformat()]["score"])
+    mood_recent_notes = [
+        {"date": datetime.strptime(day, "%Y-%m-%d").strftime("%b %-d" if os.name != "nt" else "%b %d"),
+         "note": mood_rows[day]["note"], "word": mood_names.get(mood_rows[day]["score"], "")}
+        for day in sorted(mood_rows, reverse=True)
+        if mood_rows[day]["note"]
+    ][:3]
+    pages_left = max(0, reading["total_pages"] - reading["page"])
+    pace_days = (round(pages_left / reading["pages_today"])
+                 if reading["pages_today"] and pages_left else 0)
+
     return {
         "today_label": today.strftime("%A, %B ") + str(today.day),
         "month_num": today.month,
@@ -1077,6 +1158,13 @@ def home_stats():
             "liters": round(water_ml / 1000, 2),
             "goal_ml": water_goal,
             "pct": min(100, round(100 * water_ml / water_goal)),
+            "week_total_l": round(water_week_total / 1000, 1),
+            "week_avg_l": round(water_week_total / 7 / 1000, 2),
+            "best_day": last7[water_best_i].strftime("%a"),
+            "best_l": round(water_week_ml[water_best_i] / 1000, 2),
+            "glasses": round(water_ml / 250, 1),
+            "goal_streak": water_goal_streak,
+            "last14": water_last14,
             "week": [
                 {
                     "label": d.strftime("%a")[0],
@@ -1097,25 +1185,46 @@ def home_stats():
             "protein_pct": min(100, round(100 * food["protein"] / 110)),
             "carbs_pct": min(100, round(100 * food["carbs"] / 225)),
             "fat_pct": min(100, round(100 * food["fat"] / 70)),
+            "week_avg": food_week_avg,
+            "days_logged": len(food_logged),
+            "protein_share": _share(food["protein"] * 4),
+            "carbs_share": _share(food["carbs"] * 4),
+            "fat_share": _share(food["fat"] * 9),
+            "protein_left": max(0, 110 - food["protein"]),
+            "last7": [{"label": d.strftime("%a")[0],
+                       "kcal": food_rows.get(d.isoformat(), {}).get("kcal", 0),
+                       "pct": min(100, round(100 * food_rows.get(d.isoformat(), {}).get("kcal", 0) / 2000)),
+                       "today": d == today} for d in last7],
         },
-        "reading": {**reading, "pct": reading_pct},
+        "reading": {**reading, "pct": reading_pct,
+                    "pages_left": pages_left, "pace_days": pace_days},
         "body": {
             **body,
             "sleep_label": f"{body['sleep_min'] // 60}h {body['sleep_min'] % 60:02d}m"
             if body["sleep_min"]
             else "—",
+            "week_total": body_week_total,
+            "week_avg": round(body_week_total / 7),
+            "active_days_week": body_active_days_week,
+            "best_day": last7[body_best_i].strftime("%a"),
+            "best_min": body_week_min[body_best_i],
+            "month_active_days": activity_month_days,
+            "last30_active": [
+                bool(active_rows.get((today - timedelta(days=29 - i)).isoformat(), {}).get("active_min", 0)
+                     or active_rows.get((today - timedelta(days=29 - i)).isoformat(), {}).get("workout"))
+                for i in range(30)],
             # Workout ovals: fill = active minutes that day
             # (60+ min = full). Real data only — unlogged days
             # stay empty (v103 removed the sample week).
             "week": [
                 {
                     "label": d.strftime("%a")[0],
-                    "active_min": active_rows.get(d.isoformat(), 0),
+                    "active_min": active_rows.get(d.isoformat(), {}).get("active_min", 0),
                     "pct": min(
                         100,
                         round(
                             100
-                            * active_rows.get(d.isoformat(), 0)
+                            * active_rows.get(d.isoformat(), {}).get("active_min", 0)
                             / 60
                         ),
                     ),
@@ -1125,11 +1234,11 @@ def home_stats():
                     "level": min(
                         5,
                         (
-                            active_rows.get(d.isoformat(), 0)
+                            active_rows.get(d.isoformat(), {}).get("active_min", 0)
                             + 11
                         )
                         // 12
-                        if active_rows.get(d.isoformat(), 0)
+                        if active_rows.get(d.isoformat(), {}).get("active_min", 0)
                         else 0,
                     ),
                     "today": d == today,
@@ -1138,6 +1247,10 @@ def home_stats():
             ],
         },
         "mood": {
+            "common": mood_common,
+            "checkins_week": mood_week_checkins,
+            "checkins_30": len(mood_scores_30),
+            "recent_notes": mood_recent_notes,
             "score": mood_today["score"] if mood_today else 0,
             "note": mood_today["note"] if mood_today else "",
             "week": [
@@ -1147,6 +1260,9 @@ def home_stats():
                     if d.isoformat() in mood_rows
                     else 0,
                     "today": d == today,
+                    "word": mood_names.get(
+                        mood_rows[d.isoformat()]["score"], "")
+                    if d.isoformat() in mood_rows else "",
                 }
                 for d in week_days
             ],
