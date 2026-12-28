@@ -1242,6 +1242,11 @@ def home_stats():
                         else 0,
                     ),
                     "today": d == today,
+                    # v113: activity week dots — active that day?
+                    "on": bool(
+                        active_rows.get(d.isoformat(), {}).get("active_min", 0)
+                        or active_rows.get(d.isoformat(), {}).get("workout")
+                    ),
                 }
                 for i, d in enumerate(week_days)
             ],

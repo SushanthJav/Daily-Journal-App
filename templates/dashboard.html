@@ -1123,6 +1123,62 @@
   }
 
   @media (max-height:700px){.w-food .card-inner{gap:6px}}
+
+  /* v113: activity at 2x1 (and wider 1-row) was bare — label,
+     two stats, dock, big void. Add a compact week strip between
+     stats and dock: 7 active-day dots + real week numbers.
+     1-wide faces stay clean; tall faces keep the v112 block. */
+  .activity-week{display:none}
+  .card[data-size="2x1"] .activity-week,
+  .card[data-size="3x1"] .activity-week,
+  .card[data-size="4x1"] .activity-week{
+    display:flex;align-items:center;justify-content:space-between;gap:var(--gap);
+    border-top:1px solid rgba(255,255,255,.09);padding-top:14px}
+  .activity-week .wdots{display:flex;gap:14px}
+  .activity-week .wdots .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .activity-week .wdots i{display:block;width:12px;height:12px;border-radius:50%;
+    background:rgba(255,255,255,.13)}
+  .activity-week .wdots i.on{background:var(--accent)}
+  .activity-week .wdots .col.today i{box-shadow:0 0 0 2px rgba(255,100,130,.45)}
+  .activity-week .wdots span{color:var(--faint);font-size:.72rem;line-height:1}
+  .activity-week .wdots .col.today span{color:#fff;font-weight:700}
+  .activity-week .wstats{display:flex;gap:26px;text-align:left}
+  .activity-week .wstats b{display:block;font-size:1.15rem;font-weight:600;
+    letter-spacing:-.02em;white-space:nowrap}
+  .activity-week .wstats span{color:var(--faint);font-size:.78rem;line-height:1.25;
+    display:block;margin-top:2px;white-space:nowrap}
+  /* stats no longer pin to the bottom at these sizes — the week
+     strip + dock fill the column with even gaps instead */
+  .card[data-size="2x1"].w-activity .activity-stats,
+  .card[data-size="3x1"].w-activity .activity-stats,
+  .card[data-size="4x1"].w-activity .activity-stats{margin-top:auto}
+  .card[data-size="2x1"].w-activity .dock,
+  .card[data-size="3x1"].w-activity .dock,
+  .card[data-size="4x1"].w-activity .dock{margin-top:auto}
+  /* short screens: compact the strip so nothing overflows */
+  @media (max-height:700px){
+    .activity-week{padding-top:10px}
+    .activity-week .wdots{gap:10px}
+    .activity-week .wdots i{width:10px;height:10px}
+    .activity-week .wstats{gap:18px}
+    .activity-week .wstats b{font-size:1rem}
+    .card[data-size="2x1"].w-activity .card-inner,
+    .card[data-size="3x1"].w-activity .card-inner,
+    .card[data-size="4x1"].w-activity .card-inner{gap:8px}
+    .card[data-size="2x1"].w-activity .bigstat b,
+    .card[data-size="3x1"].w-activity .bigstat b,
+    .card[data-size="4x1"].w-activity .bigstat b{font-size:1.45rem}
+    .card[data-size="2x1"].w-activity .dock a,
+    .card[data-size="3x1"].w-activity .dock a,
+    .card[data-size="4x1"].w-activity .dock a{width:38px;height:38px}
+    .activity-week{padding-top:8px}
+  }
+  /* narrow cards (mobile 2-wide is full width, but be safe):
+     stats wrap under dots instead of squeezing */
+  @container (max-width:480px){
+    .activity-week{flex-wrap:wrap;gap:12px}
+    .activity-week .wstats{gap:18px}
+  }
 </style>
 </head>
 <body>
@@ -1350,6 +1406,14 @@
       <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>day streak</span></div>
         <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>active time</span></div>
+      </div>
+      <div class="activity-week">
+        <div class="wdots" aria-label="Active days this week">{% for d in home.body.week %}<div class="col{{ ' today' if d.today }}"><i class="{{ 'on' if d.on }}"></i><span>{{ d.label }}</span></div>{% endfor %}</div>
+        <div class="wstats">
+          <div><b>{{ home.body.week_total }} min</b><span>active this week</span></div>
+          <div><b>{{ home.journal.week_days }}/7</b><span>journal days</span></div>
+          <div><b>{{ home.journal.longest_streak }} day{{ 's' if home.journal.longest_streak != 1 }}</b><span>best streak</span></div>
+        </div>
       </div>
       <div class="more-tall activity-more">
         <div class="monthdots" aria-label="Active days, last 30 days">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}"></i>{% endfor %}</div>
