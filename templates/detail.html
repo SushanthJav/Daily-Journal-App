@@ -81,12 +81,23 @@
   .t-mood{--shade:rgba(191,90,242,.15)}
   .card{background:radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(28,28,30,0) 55%),#1c1c1e!important}
   .t-books .quote{color:#9adbb0}
+
+  /* v111: home icon top-left replaces "today > home" */
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .when{margin-left:0}
+  .home-link{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:40px;height:40px;margin:-6px 0 -6px -8px;border-radius:12px;color:#fff;
+    text-decoration:none;transition:background .18s ease,transform .18s ease}
+  .home-link:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+  .home-link:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
+  .home-link .wicon{width:24px;height:24px}
+  @media (max-width:620px){.brand .when{display:inline;margin-left:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">today<span class="chev">›</span>{{ title }}<span class="when">{{ home.today_label }}</span></div>
+    <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span>{{ title }}</span><span class="when">{{ home.today_label }}</span></div>
     <nav class="pills">
       <a href="/">home</a>
       <a class="{{ 'on' if kind=='water' }}" href="/water">water</a>
