@@ -921,6 +921,50 @@
       line-height:1.12;padding-left:38px;margin-top:0!important}
     .card[data-size="1x1"].w-books .books-left{gap:4px}
   }
+
+  /* v109: books pill anchored to bottom padding — guaranteed.
+     Root cause of v108 missing Sushanth's screen: the short-
+     screen compaction only applied at viewport height <=760px,
+     but the row height keeps growing above that (clamp up to
+     340px) while the uncompacted column is ~290px of content.
+     At viewport ~762-800px the card is ~295-314px tall, the
+     column overflows the padding box, and the pill (last flex
+     item) gets pushed to 5-14px from the bottom. Headless
+     checks at 700 (compacted) and 900 (row maxed at 340, just
+     fits) both passed; the gap between them was never tested.
+     Fix, two layers so it cannot recur at ANY height:
+     1) The pill is absolutely anchored to the bottom of the
+        left column (which stretches the full inner height), so
+        its bottom inset always equals its left inset (the card
+        padding), whatever the content above does. The column
+        reserves padding-bottom for the pill + gap.
+     2) Compaction now keys off the CARD's height (container
+        queries), not the viewport, so hero/gaps/pill shrink
+        whenever the card itself is short — no dead zone.
+     1x2 keeps flow layout (quote sits below the pill there). */
+  .card.w-books{container-type:size;--pill-h:60px}
+  .card[data-size$="x2"].w-books{--pill-h:88px}
+  .card.w-books:not([data-size="1x2"]) .books-left{
+    height:100%;padding-bottom:calc(var(--pill-h) + 14px)}
+  .card.w-books:not([data-size="1x2"]) .preview{
+    position:absolute;left:0;right:0;bottom:0;z-index:3}
+  /* open book form floats above the anchored pill, not over it */
+  .card.w-books details{bottom:calc(var(--pad) + var(--pill-h) + 12px)}
+  @container (max-height:345px){
+    .card.w-books{--pill-h:50px}
+    .books-left{gap:8px}
+    .w-books .hero{font-size:2.4rem}
+    .w-books .hero .of{font-size:1.5rem}
+    .w-books .label{margin-top:0!important}
+    .w-books .preview{padding:5px 12px}
+    .w-books .preview .covers i{width:22px;height:38px}
+  }
+  @container (max-height:275px){
+    .books-left{gap:6px}
+    .w-books .hero{font-size:2rem}
+    .w-books .hero .of{font-size:1.25rem}
+    .w-books .sub{font-size:.9rem}
+  }
 </style>
 </head>
 <body>
