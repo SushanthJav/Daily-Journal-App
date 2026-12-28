@@ -965,6 +965,17 @@
     .w-books .hero .of{font-size:1.25rem}
     .w-books .sub{font-size:.9rem}
   }
+
+  /* v110: books label pushed down, equal column spacing.
+     The label sat crowded against the 0/7 hero with all the
+     free space pooled below it (books-progress margin-top:
+     auto absorbed everything). Giving the label its own
+     margin-top:auto makes the two auto margins split the
+     free space evenly: hero->label gap == label->start-
+     reading gap. Only the label moves — hero, progress,
+     bar and the anchored pill keep their exact positions.
+     On a full column both autos are 0 and nothing shifts. */
+  .card.w-books .books-left .label{margin-top:auto!important}
 </style>
 </head>
 <body>
