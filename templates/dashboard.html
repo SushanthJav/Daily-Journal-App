@@ -836,6 +836,35 @@
   .card.w-books details{position:absolute;left:var(--pad);right:var(--pad);
     bottom:var(--pad);height:0;margin-top:0}
   .card.w-food details{margin-top:auto}
+
+  /* v106: books label bigger + progress bar thicker, so the
+     left column fills its space; spacing stays even (same
+     14px column gap, insets still = card padding, progress
+     block still pushed down by margin-top:auto). Quote goes
+     muted accent green, attribution a step dimmer. */
+  .w-books .label{font-size:1.5rem;line-height:1.18;padding-left:38px}
+  .w-books .label .dim{font-size:1.32rem}
+  .w-books .label-icon{top:4px}
+  .w-books .label-icon .wicon{width:26px;height:26px}
+  .card[data-size^="1x"].w-books .label{font-size:1.28rem;padding-left:34px}
+  .card[data-size^="1x"].w-books .label .dim{font-size:1.12rem}
+  .card[data-size^="1x"].w-books .label-icon .wicon{width:22px;height:22px}
+  .w-books .bar{height:15px;border-radius:99px}
+  .books-quote{color:#9adbb0}
+  .books-quote .by{color:rgba(154,219,176,.62)}
+
+  /* v106b: every widget gets a soft shade wash from its
+     top-right corner in its own accent color, fading
+     down-left into the charcoal — like the journal's amber
+     wash, now on all seven, restraint-level alpha. */
+  .w-water{--shade:rgba(100,210,255,.15)}
+  .w-books{--shade:rgba(48,209,88,.15)}
+  .w-journal{--shade:rgba(255,179,64,.17)}
+  .w-workout{--shade:rgba(125,122,255,.15)}
+  .w-activity{--shade:rgba(255,100,130,.15)}
+  .w-food{--shade:rgba(255,159,10,.15)}
+  .w-mood{--shade:rgba(191,90,242,.15)}
+  .card,.card.w-journal{background:radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(28,28,30,0) 55%),#1c1c1e!important}
 </style>
 </head>
 <body>

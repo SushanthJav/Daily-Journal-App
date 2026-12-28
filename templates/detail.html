@@ -75,6 +75,12 @@
   .pills a.on{background:rgba(255,255,255,.16)}
   header{border-bottom-color:rgba(255,255,255,.08)}
   :focus-visible{outline:2px solid var(--accent,#fff);outline-offset:2px}
+  /* v106b: top-right accent shade wash, same as homescreen widgets */
+  .t-water{--shade:rgba(100,210,255,.15)}.t-books{--shade:rgba(48,209,88,.15)}
+  .t-body{--shade:rgba(125,122,255,.15)}.t-food{--shade:rgba(255,159,10,.15)}
+  .t-mood{--shade:rgba(191,90,242,.15)}
+  .card{background:radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(28,28,30,0) 55%),#1c1c1e!important}
+  .t-books .quote{color:#9adbb0}
 </style>
 </head>
 <body>
