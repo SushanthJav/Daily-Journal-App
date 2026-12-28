@@ -981,11 +981,11 @@ def home_stats():
             ),
             (today_iso,),
         ).fetchone()
-        sleep_rows = {
-            r["day"]: r["sleep_min"]
+        active_rows = {
+            r["day"]: r["active_min"]
             for r in conn.execute(
                 _ph(
-                    "SELECT day, sleep_min FROM body_days "
+                    "SELECT day, active_min FROM body_days "
                     "WHERE day >= ? AND day <= ?"
                 ),
                 (week_days[0].isoformat(), week_days[6].isoformat()),
@@ -1104,17 +1104,30 @@ def home_stats():
             "sleep_label": f"{body['sleep_min'] // 60}h {body['sleep_min'] % 60:02d}m"
             if body["sleep_min"]
             else "—",
+            # Workout ovals: brightness = active minutes that day
+            # (60+ min = full bright). SAMPLE DATA fallback: days
+            # with nothing logged yet show these made-up minutes so
+            # the gradient reads properly; real logging replaces
+            # the sample for that day automatically.
             "week": [
                 {
                     "label": d.strftime("%a")[0],
-                    "hours": round(sleep_rows.get(d.isoformat(), 0) / 60, 1),
+                    "active_min": active_rows.get(
+                        d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
+                    ),
                     "pct": min(
                         100,
-                        round(100 * sleep_rows.get(d.isoformat(), 0) / (9 * 60)),
+                        round(
+                            100
+                            * active_rows.get(
+                                d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
+                            )
+                            / 60
+                        ),
                     ),
                     "today": d == today,
                 }
-                for d in week_days
+                for i, d in enumerate(week_days)
             ],
         },
         "mood": {

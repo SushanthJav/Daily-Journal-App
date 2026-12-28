@@ -138,7 +138,6 @@
   .ovals .col{display:flex;flex-direction:column;align-items:center;gap:11px}
   .ovals .oval{width:34px;height:118px;border-radius:50%;
     background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.13))}
-  .ovals .col.today .oval{background:#fff;box-shadow:0 0 26px rgba(255,255,255,.75)}
   .ovals .day{font-size:.85rem;color:var(--soft)}
   .bigstat b{display:block;font-size:1.8rem;font-weight:600;letter-spacing:-.02em}
   .bigstat span{color:var(--soft);font-size:.92rem}
@@ -742,10 +741,10 @@
     <!-- WORKOUT -->
     <section class="card w-workout" id="workout" data-card="workout" data-href="/body" data-name="Workout" data-size="1x1">
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span>daily</span><span>workout</span></div>
-      <div class="ovals" aria-label="Sleep this week">
+      <div class="ovals" aria-label="Workout this week">
         {% for d in home.body.week %}
         <div class="col {{ 'today' if d.today }}">
-          <div class="oval" style="opacity:{{ 0.35 + (d.pct / 160) if not d.today else 1 }}"></div>
+          <div class="oval" title="{{ d.active_min }} active min" style="opacity:{{ 0.16 + 0.84 * d.pct / 100 }};{% if d.pct >= 80 %}box-shadow:0 0 26px rgba(255,255,255,.75);background:#fff{% endif %}"></div>
           <div class="day">{{ d.label }}</div>{% if d.today %}<span class="today-dot"></span>{% endif %}
         </div>
         {% endfor %}
@@ -755,7 +754,6 @@
         <div class="bigstat"><b id="body-active">{{ home.body.active_min }} min</b><span>active today</span></div>
         <div class="bigstat" style="text-align:right"><b id="body-streak">{{ home.body_streak }}</b><span>Streak</span></div>
       </div>
-      <p class="sub" style="margin-top:10px"><span id="body-workout-prefix">{% if home.body.workout %}{{ home.body.workout }} · {% endif %}</span>sleep <span id="body-sleep">{{ home.body.sleep_label }}</span> · <span id="body-steps">{{ "{:,}".format(home.body.steps) }}</span> steps</p>
       <details>
         <summary id="body-summary">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}Log today — sleep, steps, workout{% endif %} ›</summary>
         <div class="fields">
@@ -895,9 +893,6 @@
       sleep_hours: $("body-sleep-hours").value, steps: $("body-steps-in").value,
       workout: $("body-workout").value, active_min: $("body-active-in").value});
     $("body-active").textContent = out.active_min + " min";
-    $("body-sleep").textContent = out.sleep_label;
-    $("body-steps").textContent = fmt(out.steps);
-    $("body-workout-prefix").textContent = out.workout ? out.workout + " · " : "";
     flash(e.currentTarget);
   });
 
