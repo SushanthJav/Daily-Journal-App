@@ -661,6 +661,8 @@
   .card[data-size="1x1"] .water-amount{font-size:1.18rem}
   .card[data-size="1x2"] .water-ring{width:340px;height:340px;left:-60px;bottom:-60px}
   .card[data-size="1x2"] .water-pct{left:110px;bottom:86px}
+  .card[data-size="1x2"] .water-right{width:64%}
+  .card[data-size="1x2"] .water-amount{font-size:1.35rem}
   .card[data-size^="3x"] .water-ring,.card[data-size^="4x"] .water-ring{
     width:340px;height:340px;left:10px;bottom:-78px}
   .card[data-size^="3x"] .water-pct,.card[data-size^="4x"] .water-pct{left:180px;bottom:72px}
@@ -681,6 +683,40 @@
     .week .col{min-width:0}
   }
   .w-activity .dock{align-self:center}
+  /* v102b: workout ovals — stepped brightness, one obvious
+     level per ~12 active minutes (was a faint opacity scale
+     over a translucent gradient, so days looked alike) */
+  .ovals .oval{opacity:1}
+  .ovals .oval.lvl0{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(200,225,255,.05))}
+  .ovals .oval.lvl1{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(200,225,255,.14))}
+  .ovals .oval.lvl2{background:linear-gradient(180deg,rgba(255,255,255,.42),rgba(205,232,255,.26));
+    box-shadow:0 0 12px rgba(200,230,255,.35)}
+  .ovals .oval.lvl3{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(215,240,255,.42));
+    box-shadow:0 0 18px rgba(210,238,255,.5)}
+  .ovals .oval.lvl4{background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(228,246,255,.62));
+    box-shadow:0 0 24px rgba(220,242,255,.65)}
+  .ovals .oval.lvl5{background:#fff;box-shadow:0 0 30px rgba(255,255,255,.85)}
+  /* v102: books — exactly one add/update control: the preview
+     pill. The old "Add your book ›" summary text overlapped the
+     pill, so it's gone; clicking the pill opens the form. */
+  .w-books summary{display:none}
+  .w-books .preview{cursor:pointer}
+  .preview .chev{flex:none}
+  .preview>div:nth-child(2){flex:1;min-width:0}
+  .card[data-size^="3x"] .books-left,.card[data-size^="4x"] .books-left{width:min(370px,44%)}
+  .w-books .preview:hover{filter:brightness(1.25)}
+  @container (max-width:430px){
+    .w-books .books-quote{display:none}
+    .w-books .preview{display:flex}
+    .card.w-books .books-left{width:100%;min-width:0}
+    .card[data-size="1x2"].w-books .books-quote{display:flex}
+  }
+  @container (max-width:560px){
+    .card[data-size^="3x"] .water-pct,.card[data-size^="4x"] .water-pct{
+      left:84px;bottom:42px;font-size:2.1rem}
+    .card[data-size^="3x"] .water-ring,.card[data-size^="4x"] .water-ring{
+      width:272px;height:272px;left:-52px;bottom:-72px}
+  }
   @media (prefers-reduced-motion:reduce){
     #water-wave-path,.w-water.sloshing .water-ring{animation:none}
   }
@@ -774,7 +810,7 @@
           <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></div>
           <div class="sub books-progress"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
           <div class="bar" style="margin-top:9px"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
-          <div class="preview">
+          <div class="preview" id="book-pill" role="button" tabindex="0" aria-label="Add or update your book" title="Add or update your book">
             <div class="covers"><i></i><i></i><i></i></div>
             <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}Add your book{% endif %}</b>
             <span id="reading-today-label">{% if home.reading.book %}p. {{ home.reading.page }} · {{ home.reading.pages_today }} pages today{% else %}books{% endif %}</span></div>
@@ -786,8 +822,8 @@
           <div class="by">({% if home.reading.quote_by %}{{ home.reading.quote_by }}{% else %}Albus Dumbledore{% endif %})</div>
         </div>
       </div>
-      <details>
-        <summary id="book-summary">{% if home.reading.book %}Update book{% else %}Add your book{% endif %} ›</summary>
+      <details id="book-details">
+        <summary id="book-summary" aria-hidden="true">{% if home.reading.book %}Update book{% else %}Add your book{% endif %} ›</summary>
         <div class="fields">
           <input class="grow" id="book-title" placeholder="Book title" value="{{ home.reading.book }}">
           <input class="grow" id="book-author" placeholder="Author" value="{{ home.reading.author }}">
@@ -834,7 +870,7 @@
       <div class="ovals" aria-label="Workout this week">
         {% for d in home.body.week %}
         <div class="col {{ 'today' if d.today }}">
-          <div class="oval" title="{{ d.active_min }} active min" style="opacity:{{ 0.16 + 0.84 * d.pct / 100 }};{% if d.pct >= 80 %}box-shadow:0 0 26px rgba(255,255,255,.75);background:#fff{% endif %}"></div>
+          <div class="oval lvl{{ d.level }}" title="{{ d.active_min }} active min"></div>
           <div class="day">{{ d.label }}</div>
         </div>
         {% endfor %}
@@ -986,6 +1022,14 @@
     flash(e.currentTarget);
   });
 
+  // The preview pill is the single add/update-book control.
+  const bookDetails = $("book-details");
+  $("book-pill").addEventListener("click", (e) => {
+    e.stopPropagation(); bookDetails.open = !bookDetails.open;
+  });
+  $("book-pill").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bookDetails.open = !bookDetails.open; }
+  });
   $("book-save").addEventListener("click", async (e) => {
     const out = await postJSON("/api/home/reading", {
       book: $("book-title").value, author: $("book-author").value,
@@ -996,7 +1040,7 @@
       (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "");
     $("reading-book-label").textContent = out.book || "Add your book";
     $("book-summary").textContent = (out.book ? "Update book" : "Add your book") + " ›";
-    flash(e.currentTarget);
+    flash(e.currentTarget); bookDetails.open = false;
     $("reading-today-label").textContent = out.book
       ? "p. " + out.page + " · " + out.pages_today + " pages today" : "books";
   });

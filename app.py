@@ -1125,6 +1125,23 @@ def home_stats():
                             / 60
                         ),
                     ),
+                    # Stepped brightness level 0-5 (one clear step
+                    # per ~12 min) so each day reads at a glance:
+                    # 0 dim, 1-2 low, 3 mid, 4 high, 5 = 60+ bright.
+                    "level": min(
+                        5,
+                        (
+                            active_rows.get(
+                                d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
+                            )
+                            + 11
+                        )
+                        // 12
+                        if active_rows.get(
+                            d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
+                        )
+                        else 0,
+                    ),
                     "today": d == today,
                 }
                 for i, d in enumerate(week_days)
