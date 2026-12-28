@@ -1029,8 +1029,27 @@ def home_stats():
         (today - timedelta(days=34 - i)).isoformat() in written for i in range(35)
     ]
 
+    # Workout streak: days in a row (ending today or yesterday)
+    # with a workout or active minutes logged.
+    with get_db() as conn:
+        active_days = {
+            r["day"]
+            for r in conn.execute(
+                "SELECT day FROM body_days "
+                "WHERE active_min > 0 OR workout != ''"
+            ).fetchall()
+        }
+    body_streak = 0
+    cursor = today if today_iso in active_days else today - timedelta(days=1)
+    while cursor.isoformat() in active_days:
+        body_streak += 1
+        cursor -= timedelta(days=1)
+
     return {
         "today_label": today.strftime("%A, %B ") + str(today.day),
+        "month_num": today.month,
+        "year": today.year,
+        "body_streak": body_streak,
         "journal": journal,
         "heat35": heat35,
         "water": {

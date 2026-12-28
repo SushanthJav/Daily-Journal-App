@@ -3,240 +3,257 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Today</title>
+<title>today — Dashboard</title>
 <style>
-  /* ---------------------------------------------------------------
-     The homescreen: one widget per thing you track. Every widget
-     is its own glassy gradient card in its own color (like the
-     reference image), but the spacing is the same everywhere:
-     one gap, one padding, one corner radius, set once here and
-     reused by every card. Change a number here and the whole
-     screen changes together — that is what keeps it uniform.
-     --------------------------------------------------------------- */
-  :root {
-    --gap: 18px;          /* space between every card */
-    --pad: 24px;          /* space inside every card */
-    --radius: 24px;       /* corner curve of every card */
-    --ink: #ffffff;
-    --ink-soft: rgba(255, 255, 255, 0.72);
-    --ink-faint: rgba(255, 255, 255, 0.45);
-    --track: rgba(255, 255, 255, 0.22);
+  /* v92: homescreen matched to Sushanth's reference image —
+     near-black page, glassy translucent gradient cards with soft
+     radial blooms and a glowing inner edge. Uniform gap, padding
+     and radius everywhere, set once here. */
+  :root{
+    --gap:22px; --pad:30px; --radius:26px;
+    --ink:#fff; --soft:rgba(255,255,255,.72); --faint:rgba(255,255,255,.45);
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0a0a0c;
-    color: var(--ink);
-    font-family: -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    padding: var(--gap);
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050607;color:var(--ink);min-height:100vh;
+    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    padding:0 var(--gap) var(--gap)}
+  .wrap{max-width:1420px;margin:0 auto}
+  /* top bar, like the image */
+  header{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);
+    padding:20px 4px 18px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:var(--gap);flex-wrap:wrap}
+  .brand{font-size:1.35rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+  .brand .chev{color:var(--faint);font-weight:400;margin:0 8px}
+  .brand .where{font-weight:600}
+  .brand .when{color:var(--faint);font-weight:400;margin-left:10px}
+  .pills{display:flex;gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;padding:5px;flex-wrap:wrap}
+  .pills a{color:var(--soft);text-decoration:none;font-size:.95rem;padding:8px 18px;border-radius:999px}
+  .pills a.on{background:rgba(255,255,255,.14);color:#fff}
+  .pills a:hover{color:#fff}
+  .tools{display:flex;align-items:center;gap:12px}
+  .search{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);
+    border-radius:999px;padding:11px 20px;color:var(--faint);font-size:.95rem;min-width:210px}
+  .iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);
+    display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:1.05rem}
+  /* grid exactly like the image: two wide, then wide + two squares */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+  .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:hidden;
+    min-height:380px;display:flex;flex-direction:column;color:#fff;text-decoration:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 55px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.5);
+    backdrop-filter:blur(14px)}
+  .wide{grid-column:span 2}
+  .label{font-size:1.35rem;font-weight:500;line-height:1.22;letter-spacing:-.01em}
+  .label span{display:block}
+  .label .dim{color:rgba(255,255,255,.55)}
+  .hero{font-size:3.6rem;font-weight:500;letter-spacing:-.03em;line-height:1}
+  .hero .of{color:rgba(255,255,255,.5);font-size:2.2rem;font-weight:400}
+  .sub{color:var(--soft);font-size:1rem}
+  .spacer{flex:1}
+  .row{display:flex;justify-content:space-between;gap:var(--gap)}
+  button{font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:8px 17px;font-size:.92rem;backdrop-filter:blur(6px)}
+  button:hover{background:rgba(255,255,255,.28)}
+  button.round{width:40px;height:40px;padding:0;font-size:1.15rem}
+  input{font:inherit;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.3);
+    border-radius:12px;padding:8px 11px;width:100%;min-width:0}
+  input::placeholder{color:var(--faint)}
+  .fields{display:flex;gap:9px;flex-wrap:wrap}
+  .fields input{flex:1 1 70px}.fields input.grow{flex:2 1 130px}
+  details{margin-top:14px;position:relative;z-index:3}
+  summary{cursor:pointer;color:var(--soft);font-size:.92rem;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  details .fields{margin-top:11px}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:#fff;transition:width .5s ease}
+
+  /* WATER — deep blue to cyan, huge pale ring cropped bottom-left */
+  .w-water{background:
+    radial-gradient(90% 120% at 8% 0%,rgba(140,210,255,.5),rgba(140,210,255,0) 55%),
+    radial-gradient(80% 110% at 100% 105%,rgba(70,220,220,.45),rgba(70,220,220,0) 60%),
+    linear-gradient(155deg,rgba(24,72,150,.92) 0%,rgba(16,92,168,.88) 48%,rgba(18,140,160,.9) 100%)}
+  .water-ring{position:absolute;left:-46px;bottom:-150px;width:360px;height:360px;z-index:0}
+  .water-pct{position:absolute;left:118px;bottom:58px;font-size:3rem;font-weight:500;z-index:1}
+  .water-right{position:relative;z-index:2;margin-left:auto;text-align:left}
+  .water-amount{font-size:1.85rem;font-weight:600;letter-spacing:-.02em}
+  .week{display:flex;gap:20px;align-items:flex-end;margin-top:34px}
+  .week .col{display:flex;flex-direction:column;align-items:center;gap:9px}
+  .week .pill{width:17px;height:88px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;overflow:hidden}
+  .week .pill i{position:absolute;left:0;right:0;bottom:0;border-radius:99px;
+    background:linear-gradient(180deg,rgba(220,245,255,.95),rgba(140,205,255,.85));transition:height .5s ease}
+  .week .day{font-size:.85rem;color:var(--soft)}
+  .water-wave{position:absolute;right:0;bottom:0;width:52%;height:110px;z-index:0;opacity:.85}
+  .water-btns{display:flex;gap:9px;justify-content:flex-end;margin-top:22px;position:relative;z-index:3}
+
+  /* BOOKS — near-black, green blooms, monospace quote */
+  .w-books{background:
+    radial-gradient(65% 90% at 16% 12%,rgba(165,225,180,.55),rgba(165,225,180,0) 58%),
+    radial-gradient(60% 85% at 96% 102%,rgba(45,190,105,.55),rgba(45,190,105,0) 60%),
+    linear-gradient(150deg,rgba(10,26,18,.96),rgba(4,10,7,.98))}
+  .books-left{width:42%;min-width:200px;position:relative;z-index:2}
+  .books-quote{width:52%;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:1.22rem;line-height:1.5;padding-top:26px;position:relative;z-index:2}
+  .books-quote .by{color:var(--faint);margin-top:16px;font-size:1.02rem}
+  .preview{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.42);
+    border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:12px 16px;margin-top:26px}
+  .preview .covers{display:flex}
+  .preview .covers i{width:26px;height:38px;border-radius:3px;display:block;margin-right:-8px;
+    background:linear-gradient(160deg,#9db8a4,#3c5a46);box-shadow:0 4px 10px rgba(0,0,0,.5)}
+  .preview .covers i:nth-child(2){background:linear-gradient(160deg,#d8c9a8,#8a7648)}
+  .preview .covers i:nth-child(3){background:linear-gradient(160deg,#7a8aa8,#33415e)}
+  .preview b{display:block;font-weight:500;font-size:1rem;line-height:1.25}
+  .preview span{color:var(--faint);font-size:.88rem}
+  .preview .chev{margin-left:auto;color:var(--soft);font-size:1.3rem}
+
+  /* JOURNAL — vivid magenta-pink, big soft wave, month ticks */
+  .w-journal{background:
+    radial-gradient(80% 110% at 88% 0%,rgba(255,190,230,.65),rgba(255,190,230,0) 55%),
+    radial-gradient(70% 100% at 30% 115%,rgba(200,20,80,.65),rgba(200,20,80,0) 62%),
+    linear-gradient(155deg,rgba(244,90,190,.94) 0%,rgba(236,64,170,.92) 55%,rgba(214,42,140,.94) 100%)}
+  .journal-wave{position:absolute;right:-30px;bottom:52px;width:78%;height:260px;z-index:0}
+  .journal-head{position:relative;z-index:2}
+  .months{position:relative;z-index:2;margin-top:auto}
+  .months .line{height:7px;border-radius:99px;background:rgba(255,255,255,.35);overflow:hidden;margin-bottom:16px}
+  .months .line i{display:block;height:100%;background:#fff;border-radius:99px}
+  .months .ticks{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+  .months .tick{text-align:center;color:rgba(255,255,255,.75);font-size:.85rem}
+  .months .tick i{display:block;height:7px;border-radius:99px;background:rgba(255,255,255,.35);margin-bottom:9px}
+  .months .tick.on{color:#fff}
+  .months .tick.on i{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.8)}
+  a.card:hover{filter:brightness(1.05)}
+
+  /* WORKOUT — blue-violet, warm top glow, tall oval pills */
+  .w-workout{background:
+    radial-gradient(85% 80% at 30% 0%,rgba(255,170,90,.55),rgba(255,170,90,0) 58%),
+    radial-gradient(90% 110% at 100% 110%,rgba(70,200,220,.4),rgba(70,200,220,0) 60%),
+    linear-gradient(165deg,rgba(52,64,110,.92),rgba(24,58,120,.92) 60%,rgba(20,80,130,.92))}
+  .ovals{display:flex;justify-content:space-between;align-items:flex-end;margin-top:44px}
+  .ovals .col{display:flex;flex-direction:column;align-items:center;gap:11px}
+  .ovals .oval{width:34px;height:118px;border-radius:50%;
+    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.13))}
+  .ovals .col.today .oval{background:#fff;box-shadow:0 0 26px rgba(255,255,255,.75)}
+  .ovals .day{font-size:.85rem;color:var(--soft)}
+  .bigstat b{display:block;font-size:1.8rem;font-weight:600;letter-spacing:-.02em}
+  .bigstat span{color:var(--soft);font-size:.92rem}
+
+  /* ACTIVITY — orange/amber, dark pill dock */
+  .w-activity{background:
+    radial-gradient(85% 95% at 88% 12%,rgba(255,205,90,.8),rgba(255,205,90,0) 58%),
+    radial-gradient(75% 100% at 0% 110%,rgba(150,60,10,.7),rgba(150,60,10,0) 62%),
+    linear-gradient(155deg,rgba(214,120,26,.94),rgba(176,84,16,.94) 60%,rgba(128,54,10,.96))}
+  .dock{margin-top:auto;align-self:flex-end;display:flex;gap:6px;align-items:center;
+    background:rgba(30,16,6,.55);border:1px solid rgba(255,255,255,.14);
+    border-radius:999px;padding:8px;backdrop-filter:blur(8px)}
+  .dock a{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.75);text-decoration:none;font-size:1.25rem}
+  .dock a.on{background:rgba(255,255,255,.18);color:#fff}
+
+  /* FOOD + MOOD — second row, same glassy family */
+  .w-food{background:
+    radial-gradient(85% 110% at 90% 0%,rgba(255,190,110,.6),rgba(255,190,110,0) 55%),
+    radial-gradient(75% 105% at 0% 112%,rgba(190,50,30,.6),rgba(190,50,30,0) 62%),
+    linear-gradient(155deg,rgba(222,110,40,.92),rgba(196,70,34,.92) 60%,rgba(150,42,28,.94))}
+  .w-mood{background:
+    radial-gradient(80% 120% at 12% 0%,rgba(190,160,255,.55),rgba(190,160,255,0) 56%),
+    radial-gradient(75% 110% at 100% 112%,rgba(120,80,220,.55),rgba(120,80,220,0) 60%),
+    linear-gradient(150deg,rgba(58,46,120,.94),rgba(44,34,96,.94) 60%,rgba(34,26,78,.96))}
+  .macro{margin-top:15px}
+  .macro .sub{display:flex;justify-content:space-between;margin-bottom:6px}
+  .mood-btns{display:flex;gap:7px;flex-wrap:wrap;margin-top:26px}
+  .mood-btns button{padding:10px 19px}
+  .mood-btns button.picked{background:#fff;color:#33265e;font-weight:650}
+  .mood-dots{display:flex;gap:20px;align-items:flex-end;margin-top:30px}
+  .mood-dots .col{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .mood-dots .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3)}
+  .mood-dots .dot.lit{background:#fff;box-shadow:0 0 12px rgba(255,255,255,.85)}
+  .mood-dots .day{font-size:.82rem;color:var(--soft)}
+  .mood-note{margin-top:24px;max-width:420px}
+
+  @media (max-width:1020px){
+    .grid{grid-template-columns:1fr 1fr}
+    .wide{grid-column:1/-1}
+    .search{display:none}
   }
-  .wrap { max-width: 1240px; margin: 0 auto; }
-  header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: var(--gap); flex-wrap: wrap; padding: 6px 2px var(--gap);
-  }
-  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
-  header h1 span { color: var(--ink-faint); font-weight: 400; font-size: 1.1rem; }
-  .pills {
-    display: flex; gap: 4px; flex-wrap: wrap;
-    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09);
-    border-radius: 999px; padding: 4px;
-  }
-  .pills a { color: var(--ink-soft); text-decoration: none; font-size: 0.92rem; padding: 7px 16px; border-radius: 999px; }
-  .pills a.on { background: rgba(255,255,255,0.16); color: #fff; }
-  .pills a:hover { color: #fff; }
-  .date { color: var(--ink-soft); font-size: 0.98rem; }
-  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
-  .card {
-    border-radius: var(--radius); padding: var(--pad);
-    position: relative; overflow: hidden; min-height: 300px;
-    display: flex; flex-direction: column;
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22),
-                inset 0 0 42px rgba(255,255,255,0.14),
-                0 18px 40px rgba(0,0,0,0.45);
-  }
-  .wide { grid-column: span 2; }
-  .full { grid-column: 1 / -1; min-height: 0; }
-  /* Each widget's own color world, from the reference image. */
-  .w-journal { background: radial-gradient(120% 140% at 85% 0%, #e8a33d 0%, #9a5a17 42%, #4a2c0d 100%); }
-  .w-water   { background: linear-gradient(160deg, #2b4c9b 0%, #1d6fb8 55%, #2ea3b8 100%); }
-  .w-reading { background: radial-gradient(110% 130% at 12% 8%, rgba(150,220,170,0.55) 0%, rgba(20,60,40,0) 55%), radial-gradient(90% 110% at 95% 100%, rgba(60,180,110,0.4) 0%, rgba(0,0,0,0) 60%), linear-gradient(150deg, #12291c, #060d09); }
-  .w-food    { background: radial-gradient(120% 140% at 88% 0%, #f0a832 0%, #b06a12 48%, #5c3408 100%); }
-  .w-body    { background: linear-gradient(165deg, #e2549e 0%, #b83a8c 45%, #6d2a7a 100%); }
-  .w-mood    { background: linear-gradient(100deg, #2a2350 0%, #463a7d 55%, #6a4a8c 100%); }
-  .label { font-size: 1.25rem; font-weight: 600; line-height: 1.18; }
-  .label small { display: block; color: var(--ink-soft); font-weight: 400; }
-  .hero { font-size: 3.4rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.02; }
-  .hero .of { color: var(--ink-faint); font-size: 1.9rem; font-weight: 450; }
-  .sub { color: var(--ink-soft); font-size: 0.98rem; }
-  .spacer { flex: 1; }
-  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--gap); flex-wrap: wrap; }
-  .stats { display: flex; gap: calc(var(--gap) * 1.4); flex-wrap: wrap; }
-  .stat b { display: block; font-size: 1.35rem; font-weight: 650; }
-  .stat span { color: var(--ink-soft); font-size: 0.88rem; }
-  .bar { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
-  .bar i { display: block; height: 100%; border-radius: 99px; background: #fff; transition: width 0.5s ease; }
-  .week { display: flex; gap: 10px; align-items: flex-end; }
-  .week .col { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-  .week .pill { width: 15px; height: 74px; border-radius: 99px; background: rgba(255,255,255,0.22); position: relative; overflow: hidden; }
-  .week .pill i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); border-radius: 99px; transition: height 0.5s ease; }
-  .week .col.today .pill { box-shadow: 0 0 0 2px rgba(255,255,255,0.75); }
-  .week .day { font-size: 0.8rem; color: var(--ink-soft); }
-  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; max-width: 230px; }
-  .heat i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,0.22); }
-  .heat i.lit { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
-  .quote { font-family: Georgia, serif; font-size: 1.28rem; line-height: 1.45; max-width: 30ch; }
-  .quote-by { color: var(--ink-soft); margin-top: 10px; font-size: 0.95rem; }
-  .serif { font-family: Georgia, serif; font-style: italic; }
-  button, .btn {
-    font: inherit; color: #fff; cursor: pointer; text-decoration: none;
-    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
-    border-radius: 999px; padding: 9px 18px; font-size: 0.95rem; backdrop-filter: blur(6px);
-  }
-  button:hover, .btn:hover { background: rgba(255,255,255,0.28); }
-  button.round { width: 42px; height: 42px; padding: 0; font-size: 1.2rem; }
-  input {
-    font: inherit; color: #fff; background: rgba(0,0,0,0.25);
-    border: 1px solid rgba(255,255,255,0.28); border-radius: 12px;
-    padding: 8px 11px; width: 100%; min-width: 0;
-  }
-  input::placeholder { color: var(--ink-faint); }
-  .fields { display: flex; gap: 9px; flex-wrap: wrap; }
-  .fields input { flex: 1 1 70px; }
-  .fields input.grow { flex: 2 1 130px; }
-  details { margin-top: 14px; }
-  summary { cursor: pointer; color: var(--ink-soft); font-size: 0.92rem; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary:hover { color: #fff; }
-  details .fields { margin-top: 11px; }
-  .mood-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .mood-btns button { padding: 9px 17px; }
-  .mood-btns button.picked { background: #fff; color: #2a2350; font-weight: 650; }
-  .mood-dots { display: flex; gap: 16px; align-items: flex-end; }
-  .mood-dots .col { display: flex; flex-direction: column; align-items: center; gap: 7px; }
-  .mood-dots .dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.3); }
-  .mood-dots .dot.lit { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
-  .mood-dots .day { font-size: 0.8rem; color: var(--ink-soft); }
-  a.card-link { color: inherit; text-decoration: none; }
-  .card-link:hover { filter: brightness(1.06); }
-  @media (max-width: 900px) {
-    .grid { grid-template-columns: 1fr 1fr; }
-    .wide, .full { grid-column: 1 / -1; }
-  }
-  @media (max-width: 560px) {
-    :root { --gap: 14px; --pad: 20px; --radius: 20px; }
-    .grid { grid-template-columns: 1fr; }
-    .card { min-height: 0; }
-    .hero { font-size: 2.7rem; }
-    header { justify-content: flex-start; }
+  @media (max-width:620px){
+    :root{--gap:16px;--pad:22px;--radius:22px}
+    .grid{grid-template-columns:1fr}
+    .card{min-height:340px}
+    .hero{font-size:3rem}
+    .books-left,.books-quote{width:100%}
+    .books-quote{padding-top:22px}
+    .water-pct{left:96px;bottom:44px;font-size:2.5rem}
+    .week{gap:13px}
+    .pills{display:none}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Today <span>· personal</span></h1>
+    <div class="brand">today<span class="chev">›</span><span class="where">Dashboard</span><span class="when">{{ home.today_label }}</span></div>
     <nav class="pills">
       <a class="on" href="/">Dashboard</a>
-      <a href="/journal">Journal</a>
       <a href="#water">Water</a>
-      <a href="#reading">Books</a>
-      <a href="#body">Body</a>
+      <a href="#books">Books</a>
+      <a href="/journal">Journal</a>
+      <a href="#workout">Workouts</a>
       <a href="#food">Food</a>
-      <a href="#mood">Mood</a>
     </nav>
-    <div class="date">{{ home.today_label }}</div>
+    <div class="tools">
+      <div class="search">⌕&nbsp; Search</div>
+      <a class="iconbtn" href="#mood" aria-label="Mood check-in">♡</a>
+      <a class="iconbtn" href="/journal" aria-label="Open journal">☺</a>
+    </div>
   </header>
+
   <main class="grid">
-
-    <!-- JOURNAL: amber/brown, its own identity color. Real stats
-         from your entries. Tap anywhere to open the book. -->
-    <a class="card wide w-journal card-link" href="/journal">
-      <div class="row">
-        <div>
-          <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
-          <div class="label">journal entries<small>{{ home.journal.month_name }} · {{ home.journal.month_pct }}%</small></div>
-        </div>
-        <div class="stats">
-          <div class="stat"><b>{{ home.journal.streak }} days</b><span>streak</span></div>
-          <div class="stat"><b>{{ "{:,}".format(home.journal.total_words) }}</b><span>total words</span></div>
-          <div class="stat"><b>{{ home.journal.avg_words }}</b><span>avg / entry</span></div>
-        </div>
-      </div>
-      <div class="spacer"></div>
-      {% if home.journal.today_written %}
-        <p class="serif" style="font-size:1.12rem">Written today. {{ home.journal.words_today }} words.</p>
-      {% else %}
-        <p class="serif" style="font-size:1.12rem">Not written yet today — tap to open the book.</p>
-      {% endif %}
-      <div style="height:16px"></div>
-      <div class="heat" aria-label="Last five weeks of writing">
-        {% for lit in home.heat35 %}<i class="{{ 'lit' if lit }}"></i>{% endfor %}
-      </div>
-      <p class="sub" style="margin-top:10px">last 5 weeks</p>
-    </a>
-
-    <!-- WATER: blue/cyan. The ring is an SVG circle; the
-         stroke-dashoffset is how much of the ring is hidden, so
-         a bigger percent means a smaller offset. -->
+    <!-- WATER -->
     <section class="card wide w-water" id="water">
-      <div class="row">
-        <div class="label">daily<small>water balance</small></div>
-        <div style="text-align:right">
-          <div style="font-size:1.7rem;font-weight:650"><span id="water-liters">{{ home.water.liters }}</span>L <span style="color:var(--ink-faint);font-size:1.1rem">of 2.5L</span></div>
-          <div class="sub">Target: 2500 ml</div>
+      <svg class="water-ring" viewBox="0 0 360 360" aria-hidden="true">
+        <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="46"/>
+        <circle id="water-ring" cx="180" cy="180" r="148" fill="none" stroke="rgba(215,245,255,.92)"
+          stroke-width="46" stroke-linecap="round" stroke-dasharray="930"
+          stroke-dashoffset="{{ 930 - (930 * home.water.pct // 100) }}"
+          transform="rotate(-90 180 180)" style="transition:stroke-dashoffset .5s ease"/>
+      </svg>
+      <div class="label" style="position:relative;z-index:2"><span>daily</span><span>water</span><span class="dim">balance</span></div>
+      <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
+      <div class="water-right">
+        <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of 2.5L</div>
+        <div class="sub">Target: 2500 ml</div>
+        <div class="week" aria-label="Water this week">
+          {% for d in home.water.week %}
+          <div class="col"><div class="pill"><i style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
+          {% endfor %}
+        </div>
+        <div class="water-btns">
+          <button class="round" id="water-minus" aria-label="Remove a glass">−</button>
+          <button id="water-plus">+ one glass</button>
         </div>
       </div>
-      <div class="spacer"></div>
-      <div class="row">
-        <svg width="168" height="168" viewBox="0 0 168 168" aria-label="Water progress ring">
-          <circle cx="84" cy="84" r="72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="17"/>
-          <circle id="water-ring" cx="84" cy="84" r="72" fill="none" stroke="rgba(255,255,255,0.92)"
-                  stroke-width="17" stroke-linecap="round"
-                  stroke-dasharray="452" stroke-dashoffset="{{ 452 - (452 * home.water.pct // 100) }}"
-                  transform="rotate(-90 84 84)" style="transition:stroke-dashoffset .5s ease"/>
-          <text id="water-pct" x="84" y="97" text-anchor="middle" fill="#fff" font-size="38" font-weight="650">{{ home.water.pct }}%</text>
-        </svg>
-        <div>
-          <div class="week" aria-label="Water this week">
-            {% for d in home.water.week %}
-            <div class="col {{ 'today' if d.today }}">
-              <div class="pill"><i style="height:{{ d.pct }}%"></i></div>
-              <div class="day">{{ d.label }}</div>
-            </div>
-            {% endfor %}
-          </div>
-          <div style="height:16px"></div>
-          <div style="display:flex;gap:9px;justify-content:flex-end">
-            <button class="round" id="water-minus" aria-label="Remove a glass">−</button>
-            <button id="water-plus">+ one glass</button>
-          </div>
-        </div>
-      </div>
+      <svg class="water-wave" viewBox="0 0 400 110" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 78 Q60 30 120 62 T250 58 T400 22 L400 110 L0 110 Z" fill="rgba(160,225,255,.20)"/>
+        <path d="M0 78 Q60 30 120 62 T250 58 T400 22" fill="none" stroke="rgba(190,240,255,.75)" stroke-width="3"/>
+      </svg>
     </section>
 
-    <!-- READING: dark green glow, quote on the right. -->
-    <section class="card wide w-reading" id="reading">
-      <div class="row" style="align-items:flex-start">
-        <div style="min-width:210px;flex:1">
-          <div class="hero">{{ home.reading.pct }}<span class="of">%</span></div>
-          <div class="label">books<small>read</small></div>
-          <div style="height:16px"></div>
-          <div class="sub"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
-          <div style="height:8px"></div>
-          <div class="bar"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#7ee2a0"></i></div>
-          <div style="height:16px"></div>
-          <div class="sub" id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% if home.reading.author %} · {{ home.reading.author }}{% endif %} · p. {{ home.reading.page }}{% else %}No book yet — add one below.{% endif %}</div>
-          <div class="sub" id="reading-today-label">{{ home.reading.pages_today }} pages today · {{ home.reading.books_done }} finished</div>
+    <!-- BOOKS -->
+    <section class="card wide w-books" id="books">
+      <div class="row">
+        <div class="books-left">
+          <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
+          <div class="label" style="margin-top:10px"><span>books</span><span class="dim">read</span></div>
+          <div style="margin-top:38px" class="sub"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
+          <div class="bar" style="margin-top:9px"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
+          <div class="preview">
+            <div class="covers"><i></i><i></i><i></i></div>
+            <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}Preview Books{% endif %}</b>
+            <span id="reading-today-label">{% if home.reading.book %}p. {{ home.reading.page }} · {{ home.reading.pages_today }} pages today{% else %}books{% endif %}</span></div>
+            <div class="chev">›</div>
+          </div>
         </div>
-        <div style="flex:1;min-width:230px">
-          {% if home.reading.quote %}
-          <p class="quote">«{{ home.reading.quote }}»</p>
-          {% if home.reading.quote_by %}<p class="quote-by">({{ home.reading.quote_by }})</p>{% endif %}
-          {% else %}
-          <p class="quote">«Happiness can be found, even in the darkest of times, if one only remembers to turn on the light»</p>
-          <p class="quote-by">(Albus Dumbledore)</p>
-          {% endif %}
+        <div class="books-quote">
+          {% if home.reading.quote %}«{{ home.reading.quote }}»{% else %}«Happiness can be found, even in the darkest of times, if one only remembers to turn on the light»{% endif %}
+          <div class="by">({% if home.reading.quote_by %}{{ home.reading.quote_by }}{% else %}Albus Dumbledore{% endif %})</div>
         </div>
       </div>
       <details>
@@ -251,51 +268,84 @@
       </details>
     </section>
 
-    <!-- BODY: pink/magenta. Sleep pills for the week, workout log. -->
-    <section class="card w-body" id="body">
-      <div class="label">daily<small>body</small></div>
-      <div style="height:18px"></div>
-      <div class="week" aria-label="Sleep this week">
+    <!-- JOURNAL (pink wide card) -->
+    <a class="card wide w-journal" href="/journal" aria-label="Open journal">
+      <svg class="journal-wave" viewBox="0 0 520 260" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 235 Q90 90 170 165 T340 150 T520 20 L520 260 L0 260 Z" fill="rgba(255,205,235,.34)"/>
+        <path d="M0 235 Q90 90 170 165 T340 150 T520 20" fill="none" stroke="rgba(255,225,245,.55)" stroke-width="26" stroke-linecap="round"/>
+      </svg>
+      <div class="journal-head">
+        <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
+        <div class="label" style="margin-top:12px"><span>journal</span><span>entries</span><span class="dim">this month</span></div>
+        <p class="sub" style="margin-top:16px">{{ home.journal.streak }} day streak · {{ "{:,}".format(home.journal.total_words) }} words{% if home.journal.today_written %} · written today{% endif %}</p>
+      </div>
+      <div class="months">
+        <div class="line"><i style="width:{{ home.journal.month_pct }}%"></i></div>
+        <div class="ticks">
+          {% for m in ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"] %}
+          <div class="tick {{ 'on' if loop.index == home.month_num }}"><i></i>{{ m }}</div>
+          {% endfor %}
+        </div>
+      </div>
+    </a>
+
+    <!-- WORKOUT -->
+    <section class="card w-workout" id="workout">
+      <div class="label"><span>daily</span><span>workout</span></div>
+      <div class="ovals" aria-label="Sleep this week">
         {% for d in home.body.week %}
         <div class="col {{ 'today' if d.today }}">
-          <div class="pill"><i style="height:{{ d.pct }}%"></i></div>
+          <div class="oval" style="opacity:{{ 0.35 + (d.pct / 160) if not d.today else 1 }}"></div>
           <div class="day">{{ d.label }}</div>
         </div>
         {% endfor %}
       </div>
       <div class="spacer"></div>
-      <div class="row">
-        <div class="stat"><b id="body-sleep">{{ home.body.sleep_label }}</b><span>sleep</span></div>
-        <div class="stat" style="text-align:right"><b id="body-steps">{{ "{:,}".format(home.body.steps) }}</b><span>steps</span></div>
+      <div class="row" style="align-items:flex-end;margin-top:30px">
+        <div class="bigstat"><b id="body-active">{{ home.body.active_min }} min</b><span>active today</span></div>
+        <div class="bigstat" style="text-align:right"><b id="body-streak">{{ home.body_streak }}</b><span>Streak</span></div>
       </div>
-      <p class="sub" id="body-workout-label" style="margin-top:8px">{% if home.body.workout %}{{ home.body.workout }}{% if home.body.active_min %} · {{ home.body.active_min }} min{% endif %}{% else %}No workout logged today.{% endif %}</p>
+      <p class="sub" style="margin-top:10px"><span id="body-workout-prefix">{% if home.body.workout %}{{ home.body.workout }} · {% endif %}</span>sleep <span id="body-sleep">{{ home.body.sleep_label }}</span> · <span id="body-steps">{{ "{:,}".format(home.body.steps) }}</span> steps</p>
       <details>
         <summary>Log today ›</summary>
         <div class="fields">
           <input id="body-sleep-hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
           <input id="body-steps-in" type="number" min="0" placeholder="Steps">
           <input class="grow" id="body-workout" placeholder="Workout (arms day…)" value="{{ home.body.workout }}">
-          <input id="body-active" type="number" min="0" placeholder="Active min">
+          <input id="body-active-in" type="number" min="0" placeholder="Active min">
           <button id="body-save">Save</button>
         </div>
       </details>
     </section>
 
-    <!-- FOOD: warm orange. Calories + macros + quick add. -->
-    <section class="card w-food" id="food">
-      <div class="label">daily<small>nutrition overview</small></div>
-      <div style="height:14px"></div>
-      <div class="row">
-        <div class="stat"><b id="food-kcal" style="font-size:2rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
-        <div class="stat" style="text-align:right"><b id="food-remaining" style="font-size:2rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining</span></div>
+    <!-- ACTIVITY -->
+    <section class="card w-activity" id="activity">
+      <div class="label"><span>daily</span><span>activity</span><span class="dim">overview</span></div>
+      <div class="row" style="margin-top:64px;align-items:flex-end">
+        <div class="bigstat"><b>{{ home.journal.streak }}</b><span>Days Streak</span></div>
+        <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>Time</span></div>
       </div>
-      <div style="height:16px"></div>
-      <div class="sub">P <span id="food-protein">{{ home.food.protein }}</span>g</div>
-      <div class="bar" style="margin:5px 0 11px"><i id="food-protein-bar" style="width:{{ home.food.protein_pct }}%"></i></div>
-      <div class="sub">C <span id="food-carbs">{{ home.food.carbs }}</span>g</div>
-      <div class="bar" style="margin:5px 0 11px"><i id="food-carbs-bar" style="width:{{ home.food.carbs_pct }}%"></i></div>
-      <div class="sub">F <span id="food-fat">{{ home.food.fat }}</span>g</div>
-      <div class="bar" style="margin:5px 0 0"><i id="food-fat-bar" style="width:{{ home.food.fat_pct }}%"></i></div>
+      <p class="sub" style="margin-top:14px">{{ home.journal.words_today }} words today · {{ home.journal.avg_words }} avg / entry</p>
+      <nav class="dock" aria-label="Quick links">
+        <a class="on" href="/" aria-label="Home">⌂</a>
+        <a href="/journal" aria-label="Journal">☺</a>
+        <a href="#mood" aria-label="Mood">⚙</a>
+      </nav>
+    </section>
+
+    <!-- FOOD -->
+    <section class="card wide w-food" id="food">
+      <div class="label"><span>daily</span><span>food</span><span class="dim">balance</span></div>
+      <div class="row" style="margin-top:34px;align-items:flex-end">
+        <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
+        <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of 2,000</span></div>
+      </div>
+      <div class="macro"><div class="sub"><span>Protein</span><span><span id="food-protein">{{ home.food.protein }}</span>g</span></div>
+        <div class="bar"><i id="food-protein-bar" style="width:{{ home.food.protein_pct }}%"></i></div></div>
+      <div class="macro"><div class="sub"><span>Carbs</span><span><span id="food-carbs">{{ home.food.carbs }}</span>g</span></div>
+        <div class="bar"><i id="food-carbs-bar" style="width:{{ home.food.carbs_pct }}%"></i></div></div>
+      <div class="macro"><div class="sub"><span>Fat</span><span><span id="food-fat">{{ home.food.fat }}</span>g</span></div>
+        <div class="bar"><i id="food-fat-bar" style="width:{{ home.food.fat_pct }}%"></i></div></div>
       <details>
         <summary>+ Add a meal</summary>
         <div class="fields">
@@ -308,62 +358,48 @@
       </details>
     </section>
 
-    <!-- MOOD: wide violet strip, check-in + week dots + note. -->
-    <section class="card full w-mood" id="mood">
-      <div class="row" style="align-items:center;flex-wrap:wrap">
-        <div class="label">daily<small>mood</small></div>
-        <div class="mood-btns" id="mood-btns">
-          {% for score, word in [(1,"Heavy"),(2,"Tired"),(3,"Steady"),(4,"Calm"),(5,"Bright")] %}
-          <button data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
-          {% endfor %}
-        </div>
-        <div class="mood-dots" aria-label="Mood this week">
-          {% for d in home.mood.week %}
-          <div class="col">
-            <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>
-            <div class="day">{{ d.label }}</div>
-          </div>
-          {% endfor %}
-        </div>
-        <div style="flex:1;min-width:220px;max-width:380px">
-          <input id="mood-note" placeholder="One-line note…" value="{{ home.mood.note }}" maxlength="140">
-        </div>
+    <!-- MOOD -->
+    <section class="card wide w-mood" id="mood">
+      <div class="label"><span>daily</span><span>mood</span><span class="dim">check-in</span></div>
+      <div class="mood-btns" id="mood-btns">
+        {% for score, word in [(1,"Heavy"),(2,"Tired"),(3,"Steady"),(4,"Calm"),(5,"Bright")] %}
+        <button data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
+        {% endfor %}
       </div>
+      <div class="mood-dots" aria-label="Mood this week">
+        {% for d in home.mood.week %}
+        <div class="col">
+          <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>
+          <div class="day">{{ d.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="mood-note"><input id="mood-note" placeholder="One-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
     </section>
   </main>
 </div>
 
 <script>
-  // Small helper: send JSON to the server and get JSON back.
-  // Every quick-add below uses it, then updates just the numbers
-  // on its own card — the page never reloads.
   async function postJSON(url, data) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    });
+    const res = await fetch(url, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
     return res.json();
   }
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("en-US");
 
-  // Water: + / − one 250 ml glass.
   async function water(delta) {
-    const out = await postJSON("/api/home/water", { delta_ml: delta });
+    const out = await postJSON("/api/home/water", {delta_ml: delta});
     $("water-liters").textContent = out.liters;
     $("water-pct").textContent = out.pct + "%";
-    $("water-ring").style.strokeDashoffset = 452 - (452 * out.pct / 100);
+    $("water-ring").style.strokeDashoffset = 930 - (930 * out.pct / 100);
   }
   $("water-plus").addEventListener("click", () => water(250));
   $("water-minus").addEventListener("click", () => water(-250));
 
-  // Food: add a meal's kcal + macros.
   $("food-add").addEventListener("click", async () => {
     const out = await postJSON("/api/home/food", {
       kcal: $("food-kcal-in").value, protein: $("food-protein-in").value,
-      carbs: $("food-carbs-in").value, fat: $("food-fat-in").value,
-    });
+      carbs: $("food-carbs-in").value, fat: $("food-fat-in").value});
     $("food-kcal").textContent = fmt(out.kcal);
     $("food-remaining").textContent = fmt(out.remaining);
     $("food-protein").textContent = out.protein;
@@ -375,48 +411,39 @@
     for (const id of ["food-kcal-in","food-protein-in","food-carbs-in","food-fat-in"]) $(id).value = "";
   });
 
-  // Reading: save book / author / page / total.
   $("book-save").addEventListener("click", async () => {
     const out = await postJSON("/api/home/reading", {
       book: $("book-title").value, author: $("book-author").value,
-      page: $("book-page").value, total_pages: $("book-total").value,
-    });
-    document.querySelector("#reading .hero").innerHTML = out.pct + '<span class="of">%</span>';
+      page: $("book-page").value, total_pages: $("book-total").value});
+    $("books-fraction").innerHTML = out.books_done + '<span class="of">/' + Math.max(7, out.books_done) + '</span>';
     $("reading-bar").style.width = out.pct + "%";
     $("reading-page-label").textContent = out.pct + "% completed" +
       (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "");
-    $("reading-book-label").textContent = out.book
-      ? out.book + (out.author ? " · " + out.author : "") + " · p. " + out.page
-      : "No book yet — add one below.";
-    $("reading-today-label").textContent = out.pages_today + " pages today · " + out.books_done + " finished";
+    $("reading-book-label").textContent = out.book || "Preview Books";
+    $("reading-today-label").textContent = out.book
+      ? "p. " + out.page + " · " + out.pages_today + " pages today" : "books";
   });
 
-  // Body: sleep hours, steps, workout, active minutes.
   $("body-save").addEventListener("click", async () => {
     const out = await postJSON("/api/home/body", {
-      sleep_hours: $("body-sleep-hours").value,
-      steps: $("body-steps-in").value,
-      workout: $("body-workout").value,
-      active_min: $("body-active").value,
-    });
+      sleep_hours: $("body-sleep-hours").value, steps: $("body-steps-in").value,
+      workout: $("body-workout").value, active_min: $("body-active-in").value});
+    $("body-active").textContent = out.active_min + " min";
     $("body-sleep").textContent = out.sleep_label;
     $("body-steps").textContent = fmt(out.steps);
-    $("body-workout-label").textContent = out.workout
-      ? out.workout + (out.active_min ? " · " + out.active_min + " min" : "")
-      : "No workout logged today.";
+    $("body-workout-prefix").textContent = out.workout ? out.workout + " · " : "";
   });
 
-  // Mood: tap a word to check in; the note saves when you leave it.
   let moodScore = {{ home.mood.score }};
   $("mood-btns").addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-score]");
     if (!btn) return;
     moodScore = Number(btn.dataset.score);
     for (const b of $("mood-btns").children) b.classList.toggle("picked", b === btn);
-    await postJSON("/api/home/mood", { score: moodScore, note: $("mood-note").value });
+    await postJSON("/api/home/mood", {score: moodScore, note: $("mood-note").value});
   });
   $("mood-note").addEventListener("change", async () => {
-    await postJSON("/api/home/mood", { score: moodScore, note: $("mood-note").value });
+    await postJSON("/api/home/mood", {score: moodScore, note: $("mood-note").value});
   });
 </script>
 </body>
