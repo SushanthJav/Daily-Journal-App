@@ -1104,24 +1104,18 @@ def home_stats():
             "sleep_label": f"{body['sleep_min'] // 60}h {body['sleep_min'] % 60:02d}m"
             if body["sleep_min"]
             else "—",
-            # Workout ovals: brightness = active minutes that day
-            # (60+ min = full bright). SAMPLE DATA fallback: days
-            # with nothing logged yet show these made-up minutes so
-            # the gradient reads properly; real logging replaces
-            # the sample for that day automatically.
+            # Workout ovals: fill = active minutes that day
+            # (60+ min = full). Real data only — unlogged days
+            # stay empty (v103 removed the sample week).
             "week": [
                 {
                     "label": d.strftime("%a")[0],
-                    "active_min": active_rows.get(
-                        d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
-                    ),
+                    "active_min": active_rows.get(d.isoformat(), 0),
                     "pct": min(
                         100,
                         round(
                             100
-                            * active_rows.get(
-                                d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
-                            )
+                            * active_rows.get(d.isoformat(), 0)
                             / 60
                         ),
                     ),
@@ -1131,15 +1125,11 @@ def home_stats():
                     "level": min(
                         5,
                         (
-                            active_rows.get(
-                                d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
-                            )
+                            active_rows.get(d.isoformat(), 0)
                             + 11
                         )
                         // 12
-                        if active_rows.get(
-                            d.isoformat(), [25, 40, 10, 35, 60, 20, 0][i]
-                        )
+                        if active_rows.get(d.isoformat(), 0)
                         else 0,
                     ),
                     "today": d == today,
@@ -1387,26 +1377,26 @@ def detail():
     """One widget's own page: its numbers, history, and logging."""
     kind = request.path.strip("/")
     home = home_stats()
-    mood_names = {0: "Not checked in", 1: "Heavy", 2: "Tired", 3: "Steady", 4: "Calm", 5: "Bright"}
+    mood_names = {0: "not checked in", 1: "heavy", 2: "tired", 3: "steady", 4: "calm", 5: "bright"}
     pages = {
         "water": dict(
-            title="Water", label1="daily", label2="water", label3="balance",
+            title="water", label1="water", label2="", label3="· today",
             hero=f"{home['water']['liters']}L of 2.5L",
-            sub="Target: 2500 ml · a glass is 250 ml",
+            sub="goal 2.5L · a glass is 250 ml",
             pct=home["water"]["pct"],
-            stats=[(f"{home['water']['pct']}%", "of today's goal"),
-                   (f"{home['water']['ml']} ml", "drunk today")],
+            stats=[(f"{home['water']['pct']}%", "of goal"),
+                   (f"{home['water']['ml']} ml", "today")],
             history=_history("water_days", "ml", 2500, lambda v: f"{v / 1000:.2f} L"),
             quote="", quote_by="",
         ),
         "books": dict(
-            title="Books", label1="books", label2="read", label3="",
+            title="books", label1="books", label2="", label3="· reading",
             hero=f"{home['reading']['pct']}%",
-            sub=(home["reading"]["book"] or "Add your book")
+            sub=(home["reading"]["book"] or "add a book")
             + (f" · p. {home['reading']['page']} of {home['reading']['total_pages']}"
                if home["reading"]["total_pages"] else ""),
             pct=home["reading"]["pct"],
-            stats=[(home["reading"]["books_done"], "books finished"),
+            stats=[(home["reading"]["books_done"], "finished"),
                    (home["reading"]["pages_today"], "pages today"),
                    (max(0, home["reading"]["total_pages"] - home["reading"]["page"]), "pages left")],
             history=[{"label": "Today", "value": f"{home['reading']['pages_today']} pages",
@@ -1414,9 +1404,9 @@ def detail():
             quote=home["reading"]["quote"], quote_by=home["reading"]["quote_by"],
         ),
         "body": dict(
-            title="Workouts", label1="daily", label2="workout", label3="overview",
+            title="workout", label1="workout", label2="", label3="· today",
             hero=f"{home['body']['active_min']} min",
-            sub=home["body"]["workout"] or "No workout logged today",
+            sub=home["body"]["workout"] or "nothing logged yet",
             pct=min(100, round(100 * home["body"]["active_min"] / 60)),
             stats=[(home["body"]["sleep_label"], "sleep"),
                    (f"{home['body']['steps']:,}", "steps"),
@@ -1425,7 +1415,7 @@ def detail():
             quote="", quote_by="",
         ),
         "food": dict(
-            title="Food", label1="daily", label2="food", label3="balance",
+            title="food", label1="food", label2="", label3="· today",
             hero=f"{home['food']['kcal']:,} kcal",
             sub=f"{home['food']['remaining']:,} remaining of 2,000",
             pct=home["food"]["pct"],
@@ -1436,9 +1426,9 @@ def detail():
             quote="", quote_by="",
         ),
         "mood": dict(
-            title="Mood", label1="daily", label2="mood", label3="check-in",
+            title="mood", label1="mood", label2="", label3="· today",
             hero=mood_names[home["mood"]["score"]],
-            sub=home["mood"]["note"] or "How is today feeling?",
+            sub=home["mood"]["note"] or "how is today feeling?",
             pct=home["mood"]["score"] * 20,
             stats=[(mood_names[d["score"]], d["label"]) for d in home["mood"]["week"] if d["today"]],
             history=_history("mood_days", "score", 5, lambda v: mood_names[v]),

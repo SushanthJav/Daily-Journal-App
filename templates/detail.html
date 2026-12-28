@@ -52,6 +52,29 @@
   /* v101: water page bars use the same watery glowing cyan */
   .t-water .bar i,.t-water .hist .track i{background:linear-gradient(90deg,#5fc9f5,#9fe3ff,#e8fbff);box-shadow:0 0 14px rgba(125,215,255,.8)}
   @media (max-width:620px){:root{--pad:22px}.hero{font-size:2.7rem}.hrow{grid-template-columns:76px 1fr 86px}}
+
+  /* v103: same dark surface + accent as the homescreen */
+  :root{--gap:16px;--pad:24px;--radius:24px;--soft:rgba(235,235,245,.6);--faint:rgba(235,235,245,.38)}
+  body{background:#000;color:#f5f5f7}
+  .card{background:#1c1c1e!important;border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.45);backdrop-filter:none}
+  .t-water{--accent:#64d2ff}.t-books{--accent:#30d158}.t-body{--accent:#7d7aff}
+  .t-food{--accent:#ff9f0a}.t-mood{--accent:#bf5af2}
+  .label{font-size:1rem;font-weight:600}
+  .label span{display:inline}
+  .label .dim{color:var(--faint);font-weight:500}
+  .hero{font-weight:600;letter-spacing:-.035em}
+  .bar,.hrow .track{background:rgba(255,255,255,.12)}
+  .bar i,.hrow .track i{background:var(--accent);box-shadow:none!important}
+  .stat span,.hrow .val{color:var(--faint)}
+  button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.10)}
+  button:hover{background:rgba(255,255,255,.16)}
+  input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--soft)}
+  .pills{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
+  .pills a.on{background:rgba(255,255,255,.16)}
+  header{border-bottom-color:rgba(255,255,255,.08)}
+  :focus-visible{outline:2px solid var(--accent,#fff);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -59,13 +82,13 @@
   <header>
     <div class="brand">today<span class="chev">›</span>{{ title }}<span class="when">{{ home.today_label }}</span></div>
     <nav class="pills">
-      <a href="/">Dashboard</a>
-      <a class="{{ 'on' if kind=='water' }}" href="/water">Water</a>
-      <a class="{{ 'on' if kind=='books' }}" href="/books">Books</a>
-      <a href="/journal">Journal</a>
-      <a class="{{ 'on' if kind=='body' }}" href="/body">Workouts</a>
-      <a class="{{ 'on' if kind=='food' }}" href="/food">Food</a>
-      <a class="{{ 'on' if kind=='mood' }}" href="/mood">Mood</a>
+      <a href="/">home</a>
+      <a class="{{ 'on' if kind=='water' }}" href="/water">water</a>
+      <a class="{{ 'on' if kind=='books' }}" href="/books">books</a>
+      <a href="/journal">journal</a>
+      <a class="{{ 'on' if kind=='body' }}" href="/body">workout</a>
+      <a class="{{ 'on' if kind=='food' }}" href="/food">food</a>
+      <a class="{{ 'on' if kind=='mood' }}" href="/mood">mood</a>
     </nav>
   </header>
 
@@ -86,33 +109,33 @@
         <button data-post="/api/home/water" data-body='{"delta_ml":-250}'>− one glass</button>
         <button data-post="/api/home/water" data-body='{"delta_ml":250}'>+ one glass</button>
       {% elif kind == 'books' %}
-        <input id="f-book" placeholder="Book title" value="{{ home.reading.book }}">
+        <input id="f-book" placeholder="book title" value="{{ home.reading.book }}">
         <input id="f-author" placeholder="Author" value="{{ home.reading.author }}">
         <input id="f-page" type="number" min="0" placeholder="Page" value="{{ home.reading.page or '' }}">
         <input id="f-total" type="number" min="0" placeholder="Total pages" value="{{ home.reading.total_pages or '' }}">
-        <button id="save-books">Save book</button>
+        <button id="save-books">save</button>
       {% elif kind == 'body' %}
         <input id="f-sleep" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
         <input id="f-steps" type="number" min="0" placeholder="Steps">
-        <input id="f-workout" placeholder="Workout (arms day…)" value="{{ home.body.workout }}">
+        <input id="f-workout" placeholder="workout (arms day…)" value="{{ home.body.workout }}">
         <input id="f-active" type="number" min="0" placeholder="Active min">
-        <button id="save-body">Save today</button>
+        <button id="save-body">save</button>
       {% elif kind == 'food' %}
         <input id="f-kcal" type="number" min="0" placeholder="kcal">
         <input id="f-protein" type="number" min="0" placeholder="Protein g">
         <input id="f-carbs" type="number" min="0" placeholder="Carbs g">
         <input id="f-fat" type="number" min="0" placeholder="Fat g">
-        <button id="save-food">Add meal</button>
+        <button id="save-food">add</button>
       {% elif kind == 'mood' %}
-        {% for name, score in [('Heavy',1),('Tired',2),('Steady',3),('Calm',4),('Bright',5)] %}
+        {% for name, score in [('heavy',1),('tired',2),('steady',3),('calm',4),('bright',5)] %}
         <button data-post="/api/home/mood" data-body='{"score":{{ score }}}'>{{ name }}</button>
         {% endfor %}
-        <input id="f-note" placeholder="One-line note…" value="{{ home.mood.note }}">
-        <button id="save-mood-note">Save note</button>
+        <input id="f-note" placeholder="one-line note…" value="{{ home.mood.note }}">
+        <button id="save-mood-note">save note</button>
       {% endif %}
     </div>
 
-    <h2>Last 14 days</h2>
+    <h2>last 14 days</h2>
     <div class="hist">
       {% for h in history %}
       <div class="hrow"><span>{{ h.label }}</span>
