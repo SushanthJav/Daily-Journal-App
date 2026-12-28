@@ -400,14 +400,18 @@ strip, and calendar rows clip inside their own box, so
 the full month always fits at wide sizes.
 """
 import calendar as _calendar
+import hashlib
+import hmac
 import os
+import time
 import random
 import re
 import sqlite3
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, jsonify, redirect, render_template, request, url_for
+from flask import (Flask, Response, jsonify, redirect, render_template,
+                   request, session, url_for)
 
 APP_DIR = Path(__file__).parent
 DB_PATH = APP_DIR / "journal.db"
@@ -427,13 +431,138 @@ MAX_JOURNALS = 5
 
 app = Flask(__name__)
 
+# --- v117: login gate + security headers --------------------------------
+# One shared password, set only in the host's settings (Render ->
+# Environment -> JOURNAL_PASSWORD). It is never written in the code and
+# never typed into chat. If JOURNAL_PASSWORD is not set, the gate stays
+# OFF and the app behaves exactly as before — that way shipping this
+# code can never lock Sushanth out before he sets the password, and
+# removing the variable in Render is the instant rollback.
+# SECRET_KEY signs the "you are logged in" cookie; set it on Render too
+# (any long random string). The fallback below is for laptop use only.
+app.secret_key = os.environ.get("SECRET_KEY", "local-dev-only-change-me")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,          # JavaScript cannot read it
+    SESSION_COOKIE_SAMESITE="Lax",         # not sent on cross-site posts
+    SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),  # https only online
+    PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+)
+
+_PUBLIC_ENDPOINTS = {"login", "robots_txt", "static"}
+
+# Simple in-memory throttle: 5 wrong tries from one address locks the
+# login form for 5 minutes. Enough to stop guessing scripts cold.
+_login_fails = {}  # ip -> [fail_count, locked_until_epoch]
+
+
+def _gate_on():
+    return bool(os.environ.get("JOURNAL_PASSWORD", ""))
+
+
+@app.context_processor
+def _inject_gate():
+    # Lets templates show the log-out button only when the gate is on.
+    return {"gate_on": _gate_on()}
+
+
+@app.before_request
+def require_login():
+    """Send everyone to /login first, unless already logged in."""
+    if not _gate_on():
+        return None  # No password set yet: gate off, nothing changes.
+    if request.endpoint in _PUBLIC_ENDPOINTS:
+        return None
+    if session.get("logged_in"):
+        return None
+    # API calls expect JSON, not a login web page: answer 401 so the
+    # page's JavaScript gets a clear signal instead of HTML.
+    if request.path.startswith("/api/"):
+        return jsonify(error="login required"), 401
+    return redirect(url_for("login", next=request.full_path.rstrip("?")))
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    """The one password page. Wrong password: same page, no entry."""
+    if not _gate_on() or session.get("logged_in"):
+        return redirect(url_for("dashboard"))
+    nxt = request.args.get("next", "/")
+    if not nxt.startswith("/") or nxt.startswith("//"):
+        nxt = "/"  # never bounce to some other site after login
+    error = ""
+    if request.method == "POST":
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?")
+        ip = ip.split(",")[0].strip()
+        fails, locked_until = _login_fails.get(ip, [0, 0])
+        if time.time() < locked_until:
+            error = "too many tries — wait a few minutes, then try again"
+        else:
+            given = request.form.get("password", "")
+            # Compare hashes in constant time: the answer never leaks
+            # how much of the password was right by timing.
+            ok = hmac.compare_digest(
+                hashlib.sha256(given.encode()).digest(),
+                hashlib.sha256(
+                    os.environ["JOURNAL_PASSWORD"].encode()).digest(),
+            )
+            if ok:
+                _login_fails.pop(ip, None)
+                session.clear()
+                session["logged_in"] = True
+                session.permanent = True  # stay logged in 30 days
+                return redirect(nxt)
+            fails += 1
+            if fails >= 5:
+                _login_fails[ip] = [0, time.time() + 300]
+                error = "too many tries — wait a few minutes, then try again"
+            else:
+                _login_fails[ip] = [fails, 0]
+                error = "that password didn't match — try again"
+            time.sleep(0.5)  # slow down guessing, barely noticeable once
+    return render_template("login.html", error=error, next=nxt)
+
+
+@app.route("/logout", methods=["POST"])
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Tell search engines: this is a private journal, do not index it."""
+    return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+
 
 @app.after_request
-def no_store_html(response):
-    """Pages are never cached, so a new version shows up on the
-    next load instead of the browser serving a stale copy."""
+def add_security_headers(response):
+    """Pages are never cached, and every reply carries the basic
+    browser safety headers (the Dec 21 VibeDoctor fix, bundled in)."""
     if response.mimetype == "text/html":
         response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=()"
+    )
+    # Content-Security-Policy: only load things from this site, plus
+    # Google Fonts. 'unsafe-inline' stays because the templates carry
+    # their own <style>/<script> blocks and the book's embedded font.
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline'; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' data: https://fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    )
+    if os.environ.get("RENDER"):
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains"
+        )
     return response
 
 
