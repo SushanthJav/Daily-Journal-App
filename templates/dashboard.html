@@ -36,12 +36,15 @@
   .iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);
     display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:1.05rem}
   /* grid exactly like the image: two wide, then wide + two squares */
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);grid-auto-rows:380px;grid-auto-flow:dense}
+  .card.s2x1{grid-column:span 2}.card.s3x1{grid-column:span 3}.card.s4x1{grid-column:span 4}
+  .card.s1x2{grid-row:span 2}.card.s2x2{grid-column:span 2;grid-row:span 2}
+  .card.s3x2{grid-column:span 3;grid-row:span 2}.card.s4x2{grid-column:span 4;grid-row:span 2}
+  .card[hidden]{display:none}
   .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:hidden;
-    min-height:380px;display:flex;flex-direction:column;color:#fff;text-decoration:none;
+    height:100%;display:flex;flex-direction:column;color:#fff;text-decoration:none;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 55px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.5);
     backdrop-filter:blur(14px)}
-  .wide{grid-column:span 2}
   .label{font-size:1.35rem;font-weight:500;line-height:1.22;letter-spacing:-.01em}
   .label span{display:block}
   .label .dim{color:rgba(255,255,255,.55)}
@@ -168,15 +171,64 @@
   .mood-dots .day{font-size:.82rem;color:var(--soft)}
   .mood-note{margin-top:24px;max-width:420px}
 
+
+  /* v93 faces: smaller widgets hide secondary stats, hero stays */
+  .card[data-size^="1x"]{--pad:22px}
+  .card[data-size^="1x"] .hero{font-size:2.7rem}
+  .card[data-size^="1x"] .label{font-size:1.12rem}
+  .card[data-size^="1x"] .week,.card[data-size^="1x"] .water-wave,
+  .card[data-size^="1x"] .books-quote,.card[data-size^="1x"] .preview,
+  .card[data-size^="1x"] .months,.card[data-size^="1x"] .journal-wave,
+  .card[data-size^="1x"] .ovals,.card[data-size^="1x"] .macro,
+  .card[data-size^="1x"] .mood-dots,.card[data-size^="1x"] details,
+  .card[data-size^="1x"] .dock{display:none}
+  .card[data-size^="1x"] .books-left{width:100%;min-width:0}
+  .card[data-size^="1x"] .water-pct{left:auto;right:22px;bottom:22px;font-size:2.4rem}
+  .card[data-size^="1x"] .water-ring{width:240px;height:240px;left:-70px;bottom:-110px}
+  .card[data-size="1x1"] .sub{font-size:.9rem}
+  /* editing: iOS jiggle, gray minus, liquid-glass corner pill */
+  @keyframes jiggle{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
+  .grid.editing .card{animation:jiggle .26s ease-in-out infinite alternate;cursor:grab}
+  .grid.editing .card.dragging{opacity:.55;animation:none}
+  .grid.editing .card.resizing{animation:none;cursor:nwse-resize}
+  .del-btn{position:absolute;top:14px;left:14px;z-index:9;width:34px;height:34px;padding:0;
+    border-radius:50%;background:rgba(120,120,128,.92);border:none;color:#fff;
+    font-size:1.25rem;line-height:1;display:none;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .grid.editing .del-btn{display:flex}
+  .resize-handle{position:absolute;right:6px;bottom:6px;z-index:9;width:48px;height:48px;
+    cursor:nwse-resize;display:none;touch-action:none;
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+  .grid.editing .resize-handle{display:block}
+  .resize-ghost{border:2px dashed rgba(255,255,255,.4);border-radius:var(--radius)}
+  .resize-ghost.s2x1{grid-column:span 2}.resize-ghost.s3x1{grid-column:span 3}
+  .resize-ghost.s4x1{grid-column:span 4}.resize-ghost.s1x2{grid-row:span 2}
+  .resize-ghost.s2x2{grid-column:span 2;grid-row:span 2}
+  .resize-ghost.s3x2{grid-column:span 3;grid-row:span 2}
+  .resize-ghost.s4x2{grid-column:span 4;grid-row:span 2}
+  .tray{display:none;margin-bottom:var(--gap);padding:18px 22px;border-radius:var(--radius);
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px)}
+  .tray.on{display:block}
+  .tray-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .tray h3{font-size:.9rem;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+  .tray-btns{margin-left:auto;display:flex;gap:9px}
+  .tray .chips{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  .tray .chip{padding:9px 17px;border-radius:999px;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.25);cursor:grab;font-size:.95rem}
+  .tray .empty{color:var(--faint);font-size:.92rem}
+  .hint{display:none;color:var(--faint);font-size:.9rem;margin-top:18px;text-align:center}
+  .hint.on{display:block}
+  .edit-tip{color:rgba(255,255,255,.35);font-size:.88rem;margin-top:18px;text-align:center}
+  #customize{white-space:nowrap}
   @media (max-width:1020px){
     .grid{grid-template-columns:1fr 1fr}
-    .wide{grid-column:1/-1}
+    .card.s3x1,.card.s4x1,.card.s3x2,.card.s4x2{grid-column:span 2}
     .search{display:none}
   }
   @media (max-width:620px){
     :root{--gap:16px;--pad:22px;--radius:22px}
-    .grid{grid-template-columns:1fr}
-    .card{min-height:340px}
+    .grid{grid-template-columns:1fr;grid-auto-rows:340px}
+    .card.s2x1,.card.s3x1,.card.s4x1,.card.s2x2,.card.s3x2,.card.s4x2{grid-column:span 1}
     .hero{font-size:3rem}
     .books-left,.books-quote{width:100%}
     .books-quote{padding-top:22px}
@@ -199,15 +251,22 @@
       <a href="#food">Food</a>
     </nav>
     <div class="tools">
+      <button id="customize" type="button">☷&nbsp; Customize</button>
       <div class="search">⌕&nbsp; Search</div>
       <a class="iconbtn" href="#mood" aria-label="Mood check-in">♡</a>
       <a class="iconbtn" href="/journal" aria-label="Open journal">☺</a>
     </div>
   </header>
 
-  <main class="grid">
+  <div class="tray" id="tray">
+    <div class="tray-head"><h3>Widgets — drag onto the home screen, or tap to add</h3>
+      <span class="tray-btns"><button id="default-btn" type="button">Return to default</button>
+      <button id="cancel-btn" type="button">Cancel</button></span></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <main class="grid" id="grid">
     <!-- WATER -->
-    <section class="card wide w-water" id="water">
+    <section class="card s2x1 w-water" id="water" data-card="water" data-name="Water" data-size="2x1">
       <svg class="water-ring" viewBox="0 0 360 360" aria-hidden="true">
         <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="46"/>
         <circle id="water-ring" cx="180" cy="180" r="148" fill="none" stroke="rgba(215,245,255,.92)"
@@ -237,7 +296,7 @@
     </section>
 
     <!-- BOOKS -->
-    <section class="card wide w-books" id="books">
+    <section class="card s2x1 w-books" id="books" data-card="books" data-name="Books" data-size="2x1">
       <div class="row">
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
@@ -269,7 +328,7 @@
     </section>
 
     <!-- JOURNAL (pink wide card) -->
-    <a class="card wide w-journal" href="/journal" aria-label="Open journal">
+    <a class="card s2x1 w-journal" href="/journal" data-card="journal" data-name="Journal" data-size="2x1" aria-label="Open journal">
       <svg class="journal-wave" viewBox="0 0 520 260" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 235 Q90 90 170 165 T340 150 T520 20 L520 260 L0 260 Z" fill="rgba(255,205,235,.34)"/>
         <path d="M0 235 Q90 90 170 165 T340 150 T520 20" fill="none" stroke="rgba(255,225,245,.55)" stroke-width="26" stroke-linecap="round"/>
@@ -290,7 +349,7 @@
     </a>
 
     <!-- WORKOUT -->
-    <section class="card w-workout" id="workout">
+    <section class="card w-workout" id="workout" data-card="workout" data-name="Workout" data-size="1x1">
       <div class="label"><span>daily</span><span>workout</span></div>
       <div class="ovals" aria-label="Sleep this week">
         {% for d in home.body.week %}
@@ -319,7 +378,7 @@
     </section>
 
     <!-- ACTIVITY -->
-    <section class="card w-activity" id="activity">
+    <section class="card w-activity" id="activity" data-card="activity" data-name="Activity" data-size="1x1">
       <div class="label"><span>daily</span><span>activity</span><span class="dim">overview</span></div>
       <div class="row" style="margin-top:64px;align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>Days Streak</span></div>
@@ -334,7 +393,7 @@
     </section>
 
     <!-- FOOD -->
-    <section class="card wide w-food" id="food">
+    <section class="card s2x1 w-food" id="food" data-card="food" data-name="Food" data-size="2x1">
       <div class="label"><span>daily</span><span>food</span><span class="dim">balance</span></div>
       <div class="row" style="margin-top:34px;align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
@@ -359,7 +418,7 @@
     </section>
 
     <!-- MOOD -->
-    <section class="card wide w-mood" id="mood">
+    <section class="card s2x1 w-mood" id="mood" data-card="mood" data-name="Mood" data-size="2x1">
       <div class="label"><span>daily</span><span>mood</span><span class="dim">check-in</span></div>
       <div class="mood-btns" id="mood-btns">
         {% for score, word in [(1,"Heavy"),(2,"Tired"),(3,"Steady"),(4,"Calm"),(5,"Bright")] %}
@@ -377,6 +436,8 @@
       <div class="mood-note"><input id="mood-note" placeholder="One-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
     </section>
   </main>
+  <p class="hint" id="hint">Drag cards to rearrange · − removes a card to the tray · drag the liquid-glass corner to resize · click the background (or Esc) to finish · Cancel undoes this session. Layout is remembered on this device.</p>
+  <p class="edit-tip">Double-click (or long-press) any widget to edit your home screen.</p>
 </div>
 
 <script>
@@ -444,6 +505,243 @@
   });
   $("mood-note").addEventListener("change", async () => {
     await postJSON("/api/home/mood", {score: moodScore, note: $("mood-note").value});
+  });
+
+  /* ---- v93: widget editing, restored from the old dashboard ----
+     Double-click / long-press (or Customize) enters iOS-style edit
+     mode: cards jiggle, gray minus sends a card to the tray, the
+     liquid-glass corner pill drag-resizes (1-4 wide, 1-2 tall,
+     halfway snap, hard 1x1 floor), drag cards to rearrange, tray
+     chips drag/tap back on. Layout persists in localStorage.
+     Background click / Esc finishes keeping changes; Cancel
+     reverts the session; Return to default restores stock. */
+  const grid = $("grid"), tray = $("tray"), chips = $("chips"), hint = $("hint");
+  const SIZES = ["1x1","2x1","3x1","4x1","1x2","2x2","3x2","4x2"];
+  const KEY = "dash-layout-v3";
+  const cards = () => [...grid.querySelectorAll(".card")];
+  const byId = (id) => grid.querySelector('[data-card="' + id + '"]');
+  const DEFAULT_LAYOUT = {
+    order: ["water","books","journal","workout","activity","food","mood"],
+    sizes: {water:"2x1",books:"2x1",journal:"2x1",workout:"1x1",activity:"1x1",food:"2x1",mood:"2x1"},
+    hidden: [],
+  };
+  // minus + corner pill on every card (only visible while editing)
+  for (const c of cards()) {
+    const del = document.createElement("button");
+    del.className = "del-btn"; del.type = "button"; del.textContent = "−";
+    del.setAttribute("aria-label", "Remove " + c.dataset.name + " widget");
+    c.appendChild(del);
+    const h = document.createElement("span");
+    h.className = "resize-handle"; h.title = "Drag to resize";
+    h.innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M 41 9 A 32 32 0 0 1 9 41" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="10" stroke-linecap="round"/></svg>';
+    c.appendChild(h);
+  }
+  function applySize(card, size) {
+    SIZES.forEach(x => card.classList.remove("s" + x));
+    if (size !== "1x1") card.classList.add("s" + size);
+    card.dataset.size = size;
+  }
+  function currentLayout() {
+    return {order: cards().map(c => c.dataset.card),
+      sizes: Object.fromEntries(cards().map(c => [c.dataset.card, c.dataset.size])),
+      hidden: cards().filter(c => c.hidden).map(c => c.dataset.card)};
+  }
+  function saveLayout() {
+    try { localStorage.setItem(KEY, JSON.stringify(currentLayout())); } catch (e) {}
+  }
+  function applyLayout(layout) {
+    (layout.order || []).forEach(id => { const c = byId(id); if (c) grid.appendChild(c); });
+    Object.entries(layout.sizes || {}).forEach(([id, size]) => {
+      const c = byId(id); if (c && SIZES.includes(size)) applySize(c, size);
+    });
+    cards().forEach(c => { c.hidden = (layout.hidden || []).includes(c.dataset.card); });
+  }
+  function loadLayout() {
+    let layout = null;
+    try { layout = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    applyLayout(layout && layout.order ? layout : DEFAULT_LAYOUT);
+  }
+  function renderTray() {
+    chips.innerHTML = "";
+    const hidden = cards().filter(c => c.hidden);
+    if (!hidden.length) {
+      chips.innerHTML = '<span class="empty">Every widget is on your home screen. Remove one with its − button to see it here.</span>';
+      return;
+    }
+    hidden.forEach(c => {
+      const chip = document.createElement("span");
+      chip.className = "chip"; chip.textContent = "+ " + c.dataset.name;
+      chip.draggable = true; chip.dataset.card = c.dataset.card;
+      chip.addEventListener("click", (e) => { e.stopPropagation(); showCard(c.dataset.card, null); });
+      chip.addEventListener("dragstart", (e) => {
+        dragged = c; fromTray = true;
+        e.dataTransfer.setData("text/plain", c.dataset.card);
+      });
+      chips.appendChild(chip);
+    });
+  }
+  function showCard(id, beforeEl) {
+    const c = byId(id); if (!c) return;
+    c.hidden = false;
+    if (beforeEl) grid.insertBefore(c, beforeEl); else grid.appendChild(c);
+    c.draggable = editing;
+    renderTray(); saveLayout();
+  }
+  loadLayout(); renderTray();
+
+  let editing = false, editSnapshot = null, suppressClickUntil = 0;
+  const customize = $("customize");
+  customize.addEventListener("click", (e) => {
+    e.stopPropagation(); editing ? exitEdit() : enterEdit();
+  });
+  function enterEdit() {
+    if (editing) return;
+    editing = true; customize.textContent = "Done";
+    editSnapshot = currentLayout();
+    grid.classList.add("editing"); tray.classList.add("on"); hint.classList.add("on");
+    cards().forEach(c => { c.draggable = true; });
+    renderTray();
+  }
+  function exitEdit() {
+    if (!editing) return;
+    editing = false; customize.innerHTML = "☷&nbsp; Customize";
+    editSnapshot = null;
+    grid.classList.remove("editing"); tray.classList.remove("on"); hint.classList.remove("on");
+    cards().forEach(c => { c.draggable = false; });
+    saveLayout();
+  }
+  $("cancel-btn").addEventListener("click", () => {
+    if (!editing) return;
+    if (editSnapshot) applyLayout(editSnapshot);
+    exitEdit();
+  });
+  $("default-btn").addEventListener("click", () => { applyLayout(DEFAULT_LAYOUT); renderTray(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
+  document.addEventListener("click", (e) => {
+    if (!editing || Date.now() < suppressClickUntil) return;
+    if (e.target.closest(".card") || e.target.closest(".tray") || e.target.closest("header")) return;
+    exitEdit();
+  });
+  const interactive = (e) => e.target.closest("button,input,details,summary,a.dock, .dock a");
+  grid.addEventListener("dblclick", (e) => {
+    if (e.target.closest(".card") && !interactive(e)) { e.preventDefault(); enterEdit(); }
+  });
+  // journal card navigates on click; hold a beat so double-click edits
+  let navTimer = null;
+  grid.addEventListener("click", (e) => {
+    if (editing) {
+      e.preventDefault();
+      const del = e.target.closest(".del-btn");
+      if (del) { del.closest(".card").hidden = true; renderTray(); saveLayout(); }
+      return;
+    }
+    const link = e.target.closest("a.card");
+    if (link && !e.target.closest(".del-btn")) {
+      e.preventDefault(); clearTimeout(navTimer);
+      navTimer = setTimeout(() => { window.location.href = link.getAttribute("href"); }, 280);
+    }
+  });
+  grid.addEventListener("dblclick", () => clearTimeout(navTimer));
+  // long-press to edit (touch)
+  let pressTimer = null, pressStart = null;
+  grid.addEventListener("pointerdown", (e) => {
+    if (editing || !e.target.closest(".card") || interactive(e)) return;
+    pressStart = {x: e.clientX, y: e.clientY};
+    pressTimer = setTimeout(() => { clearTimeout(navTimer); enterEdit(); }, 550);
+  });
+  grid.addEventListener("pointermove", (e) => {
+    if (pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 10) {
+      clearTimeout(pressTimer); pressStart = null;
+    }
+  });
+  ["pointerup","pointercancel"].forEach(ev =>
+    grid.addEventListener(ev, () => { clearTimeout(pressTimer); pressStart = null; }));
+
+  // drag to rearrange (+ tray chips onto grid)
+  let dragged = null, fromTray = false;
+  grid.addEventListener("dragstart", (e) => {
+    if (e.target.closest(".resize-handle")) { e.preventDefault(); return; }
+    dragged = e.target.closest(".card"); fromTray = false;
+    if (dragged) dragged.classList.add("dragging");
+  });
+  grid.addEventListener("dragend", () => {
+    if (dragged) dragged.classList.remove("dragging");
+    dragged = null; fromTray = false; saveLayout();
+  });
+  grid.addEventListener("dragover", (e) => {
+    if (!dragged) return;
+    e.preventDefault();
+    const over = e.target.closest(".card");
+    if (!over || over === dragged) return;
+    const rect = over.getBoundingClientRect();
+    const after = (e.clientY - rect.top) > rect.height / 2 || (e.clientX - rect.left) > rect.width / 2;
+    const ref = after ? over.nextSibling : over;
+    if (fromTray) showCard(dragged.dataset.card, ref);
+    else grid.insertBefore(dragged, ref);
+  });
+  grid.addEventListener("drop", (e) => {
+    e.preventDefault();
+    if (fromTray && dragged) showCard(dragged.dataset.card, null);
+  });
+
+  // liquid-glass corner resize: card floats with the pointer, a
+  // dashed ghost holds its spot, halfway rule settles the size,
+  // hard 1x1 floor and grid-edge ceiling the whole drag.
+  grid.addEventListener("pointerdown", (e) => {
+    const handle = e.target.closest(".resize-handle");
+    if (!handle || !editing) return;
+    e.preventDefault(); e.stopPropagation();
+    const card = handle.closest(".card");
+    const startRect = card.getBoundingClientRect();
+    const gridRect = grid.getBoundingClientRect();
+    const gap = parseFloat(getComputedStyle(grid).columnGap) || 22;
+    const rowH = parseFloat(getComputedStyle(grid).gridAutoRows) || 380;
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    const cellW = (gridRect.width - gap * (cols - 1)) / cols;
+    const maxW = gridRect.width, maxH = rowH * 2 + gap;
+    const ghost = document.createElement("div");
+    ghost.className = "resize-ghost";
+    SIZES.forEach(x => { if (card.classList.contains("s" + x)) ghost.classList.add("s" + x); });
+    grid.insertBefore(ghost, card);
+    card.draggable = false;
+    card.classList.add("resizing");
+    Object.assign(card.style, {position:"fixed",left:startRect.left+"px",top:startRect.top+"px",
+      width:startRect.width+"px",height:startRect.height+"px",zIndex:"60",transition:"none"});
+    let w = startRect.width, h = startRect.height;
+    const settle = () => [
+      Math.max(1, Math.min(cols, Math.round((w + gap) / (cellW + gap)))),
+      Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))))];
+    function onMove(ev) {
+      w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
+      h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
+      card.style.width = w + "px"; card.style.height = h + "px";
+      const [c, r] = settle();
+      card.dataset.size = c + "x" + r;  // face follows live size
+    }
+    function onUp() {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      const [c, r] = settle();
+      const size = c + "x" + r;
+      SIZES.forEach(x => ghost.classList.remove("s" + x));
+      if (size !== "1x1") ghost.classList.add("s" + size);
+      const target = ghost.getBoundingClientRect();
+      card.style.transition = "left .22s cubic-bezier(.22,.9,.3,1),top .22s cubic-bezier(.22,.9,.3,1),width .22s cubic-bezier(.22,.9,.3,1),height .22s cubic-bezier(.22,.9,.3,1)";
+      requestAnimationFrame(() => {
+        card.style.left = target.left + "px"; card.style.top = target.top + "px";
+        card.style.width = target.width + "px"; card.style.height = target.height + "px";
+      });
+      setTimeout(() => {
+        applySize(card, size); ghost.remove();
+        card.classList.remove("resizing");
+        card.style.cssText = "";
+        card.draggable = editing;
+        suppressClickUntil = Date.now() + 200;
+        saveLayout();
+      }, 240);
+    }
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
   });
 </script>
 </body>
