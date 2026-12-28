@@ -808,6 +808,15 @@
   .tray h3{text-transform:none;letter-spacing:0}
   button.flash-ok{background:var(--accent,#30d158)!important;color:#fff!important}
   @media (max-width:620px){:root{--gap:12px;--pad:20px;--radius:20px}}
+
+  /* v104: water week pills lengthened — they stretch to fill the
+     column instead of short stubs floating mid-card. Gap from the
+     amount/goal heading to the pill tops now equals the gap from
+     the day letters down to the - / + one glass buttons
+     (14px both sides), so the spacing rhythm is even. */
+  .week{flex:1;min-height:0;margin-top:14px;align-items:stretch}
+  .week .col{min-height:0}
+  .week .pill{flex:1;height:auto;min-height:26px}
 </style>
 </head>
 <body>
