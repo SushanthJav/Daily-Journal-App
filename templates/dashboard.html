@@ -2036,6 +2036,34 @@
       font-size:.64rem;color:var(--soft);white-space:nowrap;overflow:hidden}
     .grid .w-mood[data-size="1x1"] .mood-dots{display:none!important}
   }
+  @media (max-width:620px){
+    /* v122: food 1-wide stats stack in a column, but the row's
+       inline align-items:flex-end pushed both numbers to the
+       right edge. Left-align number + label with the title. */
+    .grid .w-food[data-size^="1x"] .food-stats{
+      align-items:flex-start!important;justify-content:flex-start}
+    .grid .w-food[data-size^="1x"] .food-stats .bigstat{
+      text-align:left!important;align-self:flex-start}
+    /* v122: books 1x1 — hero + label + start-reading + bar is
+       taller than the space reserved above the anchored pill,
+       so the pill painted over the label/bar. Essentials only
+       at 1x1: hero, label, compact pill; progress line + bar
+       return at taller/wider sizes. */
+    .grid .w-books[data-size="1x1"] .books-progress,
+    .grid .w-books[data-size="1x1"] .bar{display:none!important}
+    .grid .w-books[data-size="1x1"] .hero{font-size:1.9rem}
+    .grid .w-books[data-size="1x1"] .books-left{gap:6px;
+      padding-bottom:58px}
+    .grid .w-books[data-size="1x1"] .preview{height:46px;
+      min-height:46px;padding:6px 10px}
+    .grid .w-books[data-size="1x1"] .preview .covers{display:none}
+    /* audit: 2x1 bar sat under the pill; 2x2 stats ran under
+       the full-width pill. Bar off at 2x1, bottom reserve at
+       2x2 so quote/stats end above the pill. */
+    .grid .w-books[data-size="2x1"] .bar{display:none!important}
+    .grid .w-books[data-size="2x2"] .books-quote{
+      padding-bottom:68px;box-sizing:border-box}
+  }
 </style>
 </head>
 <body>
