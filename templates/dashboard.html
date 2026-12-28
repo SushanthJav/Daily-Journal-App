@@ -885,6 +885,42 @@
     .w-books .label-icon .wicon{width:20px;height:20px}
     .w-books .preview{padding:6px 12px}
   }
+
+  /* v108: books pill spacing equal on short screens.
+     v107 compacted by shrinking the label to 18px; Sushanth
+     wants the label back at 24px with the pill pushed back
+     up so its bottom inset equals its left inset (the card
+     padding). So compact hero/gaps/pill instead of the
+     label: at the shortest row (248px, 200px inside the
+     padding) hero 32 + label 54 + sub 21 + bar 15 + pill
+     42 + gaps 24 = 188px, fits with room to spare and the
+     auto margin pins the pill to the bottom padding.
+     Also: narrow faces stack the row vertically, so the
+     left column never stretched and the pill floated above
+     the bottom padding (1x1 / mobile) — flex:1 stretches
+     it so the pill lands on the bottom padding there too. */
+  .card[data-size="1x1"].w-books .books-left{flex:1;min-height:0}
+  @container (max-width:430px){
+    .w-books .books-left{flex:1;min-height:0}
+  }
+  @media (min-width:761px) and (max-height:760px){
+    .books-left{gap:6px}
+    .w-books .hero{font-size:2rem}
+    .w-books .hero .of{font-size:1.25rem}
+    .w-books .label{font-size:1.5rem;line-height:1.12;
+      padding-left:38px;margin-top:0!important}
+    .w-books .label .dim{font-size:1.32rem}
+    .w-books .label-icon .wicon{width:26px;height:26px}
+    .w-books .sub{font-size:.9rem}
+    .w-books .preview{padding:5px 12px;flex:0 0 auto}
+    .w-books .preview .covers i{width:22px;height:30px}
+    /* 1-row faces: wide/tall hero+label rules outrank the
+       compaction above, so restate at higher specificity */
+    .card[data-size$="x1"].w-books .hero{font-size:2rem}
+    .card[data-size$="x1"].w-books .label{font-size:1.5rem;
+      line-height:1.12;padding-left:38px;margin-top:0!important}
+    .card[data-size="1x1"].w-books .books-left{gap:4px}
+  }
 </style>
 </head>
 <body>
