@@ -1325,6 +1325,99 @@ def home_mood():
     return jsonify({"score": score, "note": note})
 
 
+
+def _history(table, column, goal, fmt):
+    """Last 14 days of one tracker table as label/value/bar rows."""
+    today = date.today()
+    days = [today - timedelta(days=13 - i) for i in range(14)]
+    with get_db() as conn:
+        rows = {
+            r["day"]: r[column]
+            for r in conn.execute(
+                _ph(f"SELECT day, {column} FROM {table} WHERE day >= ?"),
+                (days[0].isoformat(),),
+            ).fetchall()
+        }
+    return [
+        {
+            "label": d.strftime("%a %d"),
+            "value": fmt(rows.get(d.isoformat(), 0)),
+            "pct": min(100, round(100 * rows.get(d.isoformat(), 0) / goal)) if goal else 0,
+        }
+        for d in days
+    ]
+
+
+@app.route("/water", methods=["GET"])
+@app.route("/books", methods=["GET"])
+@app.route("/body", methods=["GET"])
+@app.route("/food", methods=["GET"])
+@app.route("/mood", methods=["GET"])
+def detail():
+    """One widget's own page: its numbers, history, and logging."""
+    kind = request.path.strip("/")
+    home = home_stats()
+    mood_names = {0: "Not checked in", 1: "Heavy", 2: "Tired", 3: "Steady", 4: "Calm", 5: "Bright"}
+    pages = {
+        "water": dict(
+            title="Water", label1="daily", label2="water", label3="balance",
+            hero=f"{home['water']['liters']}L of 2.5L",
+            sub="Target: 2500 ml · a glass is 250 ml",
+            pct=home["water"]["pct"],
+            stats=[(f"{home['water']['pct']}%", "of today's goal"),
+                   (f"{home['water']['ml']} ml", "drunk today")],
+            history=_history("water_days", "ml", 2500, lambda v: f"{v / 1000:.2f} L"),
+            quote="", quote_by="",
+        ),
+        "books": dict(
+            title="Books", label1="books", label2="read", label3="",
+            hero=f"{home['reading']['pct']}%",
+            sub=(home["reading"]["book"] or "Add your book")
+            + (f" · p. {home['reading']['page']} of {home['reading']['total_pages']}"
+               if home["reading"]["total_pages"] else ""),
+            pct=home["reading"]["pct"],
+            stats=[(home["reading"]["books_done"], "books finished"),
+                   (home["reading"]["pages_today"], "pages today"),
+                   (max(0, home["reading"]["total_pages"] - home["reading"]["page"]), "pages left")],
+            history=[{"label": "Today", "value": f"{home['reading']['pages_today']} pages",
+                      "pct": min(100, home["reading"]["pages_today"] * 2)}],
+            quote=home["reading"]["quote"], quote_by=home["reading"]["quote_by"],
+        ),
+        "body": dict(
+            title="Workouts", label1="daily", label2="workout", label3="overview",
+            hero=f"{home['body']['active_min']} min",
+            sub=home["body"]["workout"] or "No workout logged today",
+            pct=min(100, round(100 * home["body"]["active_min"] / 60)),
+            stats=[(home["body"]["sleep_label"], "sleep"),
+                   (f"{home['body']['steps']:,}", "steps"),
+                   (home["body_streak"], "day streak")],
+            history=_history("body_days", "active_min", 60, lambda v: f"{v} min"),
+            quote="", quote_by="",
+        ),
+        "food": dict(
+            title="Food", label1="daily", label2="food", label3="balance",
+            hero=f"{home['food']['kcal']:,} kcal",
+            sub=f"{home['food']['remaining']:,} remaining of 2,000",
+            pct=home["food"]["pct"],
+            stats=[(f"{home['food']['protein']}g", "protein"),
+                   (f"{home['food']['carbs']}g", "carbs"),
+                   (f"{home['food']['fat']}g", "fat")],
+            history=_history("food_days", "kcal", 2000, lambda v: f"{v:,} kcal"),
+            quote="", quote_by="",
+        ),
+        "mood": dict(
+            title="Mood", label1="daily", label2="mood", label3="check-in",
+            hero=mood_names[home["mood"]["score"]],
+            sub=home["mood"]["note"] or "How is today feeling?",
+            pct=home["mood"]["score"] * 20,
+            stats=[(mood_names[d["score"]], d["label"]) for d in home["mood"]["week"] if d["today"]],
+            history=_history("mood_days", "score", 5, lambda v: mood_names[v]),
+            quote="", quote_by="",
+        ),
+    }
+    return render_template("detail.html", kind=kind, home=home, **pages[kind])
+
+
 @app.route("/", methods=["GET"])
 def dashboard():
     """Home page: the wellness dashboard.

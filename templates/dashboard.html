@@ -36,7 +36,7 @@
   .iconbtn{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);
     display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none;font-size:1.05rem}
   /* grid exactly like the image: two wide, then wide + two squares */
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);grid-auto-rows:380px;grid-auto-flow:dense}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);grid-auto-rows:clamp(248px,calc((100dvh - 172px)/2),340px);grid-auto-flow:dense}
   .card.s2x1{grid-column:span 2}.card.s3x1{grid-column:span 3}.card.s4x1{grid-column:span 4}
   .card.s1x2{grid-row:span 2}.card.s2x2{grid-column:span 2;grid-row:span 2}
   .card.s3x2{grid-column:span 3;grid-row:span 2}.card.s4x2{grid-column:span 4;grid-row:span 2}
@@ -251,7 +251,7 @@
   }
   @media (max-width:620px){
     :root{--gap:16px;--pad:22px;--radius:22px}
-    .grid{grid-template-columns:1fr;grid-auto-rows:340px}
+    .grid{grid-template-columns:1fr;grid-auto-rows:300px}
     .card.s2x1,.card.s3x1,.card.s4x1,.card.s2x2,.card.s3x2,.card.s4x2{grid-column:span 1}
     .hero{font-size:3rem}
     .books-left,.books-quote{width:100%}
@@ -425,7 +425,7 @@
     .water-right{width:100%}
     .water-amount,.water-right .sub{text-align:right}
     .water-wave{display:none}
-    .grid{grid-auto-rows:360px}
+    .grid{grid-auto-rows:clamp(248px,calc((100dvh - 172px)/2),340px)}
   }
 
   /* v95b: screenshot fixes */
@@ -567,6 +567,53 @@
     .card[data-size^="3x"] .books-quote,.card[data-size^="4x"] .books-quote{font-size:.85rem}
     .card[data-size^="3x"].w-food .bigstat b,.card[data-size^="4x"].w-food .bigstat b{font-size:2rem}
   }
+
+  /* v98: shorter rows (2 visible without scrolling) — compact
+     faces on short viewports so nothing clips */
+  @media (max-height:4000px){
+    :root{--pad:24px}
+    .hero{font-size:3rem}.hero .of{font-size:1.8rem}
+    .label{font-size:1.18rem}
+    .week{margin-top:20px}.week .pill{height:58px}
+    .water-pct{font-size:2.4rem;bottom:40px;left:96px}
+    .water-ring{width:300px;height:300px;bottom:-128px}
+    .water-btns{margin-top:14px}
+    .preview{margin-top:16px;padding:10px 14px}
+    .books-quote{font-size:1.02rem;padding-top:14px}
+    .ovals{margin-top:22px}.ovals .oval{height:82px}
+    .macro{margin-top:10px}
+    header{padding:14px 4px 12px}
+  }
+  .card[data-href]{cursor:pointer}
+
+  @media (max-height:4000px){
+    .card[data-size^="3x"] .hero,.card[data-size^="4x"] .hero{font-size:3.2rem}
+    .card[data-size^="3x"] .label,.card[data-size^="4x"] .label{font-size:1.25rem}
+    .card[data-size^="3x"] .week .pill,.card[data-size^="4x"] .week .pill{height:52px}
+    .card[data-size^="3x"] .water-amount,.card[data-size^="4x"] .water-amount{font-size:1.7rem}
+    .card[data-size^="3x"] .books-quote,.card[data-size^="4x"] .books-quote{font-size:1.05rem}
+    .card[data-size^="3x"].w-food .bigstat b,.card[data-size^="4x"].w-food .bigstat b{font-size:2.2rem}
+    .week .pill{height:52px}.week{margin-top:16px}
+    .preview{margin-top:12px}
+    .dock a{width:44px;height:44px}
+    .w-food .bigstat b{font-size:2.1rem!important}
+    .w-food .macro{margin-top:8px}
+    .card[data-size$="x1"] details{margin-top:8px}
+    .card[data-size="1x1"] .mood-note{display:none}
+  }
+
+  @media (max-height:4000px){
+    .card[data-size$="x1"].w-food .macro:last-of-type{display:none}
+    .card[data-size="1x1"] .today-dot{display:none}
+  }
+
+  @media (max-height:850px){
+    .dock a{width:40px;height:40px}
+    .card[data-size$="x1"] details{margin-top:4px}
+    .card[data-size$="x1"] .mood-note{display:none}
+    .week .pill{height:46px}
+    .ovals .oval{height:72px}
+  }
 </style>
 </head>
 <body>
@@ -575,16 +622,16 @@
     <div class="brand">today<span class="chev">›</span><span class="where">Dashboard</span><span class="when">{{ home.today_label }}</span></div>
     <nav class="pills">
       <a class="on" href="/">Dashboard</a>
-      <a href="#water">Water</a>
-      <a href="#books">Books</a>
+      <a href="/water">Water</a>
+      <a href="/books">Books</a>
       <a href="/journal">Journal</a>
-      <a href="#workout">Workouts</a>
-      <a href="#food">Food</a>
+      <a href="/body">Workouts</a>
+      <a href="/food">Food</a>
     </nav>
     <div class="tools">
       <button id="customize" type="button"><svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg> Customize</button>
       <div class="search"><svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.8-3.8"/></svg> Search</div>
-      <a class="iconbtn" href="#mood" aria-label="Mood check-in"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></a>
+      <a class="iconbtn" href="/mood" aria-label="Mood check-in"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></a>
       <a class="iconbtn" href="/journal" aria-label="Open journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a>
     </div>
   </header>
@@ -597,7 +644,7 @@
   </div>
   <main class="grid" id="grid">
     <!-- WATER -->
-    <section class="card s2x1 w-water" id="water" data-card="water" data-name="Water" data-size="2x1">
+    <section class="card s2x1 w-water" id="water" data-card="water" data-href="/water" data-name="Water" data-size="2x1">
       <svg class="water-ring" viewBox="0 0 360 360" aria-hidden="true">
         <circle cx="180" cy="180" r="148" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="46"/>
         <circle id="water-ring" cx="180" cy="180" r="148" fill="none" stroke="rgba(215,245,255,.92)"
@@ -627,7 +674,7 @@
     </section>
 
     <!-- BOOKS -->
-    <section class="card s2x1 w-books" id="books" data-card="books" data-name="Books" data-size="2x1">
+    <section class="card s2x1 w-books" id="books" data-card="books" data-href="/books" data-name="Books" data-size="2x1">
       <div class="row">
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
@@ -689,7 +736,7 @@
     </a>
 
     <!-- WORKOUT -->
-    <section class="card w-workout" id="workout" data-card="workout" data-name="Workout" data-size="1x1">
+    <section class="card w-workout" id="workout" data-card="workout" data-href="/body" data-name="Workout" data-size="1x1">
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span>daily</span><span>workout</span></div>
       <div class="ovals" aria-label="Sleep this week">
         {% for d in home.body.week %}
@@ -718,7 +765,7 @@
     </section>
 
     <!-- ACTIVITY -->
-    <section class="card w-activity" id="activity" data-card="activity" data-name="Activity" data-size="1x1">
+    <section class="card w-activity" id="activity" data-card="activity" data-href="/body" data-name="Activity" data-size="1x1">
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>daily</span><span>activity</span><span class="dim">overview</span></div>
       <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>Days Streak</span></div>
@@ -733,7 +780,7 @@
     </section>
 
     <!-- FOOD -->
-    <section class="card s2x1 w-food" id="food" data-card="food" data-name="Food" data-size="2x1">
+    <section class="card s2x1 w-food" id="food" data-card="food" data-href="/food" data-name="Food" data-size="2x1">
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v4M10 3v4M8 3v9"/><path d="M17 3c-1.7 1.8-2.5 4.2-2.5 7 0 2 .8 3 2.5 3v8"/></svg></span><span>daily</span><span>food</span><span class="dim">balance</span></div>
       <div class="row food-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
@@ -758,7 +805,7 @@
     </section>
 
     <!-- MOOD -->
-    <section class="card s2x1 w-mood" id="mood" data-card="mood" data-name="Mood" data-size="2x1">
+    <section class="card s2x1 w-mood" id="mood" data-card="mood" data-href="/mood" data-name="Mood" data-size="2x1">
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span>daily</span><span>mood</span><span class="dim">check-in</span></div>
       {% if home.mood.score == 0 %}<p class="sub empty-line" id="mood-empty">Check in — how is today feeling?</p>{% endif %}
       <div class="mood-btns" id="mood-btns">
@@ -985,6 +1032,11 @@
     exitEdit();
   });
   const interactive = (e) => e.target.closest("button,input,details,summary,a.dock, .dock a");
+  document.addEventListener("click", (e) => {
+    document.querySelectorAll("details[open]").forEach((d) => {
+      if (!d.closest(".card")?.contains(e.target)) d.open = false;
+    });
+  });
   grid.addEventListener("dblclick", (e) => {
     if (e.target.closest(".card") && !interactive(e)) { e.preventDefault(); enterEdit(); }
   });
@@ -1001,6 +1053,13 @@
     if (link && !e.target.closest(".del-btn")) {
       e.preventDefault(); clearTimeout(navTimer);
       navTimer = setTimeout(() => { window.location.href = link.getAttribute("href"); }, 280);
+      return;
+    }
+    // empty space on a widget opens its page (buttons/inputs/forms don't)
+    const card = e.target.closest(".card[data-href]");
+    if (card && !interactive(e) && !e.target.closest(".del-btn,.resize-handle")) {
+      clearTimeout(navTimer);
+      navTimer = setTimeout(() => { window.location.href = card.dataset.href; }, 280);
     }
   });
   grid.addEventListener("dblclick", () => clearTimeout(navTimer));
