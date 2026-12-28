@@ -1465,6 +1465,120 @@
     .w-books .preview{height:58px;line-height:1.2}
     .w-workout .workout-stats{margin-top:auto}
   }
+
+  /* v119: phone faces = essentials only, per size. Sushanth's real
+     iPhone showed secondary info clipping/intersecting at 1-wide
+     shapes — remove it, scale type with card width (cqw), and
+     guarantee nothing crosses the card padding box. */
+  @media (max-width:620px){
+    .grid .card{container-type:inline-size}
+    .grid .label{font-size:min(1.05rem,7.5cqw);line-height:1.2}
+    .grid .hero{font-size:min(2.2rem,15cqw)}
+    .grid .hero .of{font-size:min(1.3rem,9cqw)}
+    .grid .sub{font-size:.85rem}
+    .grid .card-inner{gap:8px}
+    /* 1-wide: dim sublabels and secondary blocks go */
+    .grid .card[data-size^="1x"] .label .dim{display:none}
+    .grid .card[data-size^="1x"] .more,
+    .grid .card[data-size^="1x"] .more-tall,
+    .grid .card[data-size^="1x"] .more-inline{display:none!important}
+    /* WATER: 1x1 = label + amount + buttons only, no ring */
+    .grid .w-water[data-size="1x1"] .water-ring,
+    .grid .w-water[data-size="1x1"] .water-pct,
+    .grid .w-water[data-size="1x1"] #water-sub{display:none}
+    .grid .w-water .water-amount{font-size:min(1.3rem,9.5cqw);white-space:nowrap}
+    .grid .w-water[data-size="1x1"] .water-right{margin-top:44px}
+    .grid .w-water[data-size="1x2"]{--ring:min(132px,46cqw)}
+    .grid .w-water[data-size^="2x"] .week{display:flex;gap:12px}
+    .grid .w-water[data-size^="2x"] .week .pill{height:64px;width:14px}
+    /* JOURNAL: 1-wide drops graph + month ticks, CTA fits */
+    .grid .w-journal[data-size^="1x"] .journal-graph,
+    .grid .w-journal[data-size^="1x"] .months{display:none}
+    .grid .w-journal .jp-cta{font-size:.85rem;padding:8px 13px;max-width:100%}
+    .grid .w-journal .jp-title{white-space:normal}
+    .grid .w-journal[data-size="1x1"] .journal-preview{display:none}
+    /* BOOKS: quote clamped, attribution off at 1-wide, pill fits */
+    .grid .w-books[data-size^="1x"] .books-quote .by{display:none}
+    .grid .w-books .qtext{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+    .grid .w-books[data-size="1x1"] .books-quote{display:none}
+    .grid .w-books .preview{height:auto;min-height:54px}
+    /* WORKOUT 1x1: label, ovals, one stats row */
+    .grid .w-workout[data-size="1x1"] .ovals{flex:0 0 46px}
+    .grid .w-workout .bigstat b{font-size:min(1.3rem,9cqw)}
+    /* ACTIVITY: stats stack clean at 1-wide, no dock/week strip */
+    .grid .w-activity[data-size^="1x"] .activity-stats{grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+    .grid .w-activity .bigstat b{font-size:min(1.35rem,9.5cqw);white-space:nowrap}
+    .grid .w-activity .bigstat span{font-size:.78rem}
+    /* FOOD: 1-wide = kcal + remaining + log; macros at 2-wide */
+    .grid .w-food[data-size^="1x"] .macro{display:none}
+    .grid .w-food .bigstat b{font-size:min(1.7rem,11cqw)}
+    /* MOOD: 1-wide = label + buttons; dots/note at 2-wide */
+    .grid .w-mood[data-size^="1x"] .mood-dots,
+    .grid .w-mood[data-size^="1x"] .mood-note{display:none}
+    .grid .w-mood .mood-btns button{padding:8px 13px;font-size:.9rem}
+    /* dock never covers the last card */
+    body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  }
+
+  @media (max-width:620px){
+    /* closed log forms never paint outside their card */
+    .grid details:not([open]) .fields{display:none!important}
+    .grid .w-mood[data-size="1x1"] .mood-btns{gap:5px;margin-top:8px}
+    .grid .w-mood[data-size="1x1"] .mood-btns button{padding:6px 10px;font-size:.82rem;min-height:36px}
+    .grid .w-books[data-size="1x2"] .qtext{-webkit-line-clamp:3}
+    .grid .w-activity[data-size="1x2"] .activity-stats{grid-template-columns:1fr;gap:14px}
+    /* journal wide-short: hero + streak + CTA only */
+    .grid .w-journal[data-size="2x1"] .months,
+    .grid .w-journal[data-size="2x1"] .journal-graph,
+    .grid .w-journal[data-size="2x1"] .jp-excerpt,
+    .grid .w-journal[data-size="2x1"] .jp-title{display:none}
+    .grid .w-journal[data-size="2x1"] .journal-preview{margin-top:10px}
+  }
+
+  @media (max-width:620px){
+    .grid .w-mood[data-size="1x1"] .mood-btns{display:grid;grid-template-columns:1fr 1fr}
+    .grid .w-books .books-quote{min-height:0}
+    .grid .w-books[data-size="1x2"] .hero{font-size:1.7rem}
+    .grid .w-journal[data-size="2x1"] .hero{font-size:1.9rem}
+    .grid .w-books[data-size="2x1"] .books-quote{display:none}
+    .grid .w-books[data-size="2x1"] .books-left{width:100%}
+    .grid .card[data-size$="x1"] .label .dim{display:none}
+    .grid .w-workout[data-size="2x1"] .ovals{flex-basis:40px}
+    .grid .w-workout[data-size="2x1"] .oval{height:30px;min-height:30px}
+  }
+
+  @media (max-width:620px){
+    .grid .w-mood[data-size="1x1"] .mood-btns button{min-height:32px;font-size:.78rem;padding:5px 8px}
+    .grid .w-food[data-size="2x1"] .macro{display:none}
+    .grid .w-workout[data-size$="x1"] details{display:none}
+  }
+
+  @media (max-width:620px){
+    .grid .w-mood[data-size="2x1"] .mood-dots,
+    .grid .w-mood[data-size="2x1"] .mood-note{display:none}
+    .grid .card[data-size="1x1"] .label{display:flex;align-items:center;gap:7px}
+    .grid .w-water #water-plus{font-size:.76rem;padding:8px 9px}
+    .grid .w-workout[data-size="1x1"] .ovals{flex-basis:38px}
+    .grid .w-workout[data-size="1x1"] .oval{height:30px;min-height:30px}
+    .grid .w-activity .bigstat b{font-size:min(1.35rem,8.5cqw)}
+  }
+
+  @media (max-width:620px){
+    .grid .w-mood[data-size="1x1"] .mood-btns{gap:4px;margin-top:4px}
+    .grid .w-mood[data-size="1x1"] .mood-btns button{min-height:30px}
+    .grid .w-workout[data-size="1x1"] .ovals{flex-basis:32px}
+    .grid .w-workout[data-size="1x1"] .oval{height:24px;min-height:24px}
+    .grid .w-activity[data-size="1x2"] .bigstat{min-width:0}
+    .grid .w-activity[data-size="1x2"] .bigstat b{font-size:min(1.2rem,7.5cqw)}
+  }
+
+  @media (max-width:620px){
+    .grid .w-journal .journal-graph{height:26px;bottom:102px}
+    .grid .w-books[data-size^="1x"] .books-quote .by{display:none!important}
+    .grid .w-books[data-size^="1x"] .qtext{-webkit-line-clamp:2}
+    .grid .w-water .water-pct{left:calc(var(--ring) * .5)}
+    .grid .w-water .water-btns{z-index:4}
+  }
 </style>
 </head>
 <body>
