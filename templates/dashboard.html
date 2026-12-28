@@ -3,1366 +3,421 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daily Journal — Home</title>
+<title>Today</title>
 <style>
+  /* ---------------------------------------------------------------
+     The homescreen: one widget per thing you track. Every widget
+     is its own glassy gradient card in its own color (like the
+     reference image), but the spacing is the same everywhere:
+     one gap, one padding, one corner radius, set once here and
+     reused by every card. Change a number here and the whole
+     screen changes together — that is what keeps it uniform.
+     --------------------------------------------------------------- */
   :root {
-    --bg: #111114;
-    --panel: #1b1b1f;
-    --line: #2c2c32;
-    --ink: #f2f2f4;
-    --ink-dim: #a7a7b0;
-    --gap: 14px;
-    --row: 168px;
+    --gap: 18px;          /* space between every card */
+    --pad: 24px;          /* space inside every card */
+    --radius: 24px;       /* corner curve of every card */
+    --ink: #ffffff;
+    --ink-soft: rgba(255, 255, 255, 0.72);
+    --ink-faint: rgba(255, 255, 255, 0.45);
+    --track: rgba(255, 255, 255, 0.22);
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
-    min-height: 100vh; padding: 0 1.2rem 2.4rem;
+    background: #0a0a0c;
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    padding: var(--gap);
   }
-  header.top {
-    display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
-    max-width: 1180px; margin: 0 auto; padding: 1.1rem 0 0.2rem;
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--gap); flex-wrap: wrap; padding: 6px 2px var(--gap);
   }
-  .brand { font-size: 1.25rem; font-weight: 600; letter-spacing: 0.02em; }
-  .brand span { color: #ffb45e; }
-  nav.tabs { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-left: auto; }
-  nav.tabs a, nav.tabs span {
-    padding: 0.38rem 0.95rem; border-radius: 999px; font-size: 0.92rem;
-    color: var(--ink-dim); text-decoration: none;
-    border: 1px solid var(--line);
-    background: var(--panel);
+  header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.02em; }
+  header h1 span { color: var(--ink-faint); font-weight: 400; font-size: 1.1rem; }
+  .pills {
+    display: flex; gap: 4px; flex-wrap: wrap;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 999px; padding: 4px;
   }
-  nav.tabs a.active {
-    color: #2a1806; font-weight: 600;
-    background: linear-gradient(135deg, #ffc46b, #ff9a3d);
-    border-color: transparent;
-  }
-  nav.tabs a:hover { color: var(--ink); }
-  nav.tabs span.soon { opacity: 0.45; cursor: default; }
-
-  /* Widget tray: only visible in edit mode. Drag a chip onto the
-     grid (or tap it) to add that widget to the home screen. */
-  .tray {
-    max-width: 1180px; margin: 1rem auto 0; padding: 0.8rem 1rem;
-    border: 1px dashed var(--line); border-radius: 12px; background: var(--panel);
-    display: none;
-  }
-  .tray.on { display: block; }
-  .tray h3 { margin: 0 0 0.55rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
-  .tray .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-  .chip {
-    padding: 0.4rem 0.85rem; border-radius: 8px; font-size: 0.9rem;
-    background: #26262c; border: 1px solid var(--line); color: var(--ink);
-    cursor: grab; user-select: none;
-  }
-  .chip:hover { border-color: #4a4a54; }
-  .tray .empty { color: var(--ink-dim); font-size: 0.9rem; }
-
-  /* Bento grid: cards span grid units (rectangles and squares
-     only) and dense packing keeps every edge flush. */
-  .grid {
-    display: grid; max-width: 1180px; margin: 1.1rem auto 0;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: var(--row);
-    grid-auto-flow: dense;
-    gap: var(--gap);
-  }
+  .pills a { color: var(--ink-soft); text-decoration: none; font-size: 0.92rem; padding: 7px 16px; border-radius: 999px; }
+  .pills a.on { background: rgba(255,255,255,0.16); color: #fff; }
+  .pills a:hover { color: #fff; }
+  .date { color: var(--ink-soft); font-size: 0.98rem; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gap); }
   .card {
-    position: relative; border-radius: 16px; padding: 1rem 1.1rem;
-    overflow: hidden; text-decoration: none; color: #fff7e8;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    border-radius: var(--radius); padding: var(--pad);
+    position: relative; overflow: hidden; min-height: 300px;
     display: flex; flex-direction: column;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.22),
+                inset 0 0 42px rgba(255,255,255,0.14),
+                0 18px 40px rgba(0,0,0,0.45);
   }
-  .card[hidden] { display: none; }
-  /* Journal widgets keep the amber glass theme — flatter now,
-     less glow. Future modules (water, training...) get their
-     own look; the page around them stays plain. */
-  .card.journal::after {
-    content: ""; position: absolute; inset: 6px; border-radius: 11px;
-    border: 1px dashed rgba(255, 238, 205, 0.35); pointer-events: none;
-  }
-  .card.amber { background: linear-gradient(150deg, #e89b3c, #c96f14); }
-  .card.gold  { background: linear-gradient(150deg, #edb84e, #d98e1d); }
-  .card.terra { background: linear-gradient(150deg, #e07a52, #bc4f30); }
-  .card.brown { background: linear-gradient(150deg, #96602e, #6e3f16); }
-  .card.deep  { background: linear-gradient(150deg, #54351c, #33200f); }
-  .s2x1 { grid-column: span 2; } .s3x1 { grid-column: span 3; } .s4x1 { grid-column: span 4; }
-  .s1x2 { grid-row: span 2; }
-  .s2x2 { grid-column: span 2; grid-row: span 2; }
-  .s3x2 { grid-column: span 3; grid-row: span 2; }
-  .s4x2 { grid-column: span 4; grid-row: span 2; }
-  .card h2 { margin: 0 0 0.2rem; font-size: 0.95rem; font-weight: 550; letter-spacing: 0.02em; opacity: 0.95; }
-  .big { font-size: 2.5rem; font-weight: 300; line-height: 1.05; }
-  .big b { font-weight: 650; }
-  .sub { color: rgba(255, 246, 230, 0.8); font-size: 0.92rem; }
+  .wide { grid-column: span 2; }
+  .full { grid-column: 1 / -1; min-height: 0; }
+  /* Each widget's own color world, from the reference image. */
+  .w-journal { background: radial-gradient(120% 140% at 85% 0%, #e8a33d 0%, #9a5a17 42%, #4a2c0d 100%); }
+  .w-water   { background: linear-gradient(160deg, #2b4c9b 0%, #1d6fb8 55%, #2ea3b8 100%); }
+  .w-reading { background: radial-gradient(110% 130% at 12% 8%, rgba(150,220,170,0.55) 0%, rgba(20,60,40,0) 55%), radial-gradient(90% 110% at 95% 100%, rgba(60,180,110,0.4) 0%, rgba(0,0,0,0) 60%), linear-gradient(150deg, #12291c, #060d09); }
+  .w-food    { background: radial-gradient(120% 140% at 88% 0%, #f0a832 0%, #b06a12 48%, #5c3408 100%); }
+  .w-body    { background: linear-gradient(165deg, #e2549e 0%, #b83a8c 45%, #6d2a7a 100%); }
+  .w-mood    { background: linear-gradient(100deg, #2a2350 0%, #463a7d 55%, #6a4a8c 100%); }
+  .label { font-size: 1.25rem; font-weight: 600; line-height: 1.18; }
+  .label small { display: block; color: var(--ink-soft); font-weight: 400; }
+  .hero { font-size: 3.4rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1.02; }
+  .hero .of { color: var(--ink-faint); font-size: 1.9rem; font-weight: 450; }
+  .sub { color: var(--ink-soft); font-size: 0.98rem; }
   .spacer { flex: 1; }
-  .bar { height: 7px; border-radius: 99px; background: rgba(40, 20, 4, 0.35); overflow: hidden; margin-top: 0.55rem; }
-  .bar i { display: block; height: 100%; border-radius: 99px; background: #fff3d6; }
-  .ring-wrap { display: flex; align-items: center; gap: 1rem; }
-  /* Small (1x1) streak card: shrink the ring so nothing clips */
-  .card[data-card="streak"][data-size="1x1"] .ring { width: 62px; height: 62px; }
-  .card[data-card="streak"][data-size="1x1"] .big { font-size: 1.7rem; }
-  .card[data-card="streak"][data-size="1x1"] .ring-wrap { gap: 0.6rem; }
-  /* Smallest size (1x1): compact content so nothing spills */
-  .card[data-card="today"][data-size="1x1"] .today-preview { display: none; }
-  .card[data-card="today"][data-size="1x1"] .btn { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
-  .card[data-card="quote"][data-size="1x1"] .quote-text {
-    font-size: 0.95rem; line-height: 1.35;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .card[data-card="quote"][data-size="1x1"] .btn { display: none; }
-  .card[data-card="entries"][data-size="1x1"] .big { font-size: 1.9rem; }
-  .card[data-size="1x1"] h2 { font-size: 0.88rem; }
-
-  /* Detail tiers: bigger widgets show more, smaller show less.
-     .d-md appears at medium sizes and up, .d-lg at large sizes.
-     They fade/slide (max-height + opacity) so resizing never
-     pops or overlaps text. */
-  .d-md, .d-lg {
-    max-height: 0; opacity: 0; overflow: hidden;
-    transform: translateY(4px);
-    transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease, margin 0.3s ease;
-    margin-top: 0;
-  }
-  .card[data-size="2x1"] .d-md, .card[data-size="3x1"] .d-md,
-  .card[data-size="4x1"] .d-md, .card[data-size="1x2"] .d-md,
-  .card[data-size="2x2"] .d-md, .card[data-size="3x2"] .d-md,
-  .card[data-size="4x2"] .d-md {
-    max-height: 90px; opacity: 1; transform: none; margin-top: 0.4rem;
-  }
-  .card[data-size="3x1"] .d-lg, .card[data-size="4x1"] .d-lg,
-  .card[data-size="2x2"] .d-lg, .card[data-size="3x2"] .d-lg,
-  .card[data-size="4x2"] .d-lg {
-    max-height: 120px; opacity: 1; transform: none; margin-top: 0.4rem;
-  }
-  .card .big { transition: font-size 0.25s ease; }
-  .week-dots { display: flex; gap: 6px; align-items: center; }
-  .week-dots i {
-    width: 12px; height: 12px; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22); flex: none;
-  }
-  .week-dots i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
-  .week-dots span { font-size: 0.8rem; opacity: 0.85; margin-left: 0.3rem; }
-  .card[data-card="quote"][data-size="2x2"] .quote-text,
-  .card[data-card="quote"][data-size="3x2"] .quote-text,
-  .card[data-card="quote"][data-size="4x2"] .quote-text,
-  .card[data-card="quote"][data-size="3x1"] .quote-text,
-  .card[data-card="quote"][data-size="4x1"] .quote-text { font-size: 1.3rem; }
-
-  /* Extra-large tier (3x2 / 4x2): fill the space — bigger
-     type, bigger ring, extra content blocks. */
-  .d-xl {
-    max-height: 0; opacity: 0; overflow: hidden;
-    transform: translateY(4px);
-    transition: max-height 0.3s ease, opacity 0.25s ease, transform 0.3s ease, margin 0.3s ease;
-    margin-top: 0;
-  }
-  .card[data-size="3x2"] .d-xl, .card[data-size="4x2"] .d-xl {
-    max-height: 160px; opacity: 1; transform: none; margin-top: 0.5rem;
-  }
-  .card[data-size="2x2"] .big { font-size: 3.2rem; }
-  .card[data-size="3x2"] .big, .card[data-size="4x2"] .big { font-size: 4rem; }
-  .card[data-size="3x1"] .big, .card[data-size="4x1"] .big { font-size: 3rem; }
-  .card .ring { transition: width 0.3s ease, height 0.3s ease; }
-  .card[data-size="2x2"] .ring { width: 150px; height: 150px; }
-  .card[data-size="3x2"] .ring, .card[data-size="4x2"] .ring { width: 176px; height: 176px; }
-  .card[data-size="3x2"] .ring-wrap, .card[data-size="4x2"] .ring-wrap {
-    gap: 2rem; justify-content: center;
-  }
-  .card[data-size="3x2"] h2, .card[data-size="4x2"] h2 { font-size: 1.15rem; }
-  .card[data-size="3x2"] .sub, .card[data-size="4x2"] .sub { font-size: 1rem; }
-  .card[data-card="today"][data-size="2x2"] .today-preview,
-  .card[data-card="today"][data-size="3x2"] .today-preview,
-  .card[data-card="today"][data-size="4x2"] .today-preview { font-size: 1.25rem; }
-  .strip14 { display: flex; gap: 5px; align-items: center; }
-  .strip14 i {
-    width: 14px; height: 14px; border-radius: 4px; flex: none;
-    background: rgba(255, 255, 255, 0.2);
-  }
-  .strip14 i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
-  .strip14 span { font-size: 0.82rem; opacity: 0.85; margin-left: 0.3rem; }
-  .week-bars { display: flex; gap: 8px; align-items: flex-end; height: 64px; }
-  .week-bars .wb { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .week-bars .wb i {
-    display: block; width: 100%; border-radius: 6px 6px 0 0;
-    background: linear-gradient(180deg, #fff3e0, rgba(255, 243, 224, 0.45));
-    min-height: 4px;
-  }
-  .week-bars .wb span { font-size: 0.72rem; opacity: 0.85; }
-  .dots-letters { display: flex; gap: 6px; }
-  .dots-letters .dl { display: flex; flex-direction: column; align-items: center; gap: 3px; }
-  .dots-letters .dl i {
-    width: 16px; height: 16px; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.22);
-  }
-  .dots-letters .dl i.on { background: #fff3e0; box-shadow: 0 0 8px rgba(255, 220, 160, 0.8); }
-  .dots-letters .dl span { font-size: 0.7rem; opacity: 0.8; }
-
-  /* v62: the biggest cards use their full width — two-column
-     inner layouts and larger details, so nothing huddles in
-     one corner with empty space beside it. */
-  .card[data-size="3x2"], .card[data-size="4x2"] { padding: 1.5rem 1.7rem; }
-  .card[data-size="3x2"] .big, .card[data-size="4x2"] .big { font-size: 4.4rem; }
-  .card[data-size="3x2"] .week-dots i, .card[data-size="4x2"] .week-dots i { width: 16px; height: 16px; }
-  .card[data-size="3x2"] .strip14 i, .card[data-size="4x2"] .strip14 i { width: 19px; height: 19px; }
-  .card[data-size="3x2"] .bar, .card[data-size="4x2"] .bar { height: 13px; }
-  .card[data-size="3x2"] .week-bars, .card[data-size="4x2"] .week-bars { height: 92px; }
-  .card[data-size="3x2"] .btn, .card[data-size="4x2"] .btn { font-size: 1.05rem; padding: 0.6rem 1.3rem; }
-  .card[data-card="quote"][data-size="3x2"] .quote-text,
-  .card[data-card="quote"][data-size="4x2"] .quote-text { font-size: 1.65rem; line-height: 1.45; }
-
-  /* Mini month calendar on the streak card */
-  .mini-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 340px; }
-  .mini-cal .mc-head { font-size: 0.68rem; opacity: 0.75; text-align: center; }
-  .mini-cal .mc-day {
-    aspect-ratio: 1; border-radius: 7px; display: flex;
-    align-items: center; justify-content: center;
-    font-size: 0.78rem; background: rgba(255, 255, 255, 0.13);
-  }
-  .mini-cal .mc-day.written {
-    background: #fff3e0; color: #7a3b00; font-weight: 700;
-    box-shadow: 0 0 7px rgba(255, 220, 160, 0.75);
-  }
-  .mini-cal .mc-day.today { box-shadow: inset 0 0 0 2px #fff3e0; }
-  .mini-cal .mc-day.blank { background: transparent; }
-  .card[data-size="3x2"] .mini-cal, .card[data-size="4x2"] .mini-cal { max-width: 420px; gap: 5px; }
-  .card[data-size="3x2"] .mini-cal .mc-day, .card[data-size="4x2"] .mini-cal .mc-day { font-size: 0.9rem; }
-  .strip30 { display: grid; grid-template-columns: repeat(15, 1fr); gap: 4px; max-width: 420px; }
-  .strip30 i { aspect-ratio: 1; border-radius: 4px; background: rgba(255, 255, 255, 0.2); }
-  .strip30 i.on { background: #fff3e0; box-shadow: 0 0 7px rgba(255, 220, 160, 0.8); }
-
-  /* v64: no overlaps, no hollow middles. Detail blocks get
-     roomier caps, the streak calendar flexes to the space
-     it is given, and tall cards distribute their content. */
-  .card[data-size="2x1"] .d-md, .card[data-size="3x1"] .d-md,
-  .card[data-size="4x1"] .d-md, .card[data-size="1x2"] .d-md,
-  .card[data-size="2x2"] .d-md, .card[data-size="3x2"] .d-md,
-  .card[data-size="4x2"] .d-md { max-height: 200px; }
-  .card[data-size="3x1"] .d-lg, .card[data-size="4x1"] .d-lg,
-  .card[data-size="2x2"] .d-lg, .card[data-size="3x2"] .d-lg,
-  .card[data-size="4x2"] .d-lg { max-height: 400px; }
-  .card[data-size="3x2"] .d-xl, .card[data-size="4x2"] .d-xl { max-height: 300px; }
-
-  /* Calendar fills its block instead of overflowing it */
-  .card[data-card="streak"] .d-lg { display: flex; flex-direction: column; }
-  .mini-cal { flex: 1; min-height: 0; grid-auto-rows: 1fr; width: 100%; }
-  .mini-cal .mc-day { aspect-ratio: auto; min-height: 0; }
-  .card[data-card="streak"][data-size="2x2"] .ring { width: 104px; height: 104px; }
-  .card[data-card="streak"][data-size="2x2"] .d-lg { flex: 1; min-height: 0; }
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    align-content: stretch; row-gap: 0.45rem;
-  }
-  .card[data-card="streak"][data-size="3x2"] .d-lg,
-  .card[data-card="streak"][data-size="4x2"] .d-lg { min-height: 0; }
-  .card[data-card="streak"][data-size="3x2"] .d-lg.sub,
-  .card[data-card="streak"][data-size="4x2"] .d-lg.sub { display: none; }
-  .strip30 { grid-template-columns: repeat(30, 1fr); max-width: none; }
-  .strip30 i { aspect-ratio: auto; height: 16px; }
-
-  /* Tall today's-entry: preview centered, details fill */
-  .card[data-card="today"][data-size="1x2"] .today-preview,
-  .card[data-card="today"][data-size="2x2"] .today-preview { margin: auto 0; font-size: 1.3rem; }
-  .card[data-card="today"][data-size="1x2"] .spacer,
-  .card[data-card="today"][data-size="2x2"] .spacer { display: none; }
-  .card[data-card="today"][data-size="1x2"] .btn { align-self: stretch; text-align: center; }
-
-  /* v65: explicit placement everywhere on big cards — no
-     auto-placement collisions, no compressed rows. */
-  /* Streak 3x2/4x2: every block gets its own row */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    row-gap: 0.5rem;
-  }
-  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
-  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) { grid-row: 2; }
-  .card[data-card="streak"][data-size="3x2"] .d-md,
-  .card[data-card="streak"][data-size="4x2"] .d-md { display: none; }
-  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
-  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) { grid-row: 3; min-height: 0; }
-  .card[data-card="streak"][data-size="3x2"] .d-xl,
-  .card[data-card="streak"][data-size="4x2"] .d-xl { grid-row: auto; }
-  .card[data-card="streak"][data-size="3x2"] .ring,
-  .card[data-card="streak"][data-size="4x2"] .ring { width: 148px; height: 148px; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 3.4rem; }
-  .card[data-card="streak"][data-size="3x2"] .mini-cal,
-  .card[data-card="streak"][data-size="4x2"] .mini-cal { max-width: none; }
-
-  /* Streak 2x2: compact stack that fits */
-  .card[data-card="streak"][data-size="2x2"] .spacer { display: none; }
-  .card[data-card="streak"][data-size="2x2"] .d-md { display: none; }
-  .card[data-card="streak"][data-size="2x2"] .d-lg.sub { display: none; }
-  .card[data-card="streak"][data-size="2x2"] .ring { width: 82px; height: 82px; }
-  .card[data-card="streak"][data-size="2x2"] .ring-wrap { gap: 0.9rem; margin: 0.3rem 0; }
-  .card[data-card="streak"][data-size="2x2"] .d-lg:not(.sub) { flex: 1; min-height: 0; margin-top: 0.3rem; }
-  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.72rem; border-radius: 5px; }
-  .card[data-card="streak"][data-size="2x2"] .mini-cal { gap: 3px; }
-
-  /* Today 3x2/4x2: date line is only the date line */
-  .card[data-card="today"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg),
-  .card[data-card="today"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg) { grid-column: 1; grid-row: 2; }
-  .card[data-card="today"][data-size="3x2"] .d-md,
-  .card[data-card="today"][data-size="4x2"] .d-md { grid-column: 2; }
-  .card[data-card="today"][data-size="3x2"] .d-md.sub,
-  .card[data-card="today"][data-size="4x2"] .d-md.sub { grid-row: 1; align-self: end; }
-  .card[data-card="today"][data-size="3x2"] .d-md:not(.sub),
-  .card[data-card="today"][data-size="4x2"] .d-md:not(.sub) { grid-row: 2; }
-
-  /* Today tall sizes: button last, details above it */
-  .card[data-card="today"][data-size="1x2"] .btn,
-  .card[data-card="today"][data-size="2x2"] .btn { order: 9; margin-top: 0.6rem; }
-  .card[data-card="today"][data-size="1x2"] .d-md,
-  .card[data-card="today"][data-size="2x2"] .d-md { order: 5; }
-  .card[data-card="today"][data-size="2x2"] .d-lg { order: 6; }
-  .card[data-card="today"][data-size="2x2"] .d-xl { order: 7; }
-
-  /* v66: named grid areas for the biggest cards. Every
-     block owns a named area, stretches to it, and the
-     calendar flexes inside its area — nothing can paint
-     over a neighbour. */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "title title"
-      "ring longest"
-      "ring cal"
-      "ring strip"
-      "ring bar";
-    column-gap: 2.6rem; row-gap: 0.45rem;
-    align-content: stretch;
-  }
-  .card[data-card="streak"][data-size="3x2"] h2,
-  .card[data-card="streak"][data-size="4x2"] h2 { grid-area: title; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap {
-    grid-area: ring; align-self: center; justify-self: center;
-  }
-  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
-  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) { grid-area: longest; align-self: end; }
-  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
-  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) {
-    grid-area: cal; align-self: stretch; min-height: 0;
-    display: flex; flex-direction: column;
-  }
-  .card[data-card="streak"][data-size="3x2"] .strip-block,
-  .card[data-card="streak"][data-size="4x2"] .strip-block { grid-area: strip; }
-  .card[data-card="streak"][data-size="3x2"] .bar-block,
-  .card[data-card="streak"][data-size="4x2"] .bar-block { grid-area: bar; }
-  .card[data-card="streak"][data-size="3x2"] .d-xl,
-  .card[data-card="streak"][data-size="4x2"] .d-xl { align-self: stretch; min-height: 0; }
-  .card[data-card="streak"][data-size="3x2"] .mini-cal,
-  .card[data-card="streak"][data-size="4x2"] .mini-cal { flex: 1; min-height: 0; }
-
-  .card[data-card="today"][data-size="3x2"],
-  .card[data-card="today"][data-size="4x2"] {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "title mdsub"
-      "date dots"
-      "preview lg"
-      "preview xl"
-      "btn xl";
-    column-gap: 2.6rem; row-gap: 0.4rem;
-    align-content: stretch;
-  }
-  .card[data-card="today"][data-size="3x2"] h2,
-  .card[data-card="today"][data-size="4x2"] h2 { grid-area: title; }
-  .card[data-card="today"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg),
-  .card[data-card="today"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg) { grid-area: date; }
-  .card[data-card="today"][data-size="3x2"] .today-preview,
-  .card[data-card="today"][data-size="4x2"] .today-preview { grid-area: preview; align-self: center; }
-  .card[data-card="today"][data-size="3x2"] .btn,
-  .card[data-card="today"][data-size="4x2"] .btn { grid-area: btn; justify-self: start; align-self: end; }
-  .card[data-card="today"][data-size="3x2"] .d-md.sub,
-  .card[data-card="today"][data-size="4x2"] .d-md.sub { grid-area: mdsub; align-self: end; }
-  .card[data-card="today"][data-size="3x2"] .d-md:not(.sub),
-  .card[data-card="today"][data-size="4x2"] .d-md:not(.sub) { grid-area: dots; }
-  .card[data-card="today"][data-size="3x2"] .d-lg,
-  .card[data-card="today"][data-size="4x2"] .d-lg { grid-area: lg; align-self: end; }
-  .card[data-card="today"][data-size="3x2"] .d-xl,
-  .card[data-card="today"][data-size="4x2"] .d-xl { grid-area: xl; align-self: end; }
-
-  /* v68: calendar rows get a floor so they can never
-     collapse into digit stacks at wide sizes. */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    grid-template-rows: auto auto minmax(120px, 1fr) auto auto;
-  }
-  .card[data-card="streak"][data-size="3x2"] .ring,
-  .card[data-card="streak"][data-size="4x2"] .ring { width: 132px; height: 132px; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 3rem; }
-  .mini-cal { grid-auto-rows: minmax(16px, 1fr); }
-  .mini-cal .mc-day { overflow: hidden; line-height: 1; }
-  .card[data-card="streak"][data-size="3x2"] .d-lg:not(.sub),
-  .card[data-card="streak"][data-size="4x2"] .d-lg:not(.sub) { overflow: hidden; }
-
-  /* v69: streak wide layout restructured — longest shares
-     the title row, calendar rows have a hard floor and
-     clip inside their own box instead of painting over
-     the caption. */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    grid-template-rows: auto minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      "title longest"
-      "ring cal"
-      "ring strip"
-      "ring bar";
-  }
-  .card[data-card="streak"][data-size="3x2"] h2,
-  .card[data-card="streak"][data-size="4x2"] h2 { grid-area: title; }
-  .card[data-card="streak"][data-size="3x2"] > .sub:not(.d-lg),
-  .card[data-card="streak"][data-size="4x2"] > .sub:not(.d-lg) {
-    grid-area: longest; align-self: center; text-align: right;
-  }
-  .mini-cal { grid-auto-rows: minmax(14px, 1fr); overflow: hidden; }
-  .strip-block { display: flex; align-items: center; gap: 0.6rem; }
-  .strip-block .strip30 { flex: 1; }
-  .strip-block .sub { margin-top: 0 !important; white-space: nowrap; }
-
-  /* v70: the ring column was absorbing the calendar row's
-     height through grid span sizing. Ring shrinks so its
-     content fits inside the calendar row's floor, and the
-     calendar row gets a floor the ring cannot eat. */
-  .card[data-card="streak"][data-size="3x2"],
-  .card[data-card="streak"][data-size="4x2"] {
-    grid-template-rows: auto minmax(106px, 1fr) auto auto;
-  }
-  .card[data-card="streak"][data-size="3x2"] .ring,
-  .card[data-card="streak"][data-size="4x2"] .ring { width: 104px; height: 104px; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap { gap: 0.4rem; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap .big,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap .big { font-size: 2.4rem; }
-
-
-
-
-
-
-
-
-  /* v73: the old v62 wide-streak block that sat here
-     overrode the named-area layout (six auto rows, centred
-     blocks) and squeezed the calendar. Removed; the
-     v66-v70 area layout above now governs. */
-  .card[data-card="streak"][data-size="3x2"] .spacer,
-  .card[data-card="streak"][data-size="4x2"] .spacer { display: none; }
-  .card[data-card="streak"][data-size="3x2"] .ring-wrap,
-  .card[data-card="streak"][data-size="4x2"] .ring-wrap {
-    flex-direction: column; text-align: center;
-  }
-
-  /* Today's entry at 3x2/4x2: writing left, progress right */
-  .card[data-card="today"][data-size="3x2"],
-  .card[data-card="today"][data-size="4x2"] {
-    display: grid; grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto 1fr auto auto;
-    column-gap: 2.6rem; align-content: space-between;
-  }
-  .card[data-card="today"][data-size="3x2"] .spacer,
-  .card[data-card="today"][data-size="4x2"] .spacer { display: none; }
-  .card[data-card="today"][data-size="3x2"] h2,
-  .card[data-card="today"][data-size="4x2"] h2 { grid-column: 1; grid-row: 1; }
-  .card[data-card="today"][data-size="3x2"] > .sub,
-  .card[data-card="today"][data-size="4x2"] > .sub { grid-column: 1; grid-row: 2; }
-  .card[data-card="today"][data-size="3x2"] .today-preview,
-  .card[data-card="today"][data-size="4x2"] .today-preview {
-    grid-column: 1; grid-row: 3; align-self: center; font-size: 1.5rem;
-  }
-  .card[data-card="today"][data-size="3x2"] .btn,
-  .card[data-card="today"][data-size="4x2"] .btn { grid-column: 1; grid-row: 5; justify-self: start; }
-  .card[data-card="today"][data-size="3x2"] .d-lg,
-  .card[data-card="today"][data-size="4x2"] .d-lg { grid-column: 2; grid-row: 3; align-self: end; font-size: 1.1rem; }
-  .card[data-card="today"][data-size="3x2"] .d-xl,
-  .card[data-card="today"][data-size="4x2"] .d-xl { grid-column: 2; grid-row: 4 / 6; align-self: end; }
-
-  /* Number cards at 3x2/4x2: distribute content vertically */
-  .card[data-card="entries"][data-size="3x2"], .card[data-card="entries"][data-size="4x2"],
-  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
-  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
-  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
-  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
-    justify-content: space-between;
-  }
-
-  /* v75: entries card at wide sizes uses the full card —
-     number + progress on the left, days-left, week dots
-     and tall per-week bars on the right. */
-  .card[data-card="entries"][data-size="3x2"],
-  .card[data-card="entries"][data-size="4x2"] {
-    display: grid;
-    grid-template-columns: minmax(280px, 1.05fr) 1fr;
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "title days"
-      "big dots"
-      "bar bars"
-      "pct bars";
-    column-gap: 2.6rem; row-gap: 0.5rem;
-    align-content: stretch;
-  }
-  .card[data-card="entries"][data-size="3x2"] h2,
-  .card[data-card="entries"][data-size="4x2"] h2 { grid-area: title; }
-  .card[data-card="entries"][data-size="3x2"] .big,
-  .card[data-card="entries"][data-size="4x2"] .big { grid-area: big; align-self: center; }
-  .card[data-card="entries"][data-size="3x2"] .bar,
-  .card[data-card="entries"][data-size="4x2"] .bar { grid-area: bar; height: 16px; }
-  .card[data-card="entries"][data-size="3x2"] > .sub:not(.d-md),
-  .card[data-card="entries"][data-size="4x2"] > .sub:not(.d-md) { grid-area: pct; font-size: 1.05rem; }
-  .card[data-card="entries"][data-size="3x2"] .d-md.sub,
-  .card[data-card="entries"][data-size="4x2"] .d-md.sub {
-    grid-area: days; align-self: end; font-size: 1.05rem; margin-top: 0;
-  }
-  .card[data-card="entries"][data-size="3x2"] .d-lg,
-  .card[data-card="entries"][data-size="4x2"] .d-lg { grid-area: dots; align-self: center; margin-top: 0; }
-  .card[data-card="entries"][data-size="3x2"] .week-dots i,
-  .card[data-card="entries"][data-size="4x2"] .week-dots i { width: 18px; height: 18px; }
-  .card[data-card="entries"][data-size="3x2"] .week-dots span,
-  .card[data-card="entries"][data-size="4x2"] .week-dots span { font-size: 1rem; }
-  .card[data-card="entries"][data-size="3x2"] .d-xl,
-  .card[data-card="entries"][data-size="4x2"] .d-xl {
-    grid-area: bars; display: flex; flex-direction: column; min-height: 0; margin-top: 0;
-  }
-  .card[data-card="entries"][data-size="3x2"] .week-bars,
-  .card[data-card="entries"][data-size="4x2"] .week-bars { flex: 1; height: auto; min-height: 0; gap: 10px; }
-  .card[data-card="entries"][data-size="3x2"] .week-bars .wb,
-  .card[data-card="entries"][data-size="4x2"] .week-bars .wb {
-    position: relative; height: 100%; justify-content: flex-end;
-  }
-  .card[data-card="entries"][data-size="3x2"] .week-bars .wb::before,
-  .card[data-card="entries"][data-size="4x2"] .week-bars .wb::before {
-    content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 24px;
-    background: rgba(255, 255, 255, 0.13); border-radius: 8px;
-  }
-  .card[data-card="entries"][data-size="3x2"] .week-bars .wb i,
-  .card[data-card="entries"][data-size="4x2"] .week-bars .wb i {
-    position: relative; width: 100%; min-height: 5px;
-    background: #fff3e0; border-radius: 8px 8px 0 0;
-  }
-  .card[data-card="entries"][data-size="3x2"] .week-bars .wb span,
-  .card[data-card="entries"][data-size="4x2"] .week-bars .wb span {
-    position: relative; height: 24px; display: flex; align-items: center;
-    justify-content: center; font-size: 0.85rem;
-  }
-  /* entries tall sizes: spread content over the full height */
-  .card[data-card="entries"][data-size="2x2"],
-  .card[data-card="entries"][data-size="1x2"] { justify-content: space-between; }
-
-  /* v76: entries left column stretches over the full
-     height; the other number cards get two-column wide
-     layouts so they use the width, not just the height. */
-  .card[data-card="entries"][data-size="3x2"],
-  .card[data-card="entries"][data-size="4x2"] {
-    grid-template-rows: auto 1fr auto auto;
-  }
-  .card[data-card="entries"][data-size="4x2"] .big { font-size: 5rem; }
-  .card[data-card="entries"][data-size="3x2"] > .sub:not(.d-md),
-  .card[data-card="entries"][data-size="4x2"] > .sub:not(.d-md) { align-self: end; }
-
-  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
-  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
-  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
-  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
-    display: grid;
-    grid-template-columns: minmax(240px, 1fr) 1.25fr;
-    grid-template-rows: auto 1fr 1fr;
-    column-gap: 2.6rem; row-gap: 0.5rem;
-    align-content: stretch;
-  }
-  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"] {
-    grid-template-areas: "title md" "big lg" "big xl";
-  }
-  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
-  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
-  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
-    grid-template-areas: "title md" "big lg" "sub xl";
-  }
-  .card[data-card="words"][data-size="3x2"] h2, .card[data-card="words"][data-size="4x2"] h2,
-  .card[data-card="week"][data-size="3x2"] h2, .card[data-card="week"][data-size="4x2"] h2,
-  .card[data-card="longest"][data-size="3x2"] h2, .card[data-card="longest"][data-size="4x2"] h2,
-  .card[data-card="total"][data-size="3x2"] h2, .card[data-card="total"][data-size="4x2"] h2 { grid-area: title; }
-  .card[data-card="words"][data-size="3x2"] .big, .card[data-card="words"][data-size="4x2"] .big,
-  .card[data-card="week"][data-size="3x2"] .big, .card[data-card="week"][data-size="4x2"] .big,
-  .card[data-card="longest"][data-size="3x2"] .big, .card[data-card="longest"][data-size="4x2"] .big,
-  .card[data-card="total"][data-size="3x2"] .big, .card[data-card="total"][data-size="4x2"] .big {
-    grid-area: big; align-self: center; font-size: 4.6rem;
-  }
-  .card[data-card="week"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="week"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="longest"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="longest"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="total"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="total"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
-    grid-area: sub; align-self: start; font-size: 1.05rem;
-  }
-  .card[data-card="words"][data-size="3x2"] .d-md, .card[data-card="words"][data-size="4x2"] .d-md,
-  .card[data-card="week"][data-size="3x2"] .d-md, .card[data-card="week"][data-size="4x2"] .d-md,
-  .card[data-card="longest"][data-size="3x2"] .d-md, .card[data-card="longest"][data-size="4x2"] .d-md,
-  .card[data-card="total"][data-size="3x2"] .d-md, .card[data-card="total"][data-size="4x2"] .d-md {
-    grid-area: md; align-self: end; margin-top: 0; font-size: 1.1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
-  }
-  .card[data-card="words"][data-size="3x2"] .d-lg, .card[data-card="words"][data-size="4x2"] .d-lg,
-  .card[data-card="week"][data-size="3x2"] .d-lg, .card[data-card="week"][data-size="4x2"] .d-lg,
-  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg,
-  .card[data-card="total"][data-size="3x2"] .d-lg, .card[data-card="total"][data-size="4x2"] .d-lg {
-    grid-area: lg; align-self: center; margin-top: 0; font-size: 1.1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
-  }
-  .card[data-card="words"][data-size="3x2"] .d-xl, .card[data-card="words"][data-size="4x2"] .d-xl,
-  .card[data-card="week"][data-size="3x2"] .d-xl, .card[data-card="week"][data-size="4x2"] .d-xl,
-  .card[data-card="longest"][data-size="3x2"] .d-xl, .card[data-card="longest"][data-size="4x2"] .d-xl,
-  .card[data-card="total"][data-size="3x2"] .d-xl, .card[data-card="total"][data-size="4x2"] .d-xl {
-    grid-area: xl; align-self: center; margin-top: 0; font-size: 1.1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.6rem;
-  }
-  .card[data-card="week"][data-size="3x2"] .week-dots i,
-  .card[data-card="week"][data-size="4x2"] .week-dots i { width: 20px; height: 20px; }
-  .card[data-card="week"][data-size="3x2"] .week-dots span,
-  .card[data-card="week"][data-size="4x2"] .week-dots span { font-size: 1rem; }
-  .card[data-card="week"][data-size="3x2"] .dots-letters .dl i,
-  .card[data-card="week"][data-size="4x2"] .dots-letters .dl i { width: 20px; height: 20px; }
-  .card[data-card="week"][data-size="3x2"] .dots-letters .dl span,
-  .card[data-card="week"][data-size="4x2"] .dots-letters .dl span { font-size: 0.95rem; }
-  .card[data-card="longest"][data-size="3x2"] .d-lg .bar,
-  .card[data-card="longest"][data-size="4x2"] .d-lg .bar { height: 16px; }
-
-  /* v77: polish the wide number cards — right-column
-     stats stretch so the divider runs the full height,
-     week dots spread across their column, the left
-     caption sits at the bottom, bigger numbers. */
-  .card[data-card="words"][data-size="3x2"] .d-md, .card[data-card="words"][data-size="4x2"] .d-md,
-  .card[data-card="week"][data-size="3x2"] .d-md, .card[data-card="week"][data-size="4x2"] .d-md,
-  .card[data-card="longest"][data-size="3x2"] .d-md, .card[data-card="longest"][data-size="4x2"] .d-md,
-  .card[data-card="total"][data-size="3x2"] .d-md, .card[data-card="total"][data-size="4x2"] .d-md,
-  .card[data-card="words"][data-size="3x2"] .d-lg, .card[data-card="words"][data-size="4x2"] .d-lg,
-  .card[data-card="week"][data-size="3x2"] .d-lg, .card[data-card="week"][data-size="4x2"] .d-lg,
-  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg,
-  .card[data-card="total"][data-size="3x2"] .d-lg, .card[data-card="total"][data-size="4x2"] .d-lg,
-  .card[data-card="words"][data-size="3x2"] .d-xl, .card[data-card="words"][data-size="4x2"] .d-xl,
-  .card[data-card="week"][data-size="3x2"] .d-xl, .card[data-card="week"][data-size="4x2"] .d-xl,
-  .card[data-card="longest"][data-size="3x2"] .d-xl, .card[data-card="longest"][data-size="4x2"] .d-xl,
-  .card[data-card="total"][data-size="3x2"] .d-xl, .card[data-card="total"][data-size="4x2"] .d-xl {
-    align-self: stretch; display: flex; align-items: center; font-size: 1.2rem;
-  }
-  .card[data-card="longest"][data-size="3x2"] .d-lg, .card[data-card="longest"][data-size="4x2"] .d-lg {
-    flex-direction: column; align-items: stretch; justify-content: center;
-  }
-  .card[data-card="week"][data-size="3x2"] .d-md .week-dots,
-  .card[data-card="week"][data-size="4x2"] .d-md .week-dots {
-    width: 100%; justify-content: space-between;
-  }
-  .card[data-card="week"][data-size="3x2"] .d-xl .dots-letters,
-  .card[data-card="week"][data-size="4x2"] .d-xl .dots-letters {
-    width: 100%; justify-content: space-between;
-  }
-  .card[data-card="week"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="week"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="longest"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="longest"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="total"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="total"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
-    align-self: end;
-  }
-  .card[data-card="words"][data-size="4x2"] .big, .card[data-card="week"][data-size="4x2"] .big,
-  .card[data-card="longest"][data-size="4x2"] .big, .card[data-card="total"][data-size="4x2"] .big {
-    font-size: 5.4rem;
-  }
-
-  /* v78: number cards at tall sizes spread over the
-     full height too, and the wide divider runs
-     unbroken (no row gaps splitting it). */
-  .card[data-card="words"][data-size="1x2"], .card[data-card="words"][data-size="2x2"],
-  .card[data-card="week"][data-size="1x2"], .card[data-card="week"][data-size="2x2"],
-  .card[data-card="longest"][data-size="1x2"], .card[data-card="longest"][data-size="2x2"],
-  .card[data-card="total"][data-size="1x2"], .card[data-card="total"][data-size="2x2"] {
-    justify-content: space-between;
-  }
-  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"],
-  .card[data-card="week"][data-size="3x2"], .card[data-card="week"][data-size="4x2"],
-  .card[data-card="longest"][data-size="3x2"], .card[data-card="longest"][data-size="4x2"],
-  .card[data-card="total"][data-size="3x2"], .card[data-card="total"][data-size="4x2"] {
-    row-gap: 0;
-  }
-
-  /* v79: half-width tall cards (2x2) fill their width
-     too — number cards go two-column, the streak
-     calendar stretches full width with the last-30
-     strip, today's entry splits into two columns. */
-  .card[data-card="words"][data-size="2x2"],
-  .card[data-card="week"][data-size="2x2"],
-  .card[data-card="longest"][data-size="2x2"],
-  .card[data-card="total"][data-size="2x2"] {
-    display: grid;
-    grid-template-columns: minmax(170px, 1fr) 1.25fr;
-    grid-template-rows: auto 1fr 1fr;
-    grid-template-areas: "title md" "big lg" "sub xl";
-    column-gap: 1.8rem; row-gap: 0;
-    align-content: stretch;
-  }
-  .card[data-card="words"][data-size="2x2"] h2, .card[data-card="week"][data-size="2x2"] h2,
-  .card[data-card="longest"][data-size="2x2"] h2, .card[data-card="total"][data-size="2x2"] h2 { grid-area: title; }
-  .card[data-card="words"][data-size="2x2"] .big, .card[data-card="week"][data-size="2x2"] .big,
-  .card[data-card="longest"][data-size="2x2"] .big, .card[data-card="total"][data-size="2x2"] .big {
-    grid-area: big; align-self: center; font-size: 3.4rem;
-  }
-  .card[data-card="words"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="week"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="longest"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="total"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
-    grid-area: sub; align-self: end; font-size: 0.98rem;
-  }
-  .card[data-card="words"][data-size="2x2"] .d-md, .card[data-card="week"][data-size="2x2"] .d-md,
-  .card[data-card="longest"][data-size="2x2"] .d-md, .card[data-card="total"][data-size="2x2"] .d-md {
-    grid-area: md; align-self: stretch; display: flex; align-items: center;
-    margin-top: 0; font-size: 1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
-  }
-  .card[data-card="words"][data-size="2x2"] .d-lg, .card[data-card="week"][data-size="2x2"] .d-lg,
-  .card[data-card="longest"][data-size="2x2"] .d-lg, .card[data-card="total"][data-size="2x2"] .d-lg {
-    grid-area: lg; align-self: stretch; display: flex; align-items: center;
-    margin-top: 0; font-size: 1rem;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
-  }
-  .card[data-card="longest"][data-size="2x2"] .d-lg {
-    flex-direction: column; align-items: stretch; justify-content: center;
-  }
-  .card[data-card="words"][data-size="2x2"] .d-xl, .card[data-card="week"][data-size="2x2"] .d-xl,
-  .card[data-card="longest"][data-size="2x2"] .d-xl, .card[data-card="total"][data-size="2x2"] .d-xl {
-    grid-area: xl; align-self: stretch; display: flex; align-items: center;
-    margin-top: 0; font-size: 1rem; max-height: 300px; opacity: 1; transform: none;
-    border-left: 1px solid rgba(255, 255, 255, 0.22); padding-left: 1.2rem;
-  }
-  .card[data-card="week"][data-size="2x2"] .d-md .week-dots { width: 100%; justify-content: space-between; }
-  .card[data-card="week"][data-size="2x2"] .d-xl .dots-letters { width: 100%; justify-content: space-between; }
-  .card[data-card="entries"][data-size="2x2"] .week-dots { width: 100%; justify-content: space-between; }
-
-  /* words wide layout gains the caption row like the others */
-  .card[data-card="words"][data-size="3x2"], .card[data-card="words"][data-size="4x2"] {
-    grid-template-areas: "title md" "big lg" "sub xl";
-  }
-  .card[data-card="words"][data-size="3x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl),
-  .card[data-card="words"][data-size="4x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
-    grid-area: sub; align-self: end; font-size: 1.05rem;
-  }
-  .card[data-card="words"][data-size="4x2"] .big { font-size: 6rem; }
-
-  /* streak 2x2: calendar full width, strip joins */
-  .card[data-card="streak"][data-size="2x2"] .mini-cal { max-width: none; width: 100%; }
-  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.95rem; }
-  .card[data-card="streak"][data-size="2x2"] .d-xl {
-    max-height: 300px; opacity: 1; transform: none; margin-top: 0.4rem;
-  }
-
-  /* today's entry 2x2: two columns */
-  .card[data-card="today"][data-size="2x2"] {
-    display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas:
-      "title mdsub"
-      "date dots"
-      "preview lg"
-      "btn xl";
-    column-gap: 1.8rem; row-gap: 0.45rem;
-    align-content: stretch;
-  }
-  .card[data-card="today"][data-size="2x2"] h2 { grid-area: title; }
-  .card[data-card="today"][data-size="2x2"] .date-line { grid-area: date; }
-  .card[data-card="today"][data-size="2x2"] .today-preview {
-    grid-area: preview; align-self: center; font-size: 1.35rem; margin: 0;
-  }
-  .card[data-card="today"][data-size="2x2"] .today-btn { grid-area: btn; align-self: end; }
-  .card[data-card="today"][data-size="2x2"] .d-md.sub { grid-area: mdsub; align-self: end; margin-top: 0; }
-  .card[data-card="today"][data-size="2x2"] .d-md:not(.sub) { grid-area: dots; align-self: center; margin-top: 0; }
-  .card[data-card="today"][data-size="2x2"] .d-md:not(.sub) .week-dots { width: 100%; justify-content: space-between; }
-  .card[data-card="today"][data-size="2x2"] .d-lg { grid-area: lg; align-self: center; margin-top: 0; }
-  .card[data-card="today"][data-size="2x2"] .d-xl {
-    grid-area: xl; align-self: end; margin-top: 0; max-height: 300px; opacity: 1; transform: none;
-  }
-
-  /* v80: streak 2x2 gets a grid — ring and longest
-     line share the header row, the calendar takes the
-     flexible middle row and shrinks its rows instead
-     of clipping the last weeks. */
-  .card[data-card="streak"][data-size="2x2"] {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "title title"
-      "ring longest"
-      "cal cal"
-      "strip strip";
-    column-gap: 1.2rem; row-gap: 0.35rem;
-    align-content: stretch;
-  }
-  .card[data-card="streak"][data-size="2x2"] h2 { grid-area: title; }
-  .card[data-card="streak"][data-size="2x2"] .ring-wrap {
-    grid-area: ring; flex-direction: row; align-items: center; gap: 0.8rem;
-  }
-  .card[data-card="streak"][data-size="2x2"] .ring { width: 74px; height: 74px; }
-  .card[data-card="streak"][data-size="2x2"] .ring-wrap .big { font-size: 2rem; }
-  .card[data-card="streak"][data-size="2x2"] > .sub:not(.d-md):not(.d-lg):not(.d-xl) {
-    grid-area: longest; align-self: center; font-size: 1rem;
-  }
-  .card[data-card="streak"][data-size="2x2"] .d-lg {
-    grid-area: cal; display: flex; flex-direction: column; min-height: 0; margin-top: 0;
-  }
-  .card[data-card="streak"][data-size="2x2"] .mini-cal {
-    flex: 1; min-height: 0; grid-auto-rows: minmax(9px, 1fr);
-  }
-  .card[data-card="streak"][data-size="2x2"] .mini-cal .mc-day { font-size: 0.82rem; }
-  .card[data-card="streak"][data-size="2x2"] .d-xl { grid-area: strip; margin-top: 0; }
-  .card[data-card="streak"][data-size="2x2"] .bar-block { display: none; }
-
-
-
-
-
-
-
-
-
-
-
-  .ring { transform: rotate(-90deg); }
-  .ring .track { stroke: rgba(40, 20, 4, 0.35); }
-  .ring .fill { stroke: #fff3d6; stroke-linecap: round; }
-  .quote-text { font-size: 1.15rem; line-height: 1.45; }
-  .quote-meta { color: rgba(255, 246, 230, 0.78); font-size: 0.9rem; margin-top: 0.5rem; }
-  .btn {
-    align-self: flex-start; margin-top: 0.7rem; padding: 0.45rem 1rem;
-    border-radius: 8px; background: rgba(42, 24, 6, 0.5); color: #ffe9c4;
-    font-size: 0.93rem; border: 1px solid rgba(255, 232, 190, 0.3);
-  }
-  a.card:hover .btn { background: rgba(42, 24, 6, 0.7); }
-  .today-preview { font-size: 1.03rem; line-height: 1.45; }
-
-  /* Edit mode controls */
-  .grid.editing .card { cursor: grab; outline: 1.5px dashed rgba(242, 242, 244, 0.5); outline-offset: -5px; }
-  .grid.editing .card.dragging { opacity: 0.55; cursor: grabbing; }
-  /* iOS-style delete: gray circle with a minus, sitting on
-     the card's top-left corner. */
-  .del-btn {
-    position: absolute; top: -11px; left: -11px; z-index: 4;
-    width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
-    border: none; background: #8e8e96;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
-    display: none; align-items: center; justify-content: center;
-    padding: 0;
-  }
-  .del-btn::before {
-    content: ""; width: 13px; height: 3px; border-radius: 2px; background: #fff;
-  }
-  .del-btn:hover { background: #a4a4ac; }
-  .grid.editing .del-btn { display: flex; }
-  /* iOS-style jiggle while editing */
-  @keyframes jiggle {
-    from { transform: rotate(-0.7deg) translateY(0.5px); }
-    to   { transform: rotate(0.7deg) translateY(-0.5px); }
-  }
-  .grid.editing .card { animation: jiggle 0.26s ease-in-out infinite alternate; }
-  .grid.editing .card:nth-child(2n) { animation-delay: -0.09s; }
-  .grid.editing .card:nth-child(3n) { animation-delay: -0.17s; }
-  .grid.editing .card:nth-child(4n) { animation-delay: -0.05s; }
-  .grid.editing .card.dragging, .grid.editing .card.resizing { animation: none; }
-  .tray-head { display: flex; align-items: center; gap: 1rem; }
-  .tray-head h3 { margin: 0; }
-  .tray-btns { margin-left: auto; display: flex; gap: 0.5rem; }
-  .tray-btn {
-    padding: 0.4rem 1rem; border-radius: 999px;
-    font-size: 0.92rem; cursor: pointer; color: var(--ink);
-    border: 1px solid var(--line); background: #26262c;
-  }
-  .tray-btn:hover { border-color: #4a4a54; }
-  .tray-btn.cancel { font-weight: 600; color: #2a1806; border: none; background: linear-gradient(135deg, #ffc46b, #ff9a3d); }
-  /* iOS-style resize: a curved pill hugging the bottom-right
-     corner. The 44px box is the grab area. */
-  .resize-handle {
-    position: absolute; right: -7px; bottom: -7px; z-index: 4;
-    width: 44px; height: 44px; cursor: nwse-resize; display: none;
-    touch-action: none;
-  }
-  .resize-handle svg { display: block; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45)); }
-  .grid.editing .card { overflow: visible; }
-  .resize-ghost {
-    border-radius: 16px; border: 1.5px dashed rgba(242, 242, 244, 0.35);
-    background: rgba(255, 255, 255, 0.04);
-  }
-  .card.floating { margin: 0; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55); }
-  .grid.editing .resize-handle { display: block; }
-  .hint { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.9rem; display: none; }
-  .hint.on { display: block; }
-  .edit-tip { max-width: 1180px; margin: 0.9rem auto 0; color: var(--ink-dim); font-size: 0.88rem; opacity: 0.75; }
-  .grid.editing ~ .edit-tip { display: none; }
-
-  @media (max-width: 920px) {
-    .grid { grid-template-columns: repeat(2, 1fr); }
-    .s3x1, .s4x1, .s3x2, .s4x2 { grid-column: span 2; }
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--gap); flex-wrap: wrap; }
+  .stats { display: flex; gap: calc(var(--gap) * 1.4); flex-wrap: wrap; }
+  .stat b { display: block; font-size: 1.35rem; font-weight: 650; }
+  .stat span { color: var(--ink-soft); font-size: 0.88rem; }
+  .bar { height: 7px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 99px; background: #fff; transition: width 0.5s ease; }
+  .week { display: flex; gap: 10px; align-items: flex-end; }
+  .week .col { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .week .pill { width: 15px; height: 74px; border-radius: 99px; background: rgba(255,255,255,0.22); position: relative; overflow: hidden; }
+  .week .pill i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); border-radius: 99px; transition: height 0.5s ease; }
+  .week .col.today .pill { box-shadow: 0 0 0 2px rgba(255,255,255,0.75); }
+  .week .day { font-size: 0.8rem; color: var(--ink-soft); }
+  .heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; max-width: 230px; }
+  .heat i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,0.22); }
+  .heat i.lit { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
+  .quote { font-family: Georgia, serif; font-size: 1.28rem; line-height: 1.45; max-width: 30ch; }
+  .quote-by { color: var(--ink-soft); margin-top: 10px; font-size: 0.95rem; }
+  .serif { font-family: Georgia, serif; font-style: italic; }
+  button, .btn {
+    font: inherit; color: #fff; cursor: pointer; text-decoration: none;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 9px 18px; font-size: 0.95rem; backdrop-filter: blur(6px);
+  }
+  button:hover, .btn:hover { background: rgba(255,255,255,0.28); }
+  button.round { width: 42px; height: 42px; padding: 0; font-size: 1.2rem; }
+  input {
+    font: inherit; color: #fff; background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.28); border-radius: 12px;
+    padding: 8px 11px; width: 100%; min-width: 0;
+  }
+  input::placeholder { color: var(--ink-faint); }
+  .fields { display: flex; gap: 9px; flex-wrap: wrap; }
+  .fields input { flex: 1 1 70px; }
+  .fields input.grow { flex: 2 1 130px; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--ink-soft); font-size: 0.92rem; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: #fff; }
+  details .fields { margin-top: 11px; }
+  .mood-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .mood-btns button { padding: 9px 17px; }
+  .mood-btns button.picked { background: #fff; color: #2a2350; font-weight: 650; }
+  .mood-dots { display: flex; gap: 16px; align-items: flex-end; }
+  .mood-dots .col { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .mood-dots .dot { width: 11px; height: 11px; border-radius: 50%; background: rgba(255,255,255,0.3); }
+  .mood-dots .dot.lit { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,0.8); }
+  .mood-dots .day { font-size: 0.8rem; color: var(--ink-soft); }
+  a.card-link { color: inherit; text-decoration: none; }
+  .card-link:hover { filter: brightness(1.06); }
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .wide, .full { grid-column: 1 / -1; }
   }
   @media (max-width: 560px) {
-    .grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
-    .s2x1, .s3x1, .s4x1, .s1x2, .s2x2, .s3x2, .s4x2 { grid-column: span 1; grid-row: span 1; }
-    .card { min-height: 150px; }
+    :root { --gap: 14px; --pad: 20px; --radius: 20px; }
+    .grid { grid-template-columns: 1fr; }
+    .card { min-height: 0; }
+    .hero { font-size: 2.7rem; }
+    header { justify-content: flex-start; }
   }
 </style>
-<link rel="stylesheet" href="/static/home.css"></head>
+</head>
 <body>
-<header class="top">
-  <div class="brand">Daily <span>Journal</span></div>
-  <nav class="tabs">
-    <a class="active" href="/">Dashboard</a>
-    <a href="/journal">Journal</a>
-    <span class="soon" title="Coming in a later piece">Water</span>
-    <span class="soon" title="Coming in a later piece">Training</span>
-    <span class="soon" title="Coming in a later piece">Mood</span>
-    <span class="soon" title="Coming later">Analytics</span>
-  </nav><button id="customize">☷ &nbsp; Customize</button>
-</header>
+<div class="wrap">
+  <header>
+    <h1>Today <span>· personal</span></h1>
+    <nav class="pills">
+      <a class="on" href="/">Dashboard</a>
+      <a href="/journal">Journal</a>
+      <a href="#water">Water</a>
+      <a href="#reading">Books</a>
+      <a href="#body">Body</a>
+      <a href="#food">Food</a>
+      <a href="#mood">Mood</a>
+    </nav>
+    <div class="date">{{ home.today_label }}</div>
+  </header>
+  <main class="grid">
 
-<div class="tray" id="tray">
-  <div class="tray-head"><h3>Widgets — drag onto the home screen, or tap to add</h3><span class="tray-btns"><button class="tray-btn" id="default-btn" type="button">Return to default</button><button class="tray-btn cancel" id="cancel-btn" type="button">Cancel</button></span></div>
-  <div class="chips" id="chips"></div>
-</div>
-
-<div class="grid" id="grid">
-  <a class="card journal terra s2x1" data-card="today" data-name="Today's entry" data-size="2x1" href="/journal">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    {% set face = "today" %}{% include "face.html" %}
-    <h2>today's entry</h2>
-    <div class="sub">{{ stats.today_display }}</div>
-    <div class="spacer"></div>
-    {% if stats.today_written %}
-      <div class="today-preview">“{{ stats.today_preview }}”</div>
-      <div class="btn">Open today's page →</div>
-    {% else %}
-      <div class="today-preview">Nothing written yet today.</div>
-      <div class="btn">Write today's entry →</div>
-    {% endif %}
-    <div class="d-md sub">{{ stats.streak }}-day streak · {{ stats.month_days }} of {{ stats.days_in_month }} days this month</div>
-    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-    <div class="d-lg sub">{{ stats.words_today }} words today · {{ stats.streak }}-day streak</div>
-    <div class="d-xl"><div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.month_days }} of {{ stats.days_in_month }} days written in {{ stats.month_name }}</div></div>
-  </a>
-
-  <div class="card journal amber s1x2" data-card="streak" data-name="Journal streak" data-size="1x2">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    {% set face = "streak" %}{% include "face.html" %}
-    <h2>journal streak</h2>
-    <div class="spacer"></div>
-    <div class="ring-wrap">
-      <svg class="ring" width="118" height="118" viewBox="0 0 118 118">
-        <circle class="track" cx="59" cy="59" r="50" fill="none" stroke-width="9"></circle>
-        <circle class="fill" cx="59" cy="59" r="50" fill="none" stroke-width="9"
-          stroke-dasharray="{{ (314.16 * [stats.streak, stats.streak_goal]|min / stats.streak_goal)|round(1) }} 314.16"></circle>
-      </svg>
-      <div>
-        <div class="big"><b>{{ stats.streak }}</b></div>
-        <div class="sub">day streak</div>
+    <!-- JOURNAL: amber/brown, its own identity color. Real stats
+         from your entries. Tap anywhere to open the book. -->
+    <a class="card wide w-journal card-link" href="/journal">
+      <div class="row">
+        <div>
+          <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
+          <div class="label">journal entries<small>{{ home.journal.month_name }} · {{ home.journal.month_pct }}%</small></div>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>{{ home.journal.streak }} days</b><span>streak</span></div>
+          <div class="stat"><b>{{ "{:,}".format(home.journal.total_words) }}</b><span>total words</span></div>
+          <div class="stat"><b>{{ home.journal.avg_words }}</b><span>avg / entry</span></div>
+        </div>
       </div>
-    </div>
-    <div class="spacer"></div>
-    <div class="sub">Longest: {{ stats.longest_streak }} days · goal {{ stats.streak_goal }}</div>
-    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-    <div class="d-lg"><div class="mini-cal">{% for L in "MTWTFSS" %}<div class="mc-head">{{ L }}</div>{% endfor %}{% for week in stats.month_grid %}{% for c in week %}{% if c %}<div class="mc-day{{ ' written' if c.written else '' }}{{ ' today' if c.today else '' }}" title="{{ stats.month_name }} {{ c.day }}">{{ c.day }}</div>{% else %}<div class="mc-day blank"></div>{% endif %}{% endfor %}{% endfor %}</div><div class="sub" style="margin-top:0.35rem">{{ stats.month_name }} — bright days have entries</div></div>
-    <div class="d-lg sub">{{ stats.streak_pct }}% of the way to {{ stats.streak_goal }} days</div>
-    <div class="d-xl strip-block"><div class="strip30">{% for on in stats.last30 %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}</div><div class="sub" style="margin-top:0.35rem">last 30 days</div></div>
-    <div class="d-xl bar-block"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days · {{ stats.entries_week }} entries this week · {{ stats.writing_days_total }} writing days total</div></div>
-  </div>
+      <div class="spacer"></div>
+      {% if home.journal.today_written %}
+        <p class="serif" style="font-size:1.12rem">Written today. {{ home.journal.words_today }} words.</p>
+      {% else %}
+        <p class="serif" style="font-size:1.12rem">Not written yet today — tap to open the book.</p>
+      {% endif %}
+      <div style="height:16px"></div>
+      <div class="heat" aria-label="Last five weeks of writing">
+        {% for lit in home.heat35 %}<i class="{{ 'lit' if lit }}"></i>{% endfor %}
+      </div>
+      <p class="sub" style="margin-top:10px">last 5 weeks</p>
+    </a>
 
-  <div class="card journal gold s2x1" data-card="entries" data-name="Entries this month" data-size="2x1">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    {% set face = "entries" %}{% include "face.html" %}
-    <h2>entries this month</h2>
-    <div class="big"><b>{{ stats.month_days }}</b> / {{ stats.days_in_month }}</div>
-    <div class="bar"><i style="width: {{ stats.month_pct }}%"></i></div>
-    <div class="sub" style="margin-top:0.45rem">{{ stats.month_pct }}% of {{ stats.month_name }} written</div>
-    <div class="d-md sub">{{ stats.month_remaining }} days left this month</div>
-    <div class="d-lg"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-    <div class="d-xl"><div class="week-bars">{% for n in stats.month_week_days %}<div class="wb"><i style="height: {{ (n * 100 // 7) }}%"></i><span>W{{ loop.index }} · {{ n }}</span></div>{% endfor %}</div><div class="sub" style="margin-top:0.3rem">writing days per week this month</div></div>
-  </div>
+    <!-- WATER: blue/cyan. The ring is an SVG circle; the
+         stroke-dashoffset is how much of the ring is hidden, so
+         a bigger percent means a smaller offset. -->
+    <section class="card wide w-water" id="water">
+      <div class="row">
+        <div class="label">daily<small>water balance</small></div>
+        <div style="text-align:right">
+          <div style="font-size:1.7rem;font-weight:650"><span id="water-liters">{{ home.water.liters }}</span>L <span style="color:var(--ink-faint);font-size:1.1rem">of 2.5L</span></div>
+          <div class="sub">Target: 2500 ml</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <svg width="168" height="168" viewBox="0 0 168 168" aria-label="Water progress ring">
+          <circle cx="84" cy="84" r="72" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="17"/>
+          <circle id="water-ring" cx="84" cy="84" r="72" fill="none" stroke="rgba(255,255,255,0.92)"
+                  stroke-width="17" stroke-linecap="round"
+                  stroke-dasharray="452" stroke-dashoffset="{{ 452 - (452 * home.water.pct // 100) }}"
+                  transform="rotate(-90 84 84)" style="transition:stroke-dashoffset .5s ease"/>
+          <text id="water-pct" x="84" y="97" text-anchor="middle" fill="#fff" font-size="38" font-weight="650">{{ home.water.pct }}%</text>
+        </svg>
+        <div>
+          <div class="week" aria-label="Water this week">
+            {% for d in home.water.week %}
+            <div class="col {{ 'today' if d.today }}">
+              <div class="pill"><i style="height:{{ d.pct }}%"></i></div>
+              <div class="day">{{ d.label }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <div style="height:16px"></div>
+          <div style="display:flex;gap:9px;justify-content:flex-end">
+            <button class="round" id="water-minus" aria-label="Remove a glass">−</button>
+            <button id="water-plus">+ one glass</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  {% if stats.quote %}
-  <a class="card journal deep s2x1" data-card="quote" data-name="From your journal" data-size="2x1" href="/journal">
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>from your journal</h2>
-    <div class="quote-text">“{{ stats.quote.text }}”</div>
-    <div class="quote-meta">— {{ stats.quote.date }} · {{ stats.quote.journal }}</div>
-    <div class="spacer"></div>
-    <div class="btn">View entry →</div>
-  </a>
-  {% endif %}
+    <!-- READING: dark green glow, quote on the right. -->
+    <section class="card wide w-reading" id="reading">
+      <div class="row" style="align-items:flex-start">
+        <div style="min-width:210px;flex:1">
+          <div class="hero">{{ home.reading.pct }}<span class="of">%</span></div>
+          <div class="label">books<small>read</small></div>
+          <div style="height:16px"></div>
+          <div class="sub"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
+          <div style="height:8px"></div>
+          <div class="bar"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#7ee2a0"></i></div>
+          <div style="height:16px"></div>
+          <div class="sub" id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% if home.reading.author %} · {{ home.reading.author }}{% endif %} · p. {{ home.reading.page }}{% else %}No book yet — add one below.{% endif %}</div>
+          <div class="sub" id="reading-today-label">{{ home.reading.pages_today }} pages today · {{ home.reading.books_done }} finished</div>
+        </div>
+        <div style="flex:1;min-width:230px">
+          {% if home.reading.quote %}
+          <p class="quote">«{{ home.reading.quote }}»</p>
+          {% if home.reading.quote_by %}<p class="quote-by">({{ home.reading.quote_by }})</p>{% endif %}
+          {% else %}
+          <p class="quote">«Happiness can be found, even in the darkest of times, if one only remembers to turn on the light»</p>
+          <p class="quote-by">(Albus Dumbledore)</p>
+          {% endif %}
+        </div>
+      </div>
+      <details>
+        <summary>Update book ›</summary>
+        <div class="fields">
+          <input class="grow" id="book-title" placeholder="Book title" value="{{ home.reading.book }}">
+          <input class="grow" id="book-author" placeholder="Author" value="{{ home.reading.author }}">
+          <input id="book-page" type="number" min="0" placeholder="Page" value="{{ home.reading.page or '' }}">
+          <input id="book-total" type="number" min="0" placeholder="Total pages" value="{{ home.reading.total_pages or '' }}">
+          <button id="book-save">Save</button>
+        </div>
+      </details>
+    </section>
 
-  <div class="card journal brown" data-card="words" data-name="Total words" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    {% set face = "words" %}{% include "face.html" %}
-    <h2>total words</h2>
-    <div class="big"><b>{{ "{:,}".format(stats.total_words) }}</b></div>
-    <div class="sub">words written in total</div>
-    <div class="d-md sub">{{ "{:,}".format(stats.words_month) }} this month · ~{{ stats.avg_words }} per entry</div>
-    <div class="d-lg sub">{{ stats.words_today }} words today{% if stats.longest_entry %} · longest entry {{ stats.longest_entry.words }} words ({{ stats.longest_entry.date }}){% endif %}</div>
-    <div class="d-xl sub">~{{ stats.avg_per_writing_day }} words per writing day · {{ stats.writing_days_total }} writing days total</div>
-  </div>
+    <!-- BODY: pink/magenta. Sleep pills for the week, workout log. -->
+    <section class="card w-body" id="body">
+      <div class="label">daily<small>body</small></div>
+      <div style="height:18px"></div>
+      <div class="week" aria-label="Sleep this week">
+        {% for d in home.body.week %}
+        <div class="col {{ 'today' if d.today }}">
+          <div class="pill"><i style="height:{{ d.pct }}%"></i></div>
+          <div class="day">{{ d.label }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      <div class="spacer"></div>
+      <div class="row">
+        <div class="stat"><b id="body-sleep">{{ home.body.sleep_label }}</b><span>sleep</span></div>
+        <div class="stat" style="text-align:right"><b id="body-steps">{{ "{:,}".format(home.body.steps) }}</b><span>steps</span></div>
+      </div>
+      <p class="sub" id="body-workout-label" style="margin-top:8px">{% if home.body.workout %}{{ home.body.workout }}{% if home.body.active_min %} · {{ home.body.active_min }} min{% endif %}{% else %}No workout logged today.{% endif %}</p>
+      <details>
+        <summary>Log today ›</summary>
+        <div class="fields">
+          <input id="body-sleep-hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
+          <input id="body-steps-in" type="number" min="0" placeholder="Steps">
+          <input class="grow" id="body-workout" placeholder="Workout (arms day…)" value="{{ home.body.workout }}">
+          <input id="body-active" type="number" min="0" placeholder="Active min">
+          <button id="body-save">Save</button>
+        </div>
+      </details>
+    </section>
 
-  <div class="card journal gold" data-card="week" data-name="This week" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    {% set face = "week" %}{% include "face.html" %}
-    <h2>this week</h2>
-    <div class="big"><b>{{ stats.week_days }}</b> / 7</div>
-    <div class="sub">days written this week</div>
-    <div class="d-md"><div class="week-dots">{% for on in stats.week_pattern %}<i class="{{ 'on' if on else '' }}"></i>{% endfor %}<span>this week</span></div></div>
-    <div class="d-lg sub">{{ stats.entries_week }} entries this week · {{ stats.streak }}-day streak</div>
-    <div class="d-xl"><div class="dots-letters">{% if stats.week_pattern[0] %}<div class="dl"><i class="on"></i><span>M</span></div>{% else %}<div class="dl"><i></i><span>M</span></div>{% endif %}{% if stats.week_pattern[1] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[2] %}<div class="dl"><i class="on"></i><span>W</span></div>{% else %}<div class="dl"><i></i><span>W</span></div>{% endif %}{% if stats.week_pattern[3] %}<div class="dl"><i class="on"></i><span>T</span></div>{% else %}<div class="dl"><i></i><span>T</span></div>{% endif %}{% if stats.week_pattern[4] %}<div class="dl"><i class="on"></i><span>F</span></div>{% else %}<div class="dl"><i></i><span>F</span></div>{% endif %}{% if stats.week_pattern[5] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}{% if stats.week_pattern[6] %}<div class="dl"><i class="on"></i><span>S</span></div>{% else %}<div class="dl"><i></i><span>S</span></div>{% endif %}</div></div>
-  </div>
+    <!-- FOOD: warm orange. Calories + macros + quick add. -->
+    <section class="card w-food" id="food">
+      <div class="label">daily<small>nutrition overview</small></div>
+      <div style="height:14px"></div>
+      <div class="row">
+        <div class="stat"><b id="food-kcal" style="font-size:2rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
+        <div class="stat" style="text-align:right"><b id="food-remaining" style="font-size:2rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining</span></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="sub">P <span id="food-protein">{{ home.food.protein }}</span>g</div>
+      <div class="bar" style="margin:5px 0 11px"><i id="food-protein-bar" style="width:{{ home.food.protein_pct }}%"></i></div>
+      <div class="sub">C <span id="food-carbs">{{ home.food.carbs }}</span>g</div>
+      <div class="bar" style="margin:5px 0 11px"><i id="food-carbs-bar" style="width:{{ home.food.carbs_pct }}%"></i></div>
+      <div class="sub">F <span id="food-fat">{{ home.food.fat }}</span>g</div>
+      <div class="bar" style="margin:5px 0 0"><i id="food-fat-bar" style="width:{{ home.food.fat_pct }}%"></i></div>
+      <details>
+        <summary>+ Add a meal</summary>
+        <div class="fields">
+          <input id="food-kcal-in" type="number" min="0" placeholder="kcal">
+          <input id="food-protein-in" type="number" min="0" placeholder="P g">
+          <input id="food-carbs-in" type="number" min="0" placeholder="C g">
+          <input id="food-fat-in" type="number" min="0" placeholder="F g">
+          <button id="food-add">Add</button>
+        </div>
+      </details>
+    </section>
 
-  <div class="card journal amber" data-card="longest" data-name="Longest streak" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>longest streak</h2>
-    <div class="big"><b>{{ stats.longest_streak }}</b></div>
-    <div class="sub">days in a row, best ever</div>
-    <div class="d-md sub">current streak: {{ stats.streak }} days</div>
-    <div class="d-lg"><div class="bar"><i style="width: {{ stats.streak_pct }}%"></i></div><div class="sub" style="margin-top:0.35rem">{{ stats.streak }} of {{ stats.streak_goal }} days to your goal</div></div>
-    <div class="d-xl sub">{% if stats.longest_streak %}{{ stats.days_to_beat_best }} more day{{ 's' if stats.days_to_beat_best != 1 else '' }} to beat your best{% else %}write today to start your first streak{% endif %}</div>
-  </div>
-
-  <div class="card journal brown" data-card="total" data-name="Total entries" data-size="1x1" hidden>
-    <button class="del-btn" type="button" title="Remove widget"></button>
-    <span class="resize-handle" title="Drag to resize"><svg viewBox="0 0 44 44" width="44" height="44"><path d="M 38 8 A 30 30 0 0 1 8 38" fill="none" stroke="#b9b9c0" stroke-width="9" stroke-linecap="round"/></svg></span>
-    <h2>total entries</h2>
-    <div class="big"><b>{{ stats.total_entries }}</b></div>
-    <div class="sub">entries written so far</div>
-    <div class="d-md sub">across {{ stats.journals_count }} journal{{ 's' if stats.journals_count != 1 else '' }} · {{ stats.writing_days_total }} writing days</div>
-    <div class="d-lg sub">{% if stats.first_entry %}first entry {{ stats.first_entry }} · {% endif %}~{{ stats.avg_words }} words per entry</div>
-    <div class="d-xl sub">journals: {{ stats.journal_names|join(', ') }}</div>
-  </div>
+    <!-- MOOD: wide violet strip, check-in + week dots + note. -->
+    <section class="card full w-mood" id="mood">
+      <div class="row" style="align-items:center;flex-wrap:wrap">
+        <div class="label">daily<small>mood</small></div>
+        <div class="mood-btns" id="mood-btns">
+          {% for score, word in [(1,"Heavy"),(2,"Tired"),(3,"Steady"),(4,"Calm"),(5,"Bright")] %}
+          <button data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
+          {% endfor %}
+        </div>
+        <div class="mood-dots" aria-label="Mood this week">
+          {% for d in home.mood.week %}
+          <div class="col">
+            <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>
+            <div class="day">{{ d.label }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        <div style="flex:1;min-width:220px;max-width:380px">
+          <input id="mood-note" placeholder="One-line note…" value="{{ home.mood.note }}" maxlength="140">
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
-
-<p class="hint" id="hint">Drag cards to rearrange · the − button removes a card (back to the tray) · drag a card's bottom-right corner to resize it · drag widgets from the tray to add them · click the background (or Esc) to finish · Cancel undoes this session's changes. Your home screen is remembered on this device.</p>
-<p class="edit-tip" id="edit-tip">Double-click (or long-press) any widget to edit your home screen.</p>
 
 <script>
-  const grid = document.getElementById("grid");
-  const tray = document.getElementById("tray");
-  const chips = document.getElementById("chips");
-  const cancelBtn = document.getElementById("cancel-btn");
-  const defaultBtn = document.getElementById("default-btn");
-  const hint = document.getElementById("hint");
-  const SIZES = ["1x1", "2x1", "1x2", "2x2", "3x1", "4x1", "3x2", "4x2"];
-  const KEY = "dash-layout-v2";
-  const cards = () => [...grid.querySelectorAll(".card")];
-  const byId = (id) => grid.querySelector('[data-card="' + id + '"]');
-
-  function applySize(card, size) {
-    SIZES.forEach(s => card.classList.remove("s" + s));
-    if (size !== "1x1") card.classList.add("s" + size);
-    card.dataset.size = size;
-  }
-  function saveLayout() {
-    const layout = {
-      order: cards().map(c => c.dataset.card),
-      sizes: Object.fromEntries(cards().map(c => [c.dataset.card, c.dataset.size])),
-      hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
-    };
-    try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch (e) {}
-  }
-  function loadLayout() {
-    let layout = null;
-    try { layout = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-    if (!layout) {
-      try {
-        const old = JSON.parse(localStorage.getItem("dash-layout-v1") || "null");
-        if (Array.isArray(old)) {
-          layout = {
-            order: old.map(o => o.id),
-            sizes: Object.fromEntries(old.map(o => [o.id, o.size])),
-            hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
-          };
-        }
-      } catch (e) {}
-    }
-    applyLayout(layout || DEFAULT_LAYOUT);
-  }
-  function applyLayout(layout) {
-    (layout.order || []).forEach(id => { const c = byId(id); if (c) grid.appendChild(c); });
-    Object.entries(layout.sizes || {}).forEach(([id, size]) => {
-      const c = byId(id); if (c && SIZES.includes(size)) applySize(c, size);
+  // Small helper: send JSON to the server and get JSON back.
+  // Every quick-add below uses it, then updates just the numbers
+  // on its own card — the page never reloads.
+  async function postJSON(url, data) {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
     });
-    cards().forEach(c => { c.hidden = (layout.hidden || []).includes(c.dataset.card); });
+    return res.json();
   }
-  function currentLayout() {
-    return {
-      order: cards().map(c => c.dataset.card),
-      sizes: Object.fromEntries(cards().map(c => [c.dataset.card, c.dataset.size])),
-      hidden: cards().filter(c => c.hidden).map(c => c.dataset.card),
-    };
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => n.toLocaleString("en-US");
+
+  // Water: + / − one 250 ml glass.
+  async function water(delta) {
+    const out = await postJSON("/api/home/water", { delta_ml: delta });
+    $("water-liters").textContent = out.liters;
+    $("water-pct").textContent = out.pct + "%";
+    $("water-ring").style.strokeDashoffset = 452 - (452 * out.pct / 100);
   }
-  const DEFAULT_LAYOUT = {
-    order: ["entries", "today", "words", "week", "streak", "quote", "longest", "total"],
-    sizes: { today: "2x1", streak: "1x1", entries: "2x1", quote: "2x1", words: "2x1", week: "1x1", longest: "1x1", total: "1x1" },
-    hidden: ["quote", "longest", "total"],
-  };
-  function renderTray() {
-    chips.innerHTML = "";
-    const hidden = cards().filter(c => c.hidden);
-    if (!hidden.length) {
-      chips.innerHTML = '<span class="empty">Every widget is on your home screen. Remove one with its − button to see it here.</span>';
-      return;
-    }
-    hidden.forEach(c => {
-      const chip = document.createElement("span");
-      chip.className = "chip";
-      chip.textContent = "+ " + c.dataset.name;
-      chip.draggable = true;
-      chip.dataset.card = c.dataset.card;
-      chip.addEventListener("click", (e) => { e.stopPropagation(); showCard(c.dataset.card, null); });
-      chip.addEventListener("dragstart", (e) => {
-        dragged = c; fromTray = true;
-        e.dataTransfer.setData("text/plain", c.dataset.card);
-      });
-      chips.appendChild(chip);
+  $("water-plus").addEventListener("click", () => water(250));
+  $("water-minus").addEventListener("click", () => water(-250));
+
+  // Food: add a meal's kcal + macros.
+  $("food-add").addEventListener("click", async () => {
+    const out = await postJSON("/api/home/food", {
+      kcal: $("food-kcal-in").value, protein: $("food-protein-in").value,
+      carbs: $("food-carbs-in").value, fat: $("food-fat-in").value,
     });
-  }
-  function showCard(id, beforeEl) {
-    const c = byId(id);
-    if (!c) return;
-    c.hidden = false;
-    if (beforeEl) grid.insertBefore(c, beforeEl); else grid.appendChild(c);
-    c.draggable = editing;
-    renderTray();
-    saveLayout();
-  }
-  loadLayout();
-  renderTray();
-
-  // Edit mode: double-click (or long-press) any widget to enter.
-  // Cards jiggle iOS-style; Done or Esc exits. There is no
-  // permanent Edit button anymore.
-  let editing = false;
-  let editSnapshot = null;
-  const customize = document.querySelector('#customize');
-  customize.onclick = e => { e.stopPropagation(); editing ? exitEdit() : enterEdit(); };
-  function enterEdit() {
-    if (editing) return;
-    editing = true; customize.textContent='Done';
-    editSnapshot = currentLayout();
-    grid.classList.add("editing");
-    tray.classList.add("on");
-    hint.classList.add("on");
-    cards().forEach(c => { c.draggable = true; });
-    renderTray();
-  }
-  function exitEdit() {
-    if (!editing) return;
-    editing = false; customize.textContent='☷   Customize';
-    editSnapshot = null;
-    grid.classList.remove("editing");
-    tray.classList.remove("on");
-    hint.classList.remove("on");
-    cards().forEach(c => { c.draggable = false; });
-    saveLayout();
-  }
-  function cancelEdit() {
-    if (!editing) return;
-    if (editSnapshot) applyLayout(editSnapshot);
-    exitEdit();
-  }
-  cancelBtn.addEventListener("click", cancelEdit);
-  defaultBtn.addEventListener("click", () => {
-    applyLayout(DEFAULT_LAYOUT);
-    renderTray();
-  });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
-  // Clicking the bare background (not a card, the tray, or the
-  // top bar) finishes editing and keeps the changes.
-  let suppressClickUntil = 0;
-  document.addEventListener("click", (e) => {
-    if (!editing) return;
-    if (Date.now() < suppressClickUntil) return;
-    if (e.target.closest(".card") || e.target.closest(".tray") || e.target.closest("header.top")) return;
-    exitEdit();
-  });
-  grid.addEventListener("dblclick", (e) => {
-    if (e.target.closest(".card")) { e.preventDefault(); enterEdit(); }
+    $("food-kcal").textContent = fmt(out.kcal);
+    $("food-remaining").textContent = fmt(out.remaining);
+    $("food-protein").textContent = out.protein;
+    $("food-carbs").textContent = out.carbs;
+    $("food-fat").textContent = out.fat;
+    $("food-protein-bar").style.width = out.protein_pct + "%";
+    $("food-carbs-bar").style.width = out.carbs_pct + "%";
+    $("food-fat-bar").style.width = out.fat_pct + "%";
+    for (const id of ["food-kcal-in","food-protein-in","food-carbs-in","food-fat-in"]) $(id).value = "";
   });
 
-  // Link cards (today, quote) normally navigate on click. Hold
-  // navigation for a beat so a double-click can enter edit mode
-  // instead of opening the book.
-  let navTimer = null;
-  grid.addEventListener("click", (e) => {
-    if (editing) {
-      e.preventDefault();
-      const del = e.target.closest(".del-btn");
-      if (del) {
-        del.closest(".card").hidden = true;
-        renderTray();
-        saveLayout();
-      }
-      return;
-    }
-    const link = e.target.closest("a.card");
-    if (link) {
-      e.preventDefault();
-      clearTimeout(navTimer);
-      navTimer = setTimeout(() => { window.location.href = link.getAttribute("href"); }, 280);
-    }
-  });
-  grid.addEventListener("dblclick", () => clearTimeout(navTimer));
-
-  // Long-press a widget to enter edit mode (like iOS).
-  let pressTimer = null, pressStart = null;
-  grid.addEventListener("pointerdown", (e) => {
-    if (editing || !e.target.closest(".card")) return;
-    pressStart = { x: e.clientX, y: e.clientY };
-    pressTimer = setTimeout(() => { clearTimeout(navTimer); enterEdit(); }, 550);
-  });
-  grid.addEventListener("pointermove", (e) => {
-    if (pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 10) {
-      clearTimeout(pressTimer); pressStart = null;
-    }
-  });
-  ["pointerup", "pointercancel"].forEach(ev =>
-    grid.addEventListener(ev, () => { clearTimeout(pressTimer); pressStart = null; }));
-
-  let dragged = null, fromTray = false;
-  grid.addEventListener("dragstart", (e) => {
-    if (e.target.closest(".resize-handle")) { e.preventDefault(); return; }
-    dragged = e.target.closest(".card");
-    fromTray = false;
-    if (dragged) dragged.classList.add("dragging");
-  });
-  grid.addEventListener("dragend", () => {
-    if (dragged) dragged.classList.remove("dragging");
-    dragged = null; fromTray = false;
-    saveLayout();
-  });
-  grid.addEventListener("dragover", (e) => {
-    if (!dragged) return;
-    e.preventDefault();
-    const over = e.target.closest(".card");
-    if (!over || over === dragged) return;
-    const rect = over.getBoundingClientRect();
-    const after = (e.clientY - rect.top) > rect.height / 2 || (e.clientX - rect.left) > rect.width / 2;
-    const ref = after ? over.nextSibling : over;
-    if (fromTray) showCard(dragged.dataset.card, ref);
-    else grid.insertBefore(dragged, ref);
-  });
-  grid.addEventListener("drop", (e) => {
-    e.preventDefault();
-    if (fromTray && dragged) showCard(dragged.dataset.card, null);
+  // Reading: save book / author / page / total.
+  $("book-save").addEventListener("click", async () => {
+    const out = await postJSON("/api/home/reading", {
+      book: $("book-title").value, author: $("book-author").value,
+      page: $("book-page").value, total_pages: $("book-total").value,
+    });
+    document.querySelector("#reading .hero").innerHTML = out.pct + '<span class="of">%</span>';
+    $("reading-bar").style.width = out.pct + "%";
+    $("reading-page-label").textContent = out.pct + "% completed" +
+      (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "");
+    $("reading-book-label").textContent = out.book
+      ? out.book + (out.author ? " · " + out.author : "") + " · p. " + out.page
+      : "No book yet — add one below.";
+    $("reading-today-label").textContent = out.pages_today + " pages today · " + out.books_done + " finished";
   });
 
-  // Corner-drag resize, smooth like iOS: the card lifts out
-  // of the grid and stretches/squeezes with your pointer (a
-  // dashed ghost holds its spot). On release, the halfway
-  // rule picks the size — past halfway to the next size
-  // settles bigger, before halfway settles back smaller —
-  // and the card glides into place instead of snapping.
-  grid.addEventListener("pointerdown", (e) => {
-    const handle = e.target.closest(".resize-handle");
-    if (!handle || !editing) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const card = handle.closest(".card");
-    const startRect = card.getBoundingClientRect();
-    const gridRect = grid.getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(grid).gap) || 14, rowH = parseFloat(getComputedStyle(grid).gridAutoRows) || 300;
-    const cellW = (gridRect.width - gap * 3) / 4;
-    const maxW = gridRect.width, maxH = rowH * 2 + gap;
-
-    const ghost = document.createElement("div");
-    ghost.className = "resize-ghost";
-    SIZES.forEach(sz => { if (card.classList.contains("s" + sz)) ghost.classList.add("s" + sz); });
-    grid.insertBefore(ghost, card);
-
-    card.draggable = false;
-    card.classList.add("resizing", "floating");
-    card.style.position = "fixed";
-    card.style.left = startRect.left + "px";
-    card.style.top = startRect.top + "px";
-    card.style.width = startRect.width + "px";
-    card.style.height = startRect.height + "px";
-    card.style.zIndex = "60";
-    card.style.transition = "none";
-
-    let w = startRect.width, h = startRect.height;
-    function liveSize() {
-      const c = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const r = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
-      return c + "x" + r;
-    }
-    function onMove(ev) {
-      w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
-      h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
-      card.style.width = w + "px";
-      card.style.height = h + "px";
-      // Detail tier follows the live size, so extra stats
-      // fade in/out as the card passes each midpoint.
-      card.dataset.size = liveSize();
-    }
-    function onUp() {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      // Halfway rule: settle to whichever whole size the
-      // card's current width/height is closer to. Adding the
-      // gap first makes each size's exact width land on a
-      // whole number, so the tipping point is the true
-      // midpoint between two sizes.
-      const cols = Math.max(1, Math.min(4, Math.round((w + gap) / (cellW + gap))));
-      const rows = Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))));
-      const size = cols + "x" + rows;
-      // Size the ghost to the target, measure where the card
-      // will land, then glide the floating card into it.
-      SIZES.forEach(sz => ghost.classList.remove("s" + sz));
-      if (size !== "1x1") ghost.classList.add("s" + size);
-      const target = ghost.getBoundingClientRect();
-      card.style.transition = "left 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), top 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), width 0.22s cubic-bezier(0.22, 0.9, 0.3, 1), height 0.22s cubic-bezier(0.22, 0.9, 0.3, 1)";
-      requestAnimationFrame(() => {
-        card.style.left = target.left + "px";
-        card.style.top = target.top + "px";
-        card.style.width = target.width + "px";
-        card.style.height = target.height + "px";
-      });
-      setTimeout(() => {
-        applySize(card, size);
-        ghost.remove();
-        card.classList.remove("resizing", "floating");
-        card.style.position = "";
-        card.style.left = "";
-        card.style.top = "";
-        card.style.width = "";
-        card.style.height = "";
-        card.style.zIndex = "";
-        card.style.transition = "";
-        card.draggable = editing;
-        suppressClickUntil = Date.now() + 200;
-        saveLayout();
-      }, 240);
-    }
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+  // Body: sleep hours, steps, workout, active minutes.
+  $("body-save").addEventListener("click", async () => {
+    const out = await postJSON("/api/home/body", {
+      sleep_hours: $("body-sleep-hours").value,
+      steps: $("body-steps-in").value,
+      workout: $("body-workout").value,
+      active_min: $("body-active").value,
+    });
+    $("body-sleep").textContent = out.sleep_label;
+    $("body-steps").textContent = fmt(out.steps);
+    $("body-workout-label").textContent = out.workout
+      ? out.workout + (out.active_min ? " · " + out.active_min + " min" : "")
+      : "No workout logged today.";
   });
 
+  // Mood: tap a word to check in; the note saves when you leave it.
+  let moodScore = {{ home.mood.score }};
+  $("mood-btns").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-score]");
+    if (!btn) return;
+    moodScore = Number(btn.dataset.score);
+    for (const b of $("mood-btns").children) b.classList.toggle("picked", b === btn);
+    await postJSON("/api/home/mood", { score: moodScore, note: $("mood-note").value });
+  });
+  $("mood-note").addEventListener("change", async () => {
+    await postJSON("/api/home/mood", { score: moodScore, note: $("mood-note").value });
+  });
 </script>
 </body>
 </html>

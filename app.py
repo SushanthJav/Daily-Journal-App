@@ -481,6 +481,51 @@ def split_pages(content):
     return parts
 
 
+def _init_home_tables(conn):
+    """Tables for the homescreen widgets (water, food, reading,
+    body, mood). One row per day for the daily trackers, so logging
+    again just adds to today's row. The same CREATE TABLE words
+    work in SQLite and Postgres here because every column is plain
+    TEXT or INTEGER and the day itself is the primary key."""
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS water_days ("
+        "day TEXT PRIMARY KEY, ml INTEGER NOT NULL DEFAULT 0)"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS food_days ("
+        "day TEXT PRIMARY KEY, kcal INTEGER NOT NULL DEFAULT 0, "
+        "protein INTEGER NOT NULL DEFAULT 0, "
+        "carbs INTEGER NOT NULL DEFAULT 0, "
+        "fat INTEGER NOT NULL DEFAULT 0)"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS body_days ("
+        "day TEXT PRIMARY KEY, sleep_min INTEGER NOT NULL DEFAULT 0, "
+        "steps INTEGER NOT NULL DEFAULT 0, "
+        "active_min INTEGER NOT NULL DEFAULT 0, "
+        "workout TEXT NOT NULL DEFAULT '')"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS mood_days ("
+        "day TEXT PRIMARY KEY, score INTEGER NOT NULL DEFAULT 0, "
+        "note TEXT NOT NULL DEFAULT '')"
+    )
+    # Reading is one current book, not one row per day: a single
+    # row with id 1 that you update as you read.
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS reading_state ("
+        "id INTEGER PRIMARY KEY, book TEXT NOT NULL DEFAULT '', "
+        "author TEXT NOT NULL DEFAULT '', "
+        "page INTEGER NOT NULL DEFAULT 0, "
+        "total_pages INTEGER NOT NULL DEFAULT 0, "
+        "pages_today INTEGER NOT NULL DEFAULT 0, "
+        "books_done INTEGER NOT NULL DEFAULT 0, "
+        "quote TEXT NOT NULL DEFAULT '', "
+        "quote_by TEXT NOT NULL DEFAULT '', "
+        "updated_day TEXT NOT NULL DEFAULT '')"
+    )
+
+
 def init_db():
     """Create the tables if they don't exist yet.
 
@@ -532,6 +577,7 @@ def init_db():
                 "SELECT setval(pg_get_serial_sequence('journals', 'id'), "
                 "(SELECT MAX(id) FROM journals))"
             )
+            _init_home_tables(conn)
             return
         conn.execute(
             """
@@ -598,6 +644,7 @@ def init_db():
                 """
             )
             conn.execute("DROP TABLE entries_old")
+        _init_home_tables(conn)
 
 
 init_db()
@@ -870,6 +917,375 @@ def dashboard_stats():
     }
 
 
+def _clamp_int(value, low, high, default=0):
+    """Read a whole number from the browser, safely.
+
+    Anything missing or not a number becomes the default, and the
+    result is kept between low and high so a typo (or a prank)
+    cannot log a million glasses of water.
+    """
+    try:
+        number = int(float(value))
+    except (TypeError, ValueError):
+        number = default
+    return max(low, min(high, number))
+
+
+def home_stats():
+    """The numbers behind the homescreen widgets.
+
+    Journal numbers reuse dashboard_stats() (real entries). The
+    other widgets read their own one-row-per-day tables; a day
+    with nothing logged yet simply reads as zeros.
+    """
+    today = date.today()
+    today_iso = today.isoformat()
+    week_start = today - timedelta(days=today.weekday())  # Monday
+    week_days = [week_start + timedelta(days=i) for i in range(7)]
+    with get_db() as conn:
+        water_rows = {
+            r["day"]: r["ml"]
+            for r in conn.execute(
+                _ph("SELECT day, ml FROM water_days WHERE day >= ? AND day <= ?"),
+                (week_days[0].isoformat(), week_days[6].isoformat()),
+            ).fetchall()
+        }
+        food = conn.execute(
+            _ph("SELECT kcal, protein, carbs, fat FROM food_days WHERE day = ?"),
+            (today_iso,),
+        ).fetchone()
+        body = conn.execute(
+            _ph(
+                "SELECT sleep_min, steps, active_min, workout "
+                "FROM body_days WHERE day = ?"
+            ),
+            (today_iso,),
+        ).fetchone()
+        sleep_rows = {
+            r["day"]: r["sleep_min"]
+            for r in conn.execute(
+                _ph(
+                    "SELECT day, sleep_min FROM body_days "
+                    "WHERE day >= ? AND day <= ?"
+                ),
+                (week_days[0].isoformat(), week_days[6].isoformat()),
+            ).fetchall()
+        }
+        mood_rows = {
+            r["day"]: r
+            for r in conn.execute(
+                _ph(
+                    "SELECT day, score, note FROM mood_days "
+                    "WHERE day >= ? AND day <= ?"
+                ),
+                (week_days[0].isoformat(), week_days[6].isoformat()),
+            ).fetchall()
+        }
+        reading = conn.execute(
+            "SELECT book, author, page, total_pages, pages_today, "
+            "books_done, quote, quote_by FROM reading_state WHERE id = 1"
+        ).fetchone()
+
+    water_ml = water_rows.get(today_iso, 0)
+    water_goal = 2500
+    food = dict(food) if food else {"kcal": 0, "protein": 0, "carbs": 0, "fat": 0}
+    body = (
+        dict(body)
+        if body
+        else {"sleep_min": 0, "steps": 0, "active_min": 0, "workout": ""}
+    )
+    reading = (
+        dict(reading)
+        if reading
+        else {
+            "book": "",
+            "author": "",
+            "page": 0,
+            "total_pages": 0,
+            "pages_today": 0,
+            "books_done": 0,
+            "quote": "",
+            "quote_by": "",
+        }
+    )
+    reading_pct = (
+        round(100 * reading["page"] / reading["total_pages"])
+        if reading["total_pages"]
+        else 0
+    )
+    mood_today = mood_rows.get(today_iso)
+    journal = dashboard_stats()
+    # Heatmap dots for the journal widget: the last 35 days
+    # (five weeks), oldest first, lit on days with an entry.
+    with get_db() as conn:
+        written = {
+            r["entry_date"]
+            for r in conn.execute(
+                _ph("SELECT DISTINCT entry_date FROM entries WHERE entry_date >= ?"),
+                ((today - timedelta(days=34)).isoformat(),),
+            ).fetchall()
+        }
+    heat35 = [
+        (today - timedelta(days=34 - i)).isoformat() in written for i in range(35)
+    ]
+
+    return {
+        "today_label": today.strftime("%A, %B ") + str(today.day),
+        "journal": journal,
+        "heat35": heat35,
+        "water": {
+            "ml": water_ml,
+            "liters": round(water_ml / 1000, 2),
+            "goal_ml": water_goal,
+            "pct": min(100, round(100 * water_ml / water_goal)),
+            "week": [
+                {
+                    "label": d.strftime("%a")[0],
+                    "ml": water_rows.get(d.isoformat(), 0),
+                    "pct": min(
+                        100, round(100 * water_rows.get(d.isoformat(), 0) / water_goal)
+                    ),
+                    "today": d == today,
+                }
+                for d in week_days
+            ],
+        },
+        "food": {
+            **food,
+            "goal": 2000,
+            "pct": min(100, round(100 * food["kcal"] / 2000)),
+            "remaining": max(0, 2000 - food["kcal"]),
+            "protein_pct": min(100, round(100 * food["protein"] / 110)),
+            "carbs_pct": min(100, round(100 * food["carbs"] / 225)),
+            "fat_pct": min(100, round(100 * food["fat"] / 70)),
+        },
+        "reading": {**reading, "pct": reading_pct},
+        "body": {
+            **body,
+            "sleep_label": f"{body['sleep_min'] // 60}h {body['sleep_min'] % 60:02d}m"
+            if body["sleep_min"]
+            else "—",
+            "week": [
+                {
+                    "label": d.strftime("%a")[0],
+                    "hours": round(sleep_rows.get(d.isoformat(), 0) / 60, 1),
+                    "pct": min(
+                        100,
+                        round(100 * sleep_rows.get(d.isoformat(), 0) / (9 * 60)),
+                    ),
+                    "today": d == today,
+                }
+                for d in week_days
+            ],
+        },
+        "mood": {
+            "score": mood_today["score"] if mood_today else 0,
+            "note": mood_today["note"] if mood_today else "",
+            "week": [
+                {
+                    "label": d.strftime("%a")[0],
+                    "score": mood_rows[d.isoformat()]["score"]
+                    if d.isoformat() in mood_rows
+                    else 0,
+                    "today": d == today,
+                }
+                for d in week_days
+            ],
+        },
+    }
+
+
+@app.route("/api/home/water", methods=["POST"])
+def home_water():
+    """Add (or remove) a glass of water for today. 250 ml a glass."""
+    data = request.get_json(silent=True) or request.form
+    delta = _clamp_int(data.get("delta_ml"), -2500, 2500)
+    today = date.today().isoformat()
+    with get_db() as conn:
+        conn.execute(
+            _ph(
+                "INSERT INTO water_days (day, ml) VALUES (?, ?) "
+                "ON CONFLICT(day) DO UPDATE SET ml = water_days.ml + excluded.ml"
+            ),
+            (today, delta),
+        )
+        conn.execute(
+            _ph("UPDATE water_days SET ml = 0 WHERE day = ? AND ml < 0"), (today,)
+        )
+        ml = conn.execute(
+            _ph("SELECT ml FROM water_days WHERE day = ?"), (today,)
+        ).fetchone()["ml"]
+    return jsonify(
+        {"ml": ml, "liters": round(ml / 1000, 2), "pct": min(100, round(100 * ml / 2500))}
+    )
+
+
+@app.route("/api/home/food", methods=["POST"])
+def home_food():
+    """Add a meal's calories and macros to today."""
+    data = request.get_json(silent=True) or request.form
+    kcal = _clamp_int(data.get("kcal"), 0, 5000)
+    protein = _clamp_int(data.get("protein"), 0, 500)
+    carbs = _clamp_int(data.get("carbs"), 0, 1000)
+    fat = _clamp_int(data.get("fat"), 0, 500)
+    today = date.today().isoformat()
+    with get_db() as conn:
+        conn.execute(
+            _ph(
+                "INSERT INTO food_days (day, kcal, protein, carbs, fat) "
+                "VALUES (?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE SET "
+                "kcal = food_days.kcal + excluded.kcal, "
+                "protein = food_days.protein + excluded.protein, "
+                "carbs = food_days.carbs + excluded.carbs, "
+                "fat = food_days.fat + excluded.fat"
+            ),
+            (today, kcal, protein, carbs, fat),
+        )
+        row = conn.execute(
+            _ph("SELECT kcal, protein, carbs, fat FROM food_days WHERE day = ?"),
+            (today,),
+        ).fetchone()
+    out = dict(row)
+    out["pct"] = min(100, round(100 * out["kcal"] / 2000))
+    out["remaining"] = max(0, 2000 - out["kcal"])
+    out["protein_pct"] = min(100, round(100 * out["protein"] / 110))
+    out["carbs_pct"] = min(100, round(100 * out["carbs"] / 225))
+    out["fat_pct"] = min(100, round(100 * out["fat"] / 70))
+    return jsonify(out)
+
+
+@app.route("/api/home/reading", methods=["POST"])
+def home_reading():
+    """Update the current book: title, author, page, total pages."""
+    data = request.get_json(silent=True) or request.form
+    today = date.today().isoformat()
+    with get_db() as conn:
+        old = conn.execute(
+            "SELECT book, author, page, total_pages, pages_today, "
+            "books_done, quote, quote_by, updated_day "
+            "FROM reading_state WHERE id = 1"
+        ).fetchone()
+        old = dict(old) if old else {}
+        book = str(data.get("book", old.get("book", ""))).strip()[:120]
+        author = str(data.get("author", old.get("author", ""))).strip()[:80]
+        page = _clamp_int(data.get("page"), 0, 100000, old.get("page", 0))
+        total = _clamp_int(
+            data.get("total_pages"), 0, 100000, old.get("total_pages", 0)
+        )
+        if total and page > total:
+            page = total
+        # Pages read today: how far the page number moved since the
+        # last update today; a new day starts the count fresh.
+        if old.get("updated_day") == today and book == old.get("book"):
+            pages_today = old.get("pages_today", 0) + max(0, page - old.get("page", 0))
+        else:
+            pages_today = 0
+        books_done = old.get("books_done", 0)
+        if data.get("finished"):
+            books_done += 1
+        quote = str(data.get("quote", old.get("quote", ""))).strip()[:300]
+        quote_by = str(data.get("quote_by", old.get("quote_by", ""))).strip()[:80]
+        conn.execute(
+            _ph(
+                "INSERT INTO reading_state (id, book, author, page, "
+                "total_pages, pages_today, books_done, quote, quote_by, "
+                "updated_day) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET book = excluded.book, "
+                "author = excluded.author, page = excluded.page, "
+                "total_pages = excluded.total_pages, "
+                "pages_today = excluded.pages_today, "
+                "books_done = excluded.books_done, "
+                "quote = excluded.quote, quote_by = excluded.quote_by, "
+                "updated_day = excluded.updated_day"
+            ),
+            (book, author, page, total, pages_today, books_done, quote, quote_by, today),
+        )
+    pct = round(100 * page / total) if total else 0
+    return jsonify(
+        {
+            "book": book,
+            "author": author,
+            "page": page,
+            "total_pages": total,
+            "pages_today": pages_today,
+            "books_done": books_done,
+            "pct": pct,
+        }
+    )
+
+
+@app.route("/api/home/body", methods=["POST"])
+def home_body():
+    """Set today's sleep, steps, active minutes, and workout name."""
+    data = request.get_json(silent=True) or request.form
+    today = date.today().isoformat()
+    with get_db() as conn:
+        old = conn.execute(
+            _ph(
+                "SELECT sleep_min, steps, active_min, workout "
+                "FROM body_days WHERE day = ?"
+            ),
+            (today,),
+        ).fetchone()
+        old = dict(old) if old else {}
+        sleep_min = _clamp_int(
+            data.get("sleep_min"), 0, 1440, old.get("sleep_min", 0)
+        )
+        if data.get("sleep_hours") not in (None, ""):
+            sleep_min = _clamp_int(
+                float(data.get("sleep_hours", 0)) * 60, 0, 1440, sleep_min
+            )
+        steps = _clamp_int(data.get("steps"), 0, 200000, old.get("steps", 0))
+        active = _clamp_int(
+            data.get("active_min"), 0, 1440, old.get("active_min", 0)
+        )
+        workout = str(data.get("workout", old.get("workout", ""))).strip()[:60]
+        conn.execute(
+            _ph(
+                "INSERT INTO body_days (day, sleep_min, steps, active_min, "
+                "workout) VALUES (?, ?, ?, ?, ?) ON CONFLICT(day) DO UPDATE "
+                "SET sleep_min = excluded.sleep_min, steps = excluded.steps, "
+                "active_min = excluded.active_min, workout = excluded.workout"
+            ),
+            (today, sleep_min, steps, active, workout),
+        )
+    return jsonify(
+        {
+            "sleep_min": sleep_min,
+            "sleep_label": f"{sleep_min // 60}h {sleep_min % 60:02d}m"
+            if sleep_min
+            else "—",
+            "steps": steps,
+            "active_min": active,
+            "workout": workout,
+        }
+    )
+
+
+@app.route("/api/home/mood", methods=["POST"])
+def home_mood():
+    """Set today's mood check-in (1-5) and an optional note."""
+    data = request.get_json(silent=True) or request.form
+    today = date.today().isoformat()
+    score = _clamp_int(data.get("score"), 0, 5)
+    note = str(data.get("note", "")).strip()[:140]
+    with get_db() as conn:
+        if not note:
+            old = conn.execute(
+                _ph("SELECT note FROM mood_days WHERE day = ?"), (today,)
+            ).fetchone()
+            note = old["note"] if old else ""
+        conn.execute(
+            _ph(
+                "INSERT INTO mood_days (day, score, note) VALUES (?, ?, ?) "
+                "ON CONFLICT(day) DO UPDATE SET score = excluded.score, "
+                "note = excluded.note"
+            ),
+            (today, score, note),
+        )
+    return jsonify({"score": score, "note": note})
+
+
 @app.route("/", methods=["GET"])
 def dashboard():
     """Home page: the wellness dashboard.
@@ -879,7 +1295,7 @@ def dashboard():
     """
     if "journal" in request.args:
         return redirect(url_for("index", journal=request.args.get("journal")))
-    return render_template("dashboard.html", stats=dashboard_stats())
+    return render_template("dashboard.html", home=home_stats())
 
 
 @app.route("/journal", methods=["GET"])
