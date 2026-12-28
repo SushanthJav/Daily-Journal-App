@@ -2010,6 +2010,32 @@
     .grid .w-mood[data-size="1x1"] .card-inner{gap:5px}
     .grid .w-mood[data-size="1x1"] .mood-btns{gap:3px}
   }
+
+  .mood-note-label{display:block;font-size:.78rem;color:var(--soft);margin-bottom:6px}
+  @media (max-width:620px){
+    /* v121b: water tall 1x2 — no ring remnant behind the minus
+       button; amount + week pills + buttons only */
+    .grid .w-water[data-size="1x2"] .water-ring,
+    .grid .w-water[data-size="1x2"] .water-pct{display:none!important}
+    .grid .w-water[data-size="1x2"] .water-btns{justify-content:space-between}
+    /* v121b: mood pills in an even grid, never awkward wrap */
+    .grid .w-mood .mood-btns{display:grid;gap:6px;width:100%}
+    .grid .w-mood[data-size^="2x"] .mood-btns{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .grid .w-mood[data-size="1x2"] .mood-btns{grid-template-columns:1fr 1fr}
+    .grid .w-mood[data-size="1x2"] .mood-btns button:last-child{grid-column:span 2}
+    .grid .w-mood .mood-btns button{padding:8px 4px;font-size:.86rem;min-height:40px;
+      text-align:center;white-space:nowrap}
+    .grid .w-mood[data-size="1x1"] .mood-btns button{min-height:30px;font-size:.78rem}
+    /* week dots: 7 equal columns, dot/letter/word centered */
+    .grid .w-mood .mood-dots{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:2px;width:100%;align-items:start}
+    .grid .w-mood .mood-dots .col{align-items:center;min-width:0;gap:5px;text-align:center}
+    .grid .w-mood .mood-dots .dot{transform:none!important;margin:0 auto}
+    .grid .w-mood .mood-dots .day{text-align:center}
+    .grid .w-mood .mood-word{display:block;width:100%;text-align:center;
+      font-size:.64rem;color:var(--soft);white-space:nowrap;overflow:hidden}
+    .grid .w-mood[data-size="1x1"] .mood-dots{display:none!important}
+  }
 </style>
 </head>
 <body>
@@ -2113,7 +2139,7 @@
           <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></div>
           <div class="sub books-progress"><span id="reading-page-label">{% if home.reading.pct %}{{ home.reading.pct }}% read{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}{% else %}start reading{% endif %}</span></div>
           <div class="bar"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
-          <div class="preview" id="book-pill" role="button" tabindex="0" aria-label="Add or update your book" title="Add or update your book">
+          <div class="preview" id="book-pill" data-entry="/books#controls" role="button" tabindex="0" aria-label="Add or update your book" title="Add or update your book">
             <div class="covers"><i></i><i></i><i></i></div>
             <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}add a book{% endif %}</b>
             <span id="reading-today-label">{% if home.reading.book %}p. {{ home.reading.page }} · {{ home.reading.pages_today }} pages today{% else %}books{% endif %}</span></div>
@@ -2141,7 +2167,7 @@
         </div>
       </div>
       <details id="book-details">
-        <summary id="book-summary" aria-hidden="true">{% if home.reading.book %}update book{% else %}add a book{% endif %} ›</summary>
+        <summary id="book-summary" data-entry="/books#controls" aria-hidden="true">{% if home.reading.book %}update book{% else %}add a book{% endif %} ›</summary>
         <div class="fields">
           <input class="grow" id="book-title" placeholder="book title" value="{{ home.reading.book }}">
           <input class="grow" id="book-author" placeholder="Author" value="{{ home.reading.author }}">
@@ -2222,7 +2248,7 @@
         </div>
       </div>
       <details>
-        <summary id="body-summary">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}log today{% endif %} ›</summary>
+        <summary id="body-summary" data-entry="/body#controls">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}log today{% endif %} ›</summary>
         <div class="fields">
           <input id="body-sleep-hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
           <input id="body-steps-in" type="number" min="0" placeholder="Steps">
@@ -2290,7 +2316,7 @@
         </div>
       </div>
       <details>
-        <summary id="food-summary">{% if home.food.kcal == 0 %}+ log a meal{% else %}+ Add a meal{% endif %}</summary>
+        <summary id="food-summary" data-entry="/food#controls">{% if home.food.kcal == 0 %}+ log a meal{% else %}+ Add a meal{% endif %}</summary>
         <div class="fields">
           <input id="food-kcal-in" type="number" min="0" placeholder="kcal">
           <input id="food-protein-in" type="number" min="0" placeholder="P g">
@@ -2335,7 +2361,7 @@
         </div>
       </div>
       {% endif %}
-      <div class="mood-note"><input id="mood-note" placeholder="one-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
+      <div class="mood-note"><label class="mood-note-label" for="mood-note">today's note</label><input id="mood-note" data-entry="/mood#controls" placeholder="one-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
     </section>
   </main>
   <p class="hint" id="hint">drag to rearrange · − removes · drag the glass corner to resize · tap anywhere to finish</p>
@@ -2764,6 +2790,39 @@
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
   });
+
+  /* ---- v121: mobile entry buttons go to detail pages ----
+     On phone widths, anything that makes you type (add a book,
+     log today, log a meal, mood note) navigates to that topic's
+     page, where the same form lives with room to breathe.
+     Defined-amount taps stay inline: water + / − one glass and
+     the mood choice pills. Desktop keeps inline forms. */
+  const entryMQ = matchMedia("(max-width:768px)");
+  function entryHref(e) {
+    const marked = e.target.closest("[data-entry]");
+    if (marked) return marked.dataset.entry;
+    // a form field inside an inline details panel (e.g. opened
+    // before rotating/resizing) also routes to the topic page
+    const field = e.target.closest("details input, details button");
+    const card = field && field.closest(".card[data-href]");
+    return card ? card.dataset.href + "#controls" : null;
+  }
+  document.addEventListener("click", (e) => {
+    if (!entryMQ.matches || editing) return;
+    const href = entryHref(e);
+    if (!href) return;
+    e.preventDefault(); e.stopPropagation();
+    if (document.activeElement) document.activeElement.blur();
+    window.location.href = href;
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (!entryMQ.matches || editing) return;
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const href = entryHref(e);
+    if (!href || e.target.closest("input")) return;
+    e.preventDefault(); e.stopPropagation();
+    window.location.href = href;
+  }, true);
 </script>
 </body>
 </html>
