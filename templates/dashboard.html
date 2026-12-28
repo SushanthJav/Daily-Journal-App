@@ -1627,6 +1627,290 @@
   @media (max-width:380px){
     .grid .w-food[data-size="1x2"] .macro{display:none}
   }
+
+  /* v119 (mobile tall-face fill + dock clearance): Sushanth's
+     iPhone showed 1x2 cards with a huge empty middle and stats
+     pinned to the bottom, the books pill as a tall empty box
+     (a desktop rule set it display:block at 1x2), the journal
+     CTA chevron clipped at the pill edge, and the floating
+     dock covering card bottoms. Tall faces now distribute
+     real info blocks through the full height (week dots,
+     bigger ovals, quote + stats, macros, mood dots), the
+     pill is a normal 54px row anchored to the bottom padding,
+     the CTA scales to the card so text + chevron stay inside,
+     and the page gets enough bottom padding that the last
+     cards scroll fully clear of the dock. Mobile only. */
+  @media (max-width:620px){
+    body{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+    html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    .edit-tip{margin-bottom:8px}
+    /* every face distributes its blocks; no pooled void */
+    .grid .card .card-inner{justify-content:space-between}
+    .grid .card[data-size$="x2"] .card-inner{gap:12px}
+    .grid .more-stats{grid-template-columns:repeat(2,1fr);gap:10px 12px;padding-top:10px}
+    .grid .mstat b{font-size:.98rem}
+    .grid .mstat span{font-size:.72rem}
+    /* tall + wide-tall faces reveal their extra real info */
+    .grid .card[data-size$="x2"] .more,
+    .grid .card[data-size$="x2"] .more-tall{display:block!important}
+    .grid .card[data-size="1x2"] .more-inline{display:none!important}
+
+    /* BOOKS: pill is a normal row again, anchored bottom with
+       insets = card padding; quote fills the middle */
+    .grid .w-books .preview{display:flex!important;flex:0 0 auto;
+      height:54px;min-height:54px;align-items:center;gap:10px;
+      padding:8px 12px;margin-top:auto;width:100%}
+    .grid .w-books .preview>div{min-width:0}
+    .grid .w-books .preview b,.grid .w-books .preview span{
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+    .grid .w-books .preview .chev{margin-left:auto;flex:none}
+    .grid .w-books .books-left .label{margin-top:0!important}
+    .grid .w-books[data-size="1x2"] .row{height:100%;gap:8px}
+    .grid .w-books[data-size="1x2"] .books-quote{flex:1 1 auto;min-height:0;
+      display:flex!important;flex-direction:column;justify-content:center;
+      padding-top:6px;overflow:hidden}
+    .grid .w-books[data-size="1x2"] .qtext{-webkit-line-clamp:3!important;
+      font-size:.92rem;line-height:1.45}
+    .grid .w-books[data-size="1x2"] .books-more{margin-top:10px}
+    .grid .w-books[data-size="1x2"] .books-more .more-stats{margin-bottom:0}
+    .grid .w-books[data-size="1x2"] .books-more .more-tall{display:none!important}
+    .grid .w-books[data-size="2x2"] .books-quote{display:flex!important}
+    .grid .w-books[data-size="2x2"] .qtext{display:-webkit-box!important;
+      -webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .grid .w-books[data-size="2x2"] .books-quote .by{display:block!important}
+
+    /* ACTIVITY tall: label, stats, week dots + week numbers,
+       month stats — spread through the height, no void */
+    .grid .w-activity[data-size="1x2"] .activity-stats{
+      grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+    .grid .w-activity[data-size="1x2"] .activity-week{
+      display:flex!important;flex-direction:column;align-items:stretch;
+      gap:12px;margin-top:0;border-top:1px solid rgba(255,255,255,.09);
+      padding-top:12px}
+    .grid .w-activity[data-size="1x2"] .activity-week .wdots{
+      justify-content:space-between;gap:0}
+    .grid .w-activity[data-size="1x2"] .activity-week .wstats{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+    .grid .w-activity[data-size="1x2"] .activity-week .wstats div:last-child{display:none}
+    .grid .w-activity[data-size="1x2"] .activity-more{margin-top:0}
+    .grid .w-activity[data-size="1x2"] .monthdots{
+      display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin-top:0}
+    .grid .w-activity[data-size="1x2"] .monthdots i{width:9px;height:9px}
+    .grid .w-activity[data-size="1x2"] .activity-more>p{display:none}
+    .grid .w-activity[data-size="1x2"] .activity-more .more-stats{margin-top:10px}
+    .grid .w-activity[data-size="2x2"] .activity-week{display:flex!important;
+      margin-top:0}
+    .grid .w-activity[data-size="2x2"] .activity-stats{margin-top:0}
+
+    /* WORKOUT tall: ovals grow to fill, per-day minutes and
+       week stats join, log line stays on the bottom padding */
+    .grid .w-workout[data-size="1x2"] .ovals{flex:1 1 auto;min-height:0;
+      height:auto;align-items:stretch}
+    .grid .w-workout[data-size="1x2"] .ovals .col{justify-content:flex-end;gap:6px}
+    .grid .w-workout[data-size="1x2"] .oval{flex:1 1 auto;height:auto;
+      min-height:64px;max-height:none;width:100%;max-width:17px}
+    .grid .w-workout[data-size="1x2"] .oval-min{display:block;font-size:.66rem}
+    .grid .w-workout[data-size="1x2"] .workout-stats{margin-top:0}
+    .grid .w-workout[data-size="1x2"] .workout-more{display:block!important}
+    .grid .w-workout[data-size="2x2"] .ovals{flex:1 1 auto;min-height:0;height:auto}
+    .grid .w-workout[data-size="2x2"] .oval{flex:1 1 auto;height:auto;min-height:64px;max-height:none}
+    .grid .w-workout[data-size="2x2"] .oval-min{display:block}
+
+    /* WATER tall: week pills fill the middle, buttons bottom */
+    .grid .w-water[data-size="1x2"] .water-right{height:100%;
+      display:flex;flex-direction:column;justify-content:space-between;
+      margin-top:0;padding-top:34px}
+    .grid .w-water[data-size="1x2"] .week{display:flex!important;flex:1 1 auto;
+      min-height:0;margin-top:14px;align-items:stretch;gap:8px}
+    .grid .w-water[data-size="1x2"] .week .pill{flex:1 1 auto;height:auto;width:12px}
+    .grid .w-water[data-size="1x2"] .water-btns{position:static;margin-top:12px}
+    .grid .w-water[data-size="1x2"] .water-more{display:none!important}
+    .grid .w-water[data-size="2x2"] .water-more{display:block!important;margin-left:0}
+
+    /* JOURNAL: CTA text + chevron always inside the pill */
+    .grid .w-journal .jp-cta{display:inline-flex;align-items:center;gap:5px;
+      box-sizing:border-box;max-width:100%;white-space:nowrap;
+      font-size:min(.85rem,6.4cqw);padding:8px 12px;line-height:1.2}
+    .grid .w-journal[data-size="1x2"] .jp-cta{font-size:min(.8rem,6cqw);padding:8px 10px}
+    .grid .w-journal[data-size="1x2"] .journal-preview{margin-top:0}
+    .grid .w-journal[data-size="1x2"] .jp-excerpt{-webkit-line-clamp:3}
+    .grid .w-journal[data-size="1x2"] .journal-more{margin-top:0}
+    .grid .w-journal[data-size="1x2"] .journal-more .more-list{display:none!important}
+    .grid .w-journal[data-size="1x2"] .months{display:block;margin-top:0}
+    .grid .w-journal[data-size="1x2"] .months .ticks{display:grid}
+    .grid .w-journal[data-size="2x2"] .journal-more .more-list{display:block!important}
+
+    /* FOOD tall: numbers stack clean, macros + week stats fill */
+    .grid .w-food[data-size^="1x"] .food-stats{gap:8px}
+    .grid .w-food[data-size^="1x"] .bigstat b{font-size:min(1.55rem,10.5cqw)!important}
+    .grid .w-food[data-size^="1x"] .bigstat span{font-size:.76rem;white-space:nowrap}
+    .grid .w-food[data-size="1x2"] .macro{display:block!important}
+    .grid .w-food[data-size="1x2"] .macro .bar{display:block;height:8px}
+    .grid .w-food[data-size="1x2"] .food-more{margin-top:0}
+    .grid .w-food[data-size="1x2"] .minibars{display:none}
+    .grid .w-food details{margin-top:0}
+
+    /* MOOD tall: buttons, week dots, stats and note spread out */
+    .grid .w-mood[data-size="1x2"] .mood-dots{display:flex!important;margin-top:0}
+    .grid .w-mood[data-size="1x2"] .mood-word{display:block;font-size:.64rem}
+    .grid .w-mood[data-size="1x2"] .mood-note{display:block;margin-top:0;max-width:100%}
+    .grid .w-mood[data-size="1x2"] .mood-btns{margin-top:0}
+    .grid .w-mood[data-size="2x2"] .mood-word{display:block}
+  }
+  @media (max-width:380px){
+    .grid .w-food[data-size="1x2"] .macro{display:block!important}
+    .grid .w-food[data-size="1x2"] .macro-fat{display:none!important}
+  }
+
+  /* v119b: measured fixes from the 390x844 matrix — quote was
+     hidden by an older x2 rule, water minus sat off-card, and
+     2x2 stat blocks overflowed the bottom padding. */
+  @media (max-width:620px){
+    .grid .label .dim{display:none!important}
+    .grid .card[data-size="2x2"] .more-stats{grid-template-columns:repeat(4,1fr);gap:8px}
+    .grid .card[data-size="2x2"] .mstat b{font-size:.9rem}
+    .grid .card[data-size="2x2"] .mstat span{font-size:.66rem}
+    .grid .w-books[data-size="1x2"] .qtext{display:-webkit-box!important}
+    .grid .w-water[data-size="1x2"] .water-right{width:100%;margin-left:0}
+    .grid .w-water[data-size="1x2"] .water-amount,
+    .grid .w-water[data-size="1x2"] .water-right .sub{text-align:left}
+    .grid .w-water[data-size="1x2"] .water-btns{width:100%;left:auto;right:auto;
+      justify-content:space-between}
+    .grid .w-water[data-size="1x2"] .water-pct{display:none}
+    .grid .w-journal .journal-graph{display:none}
+    .grid .w-journal[data-size="2x2"] .journal-more .more-list{display:none!important}
+    .grid .w-journal[data-size="2x2"] .journal-head{width:54%}
+    .grid .w-journal[data-size="2x2"] .journal-preview{position:absolute;
+      right:0;top:0;width:44%;margin-top:0}
+    .grid .w-journal[data-size="2x2"] .months{margin-top:0}
+    .grid .w-food[data-size="2x2"] .macro{padding:0}
+    .grid .w-food[data-size="2x2"] .minibars{display:none}
+    .grid .w-food[data-size="2x2"] details{margin-top:auto}
+    .grid .w-mood[data-size="2x2"] .more-stats{grid-template-columns:repeat(3,1fr)}
+    .grid .w-mood[data-size="2x2"] .mood-note{margin-top:0;max-width:100%}
+    .grid .w-activity[data-size="1x1"] .activity-week{display:flex!important;
+      flex-direction:column;gap:8px;margin-top:0;border-top:1px solid rgba(255,255,255,.09);
+      padding-top:10px}
+    .grid .w-activity[data-size="1x1"] .activity-week .wdots{justify-content:space-between;gap:0}
+    .grid .w-activity[data-size="1x1"] .activity-week .wstats{display:none}
+    .grid .w-activity[data-size="1x1"] .activity-stats{margin-top:0}
+    .grid .w-workout[data-size="1x1"] .ovals{flex:1 1 auto;min-height:0;height:auto}
+    .grid .w-workout[data-size="1x1"] .oval{flex:1 1 auto;height:auto;min-height:34px;max-height:none}
+  }
+  @media (max-width:620px){
+    .grid .w-books[data-size="1x2"] .qtext{flex:0 0 auto}
+    .grid .w-books[data-size="1x2"] .books-more .mstat:nth-child(n+3){display:none}
+    .grid .w-journal[data-size="2x2"] .jp-cta{font-size:.72rem;padding:7px 10px}
+    .grid .w-journal[data-size="2x2"] .journal-preview{width:47%}
+    .grid .w-food[data-size="2x2"] .card-inner{gap:8px}
+    .grid .w-food[data-size="2x2"] .bigstat b{font-size:2rem!important}
+    .grid .w-food[data-size="2x2"] .macro .sub{font-size:.9rem;margin-bottom:3px}
+    .grid .w-food[data-size="2x2"] .macro .bar{display:block;height:6px}
+    .grid .w-food[data-size="2x2"] summary{min-height:36px}
+    .grid .w-mood[data-size="2x2"] .card-inner{gap:8px}
+    .grid .w-mood[data-size="2x2"] .mood-btns button{min-height:38px;padding:7px 14px}
+    .grid .w-mood[data-size="2x2"] .mood-note input{min-height:40px}
+    .grid .w-workout[data-size="1x1"] .ovals{flex-basis:auto}
+    .grid .w-workout[data-size="1x1"] .ovals .col{height:100%}
+  }
+  @media (max-width:620px){
+    .grid .w-books[data-size="1x2"] .books-quote{justify-content:flex-start}
+    .grid .w-books[data-size="1x2"] .qtext{-webkit-line-clamp:2!important}
+    .grid .w-books[data-size="1x2"] .mstat span{white-space:nowrap}
+    .grid .w-journal[data-size="2x2"] .journal-head{width:100%}
+    .grid .w-journal[data-size="2x2"] .hero{font-size:2.5rem}
+    .grid .w-journal[data-size="2x2"] .journal-preview{position:static;width:100%;margin-top:8px}
+    .grid .w-journal[data-size="2x2"] .jp-excerpt{-webkit-line-clamp:1}
+    .grid .w-journal[data-size="2x2"] .jp-cta{font-size:.8rem;padding:7px 12px}
+    .grid .w-food[data-size="2x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-food[data-size="2x2"] .macro-fat{display:none}
+    .grid .w-mood[data-size="2x2"] .mood-dots .dot{transform:none!important}
+    .grid .w-mood[data-size="2x2"] .mood-btns{gap:6px}
+    .grid .w-mood[data-size="2x2"] .mood-btns button{min-height:36px;padding:6px 13px}
+  }
+  @media (max-width:620px){
+    .grid .w-journal[data-size="2x2"] .jp-excerpt{display:none}
+    .grid .w-journal[data-size="2x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-mood[data-size="2x2"] .empty-line{display:none}
+  }
+  @media (max-width:620px){
+    .grid .w-mood[data-size="2x2"] .mood-note input{min-height:36px;height:36px}
+    .grid .w-mood[data-size="2x2"] .mood-dots .col{gap:4px}
+  }
+  @media (max-width:620px){
+    .grid .w-books:not([data-size="1x2"]) .preview{left:var(--pad);right:var(--pad);
+      bottom:var(--pad);width:auto}
+    .grid .w-books[data-size="2x1"] .hero{font-size:1.7rem}
+    .grid .w-books[data-size="2x1"] .row{padding-bottom:66px}
+    .grid .w-mood[data-size="1x1"] .mood-btns button{min-height:28px;padding:4px 8px}
+    .grid .w-journal[data-size="1x2"] .journal-more .mstat:nth-child(n+3){display:none}
+    .grid .w-journal[data-size="1x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-workout .label{flex:0 0 auto;position:relative;z-index:2}
+    .grid .w-workout .ovals{margin-top:0}
+    .grid .w-activity[data-size="1x2"] .activity-week .wdots{width:100%}
+    .grid .w-activity[data-size="1x2"] .activity-week .wdots .col{flex:1;min-width:0}
+    .grid .w-activity[data-size="1x2"] .activity-week .wstats>*{min-width:0}
+    .grid .w-activity[data-size="1x2"] .activity-week .wstats b{font-size:.95rem}
+    .grid .w-activity[data-size="1x2"] .activity-week .wstats span{white-space:normal}
+    .grid .w-food[data-size="1x2"] .food-more .mstat:nth-child(n+3){display:none}
+    .grid .w-food[data-size="1x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-mood[data-size="1x2"] .mood-more .mstat:nth-child(n+3){display:none}
+    .grid .w-mood[data-size="1x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-mood[data-size="1x2"] .mood-note input{min-height:38px;height:38px}
+    .grid .w-mood[data-size="1x2"] .mood-btns button{min-height:36px;padding:6px 12px}
+    .grid .w-journal[data-size="2x1"] .hero{font-size:1.8rem}
+    .grid .w-journal[data-size="2x1"] .journal-preview{margin-top:6px}
+    .grid .w-workout[data-size="2x1"] .ovals{flex:0 0 44px}
+    .grid .w-workout[data-size="2x1"] .oval{min-height:26px}
+    .grid .w-food[data-size="2x1"] .bigstat b{font-size:1.7rem!important}
+    .grid .w-food[data-size="2x1"] summary{min-height:34px}
+    .grid .w-books[data-size="2x2"] .books-more .more-tall .sub{display:none}
+    .grid .w-activity[data-size="2x2"] .activity-more>p{display:none}
+    .grid .w-activity[data-size="2x2"] .monthdots{margin-top:0;gap:7px}
+    .grid .w-activity[data-size="2x2"] .activity-week{padding-top:10px}
+    .grid .w-water[data-size="2x1"] .water-right{width:62%}
+    .grid .w-water[data-size="2x1"] .water-right .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-water[data-size="2x1"] .water-btns{position:static}
+  }
+  @media (max-width:620px){
+    .grid .more-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid .card[data-size="2x2"] .more-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid .w-mood[data-size="2x2"] .more-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid .more-stats>*{min-width:0}
+    .grid .w-mood[data-size="1x1"] .empty-line{display:none}
+    .grid .w-journal[data-size="1x2"] .months{display:none}
+    .grid .w-workout[data-size="1x2"] .oval{min-height:48px}
+    .grid .w-workout[data-size="1x2"] .workout-more .mstat:nth-child(n+3){display:none}
+    .grid .w-activity[data-size="1x2"] .monthdots{grid-template-columns:repeat(10,minmax(0,1fr))}
+    .grid .w-activity[data-size="1x2"] .activity-more .mstat:nth-child(n+3){display:none}
+    .grid .w-activity[data-size="1x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .grid .w-food[data-size="1x2"] .macro-fat{display:none!important}
+    .grid .w-water[data-size="2x1"] .water-btns{margin-top:6px}
+    .grid .w-water[data-size="2x1"] .water-amount{font-size:1.15rem}
+    .grid .w-journal[data-size="2x1"] .hero{font-size:1.6rem}
+    .grid .w-books[data-size="2x2"] .shelf{display:none}
+    .grid .w-activity[data-size="2x2"] .mstat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  @media (max-width:620px){
+    .grid .w-mood[data-size="1x1"] .mood-btns{gap:4px;margin-top:0}
+    .grid .w-food[data-size="1x2"] .food-more{display:none!important}
+    .grid .w-mood[data-size="1x2"] .mood-more{display:none!important}
+    .grid .w-water[data-size="2x1"] .week{display:none!important}
+    .grid .w-activity[data-size="2x2"] .monthdots i{width:9px;height:9px}
+    .grid .w-activity[data-size="2x2"] .card-inner{gap:8px}
+  }
+  @media (max-width:620px){
+    .grid .w-water[data-size="2x1"] .water-btns{position:absolute;right:var(--pad);bottom:var(--pad);margin:0}
+    .grid .w-books[data-size="2x1"] .hero{font-size:1.35rem}
+    .grid .w-books[data-size="2x1"] .label{font-size:1rem;margin-top:2px!important}
+    .grid .w-books[data-size="2x1"] .books-progress{font-size:.8rem}
+    .grid .w-books[data-size="2x1"] .bar{height:8px;min-height:8px}
+    .grid .w-books[data-size="2x1"] .row{gap:4px}
+  }
+  @media (max-width:620px){
+    .grid .card[data-size="1x2"] .mstat span{font-size:.68rem}
+    .grid .w-food[data-size="1x2"] .bigstat{text-align:left!important}
+  }
 </style>
 </head>
 <body>
