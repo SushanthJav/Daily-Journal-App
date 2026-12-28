@@ -1226,6 +1226,27 @@
   @container (max-width:560px){
     .w-water .water-more{margin-left:calc(var(--ring) * .6)}
   }
+
+  /* v116: journal graph is real data — entries per month,
+     Jan..Dec, each point over its month tick. Full inner width
+     (same box as the ticks), baseline just above the month
+     line, honest low line when most months are zero. */
+  .journal-graph{left:var(--pad);right:auto;
+    width:calc(100% - var(--pad) * 2);
+    bottom:88px;height:min(190px,44%);opacity:1;z-index:0}
+  .journal-graph path:first-child{fill:rgba(255,179,64,.13)}
+  .journal-graph path:last-child{stroke:rgba(255,190,90,.85)}
+  /* tick centres land exactly on graph points: padding inside
+     each tick instead of grid gap between them */
+  .card.w-journal .months .ticks{gap:0}
+  .card.w-journal .months .tick{padding:0 6px;min-width:0}
+  .card[data-size="1x2"].w-journal .months .tick{padding:0 2px;font-size:.62rem}
+  .card[data-size$="x2"] .journal-graph{bottom:104px;height:min(300px,40%)}
+  .card[data-size="1x1"] .journal-graph{display:none}
+  .card[data-size="1x2"] .journal-graph{bottom:96px;height:min(220px,32%)}
+  @media (max-height:700px){
+    .journal-graph{bottom:84px;height:min(140px,40%)}
+  }
 </style>
 </head>
 <body>
@@ -1369,9 +1390,10 @@
 
     <!-- JOURNAL (brown wide card) -->
     <a class="card s2x1 w-journal" href="/journal" data-card="journal" data-name="Journal" data-size="2x1" aria-label="Open journal">
-      <svg class="journal-wave" viewBox="0 0 520 260" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 235 Q90 90 170 165 T340 150 T520 20 L520 260 L0 260 Z" fill="rgba(255,220,170,.34)"/>
-        <path d="M0 235 Q90 90 170 165 T340 150 T520 20" fill="none" stroke="rgba(255,235,205,.55)" stroke-width="26" stroke-linecap="round"/>
+      <svg class="journal-wave journal-graph" viewBox="0 0 1200 300" preserveAspectRatio="none" role="img" aria-label="Entries per month in {{ home.journal.year }}: {{ home.journal.entries_by_month|join(', ') }}">
+        <path d="{{ home.journal.year_graph_area }}" fill="rgba(255,179,64,.13)"/>
+        <path d="M0 272 L1200 272" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/>
+        <path d="{{ home.journal.year_graph_line }}" fill="none" stroke="rgba(255,190,90,.85)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
       <div class="journal-head">
         <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
