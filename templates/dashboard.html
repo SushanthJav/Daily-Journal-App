@@ -1607,6 +1607,26 @@
   .bars .b{flex:1 1 0;min-width:0}
 
   .card[data-size="3x2"].w-water .water-more{margin-left:38%;max-width:58%}
+
+  /* v122: tall faces use their height; food numbers never collide */
+  @media (max-width:620px){
+    .grid .w-food[data-size^="1x"] .row{flex-direction:column;gap:10px}
+    .grid .w-food[data-size="1x2"] .macro{display:flex}
+    .grid .w-activity[data-size="1x2"] .activity-week{display:flex;margin-top:18px}
+    .grid .w-water[data-size="2x2"] .week{display:flex;gap:14px;margin-top:20px}
+    .grid .w-water[data-size="2x2"] .week .pill{height:84px;width:16px}
+    .grid .card[data-size$="x2"] .card-inner{justify-content:flex-start}
+  }
+
+  @media (max-width:620px){
+    .grid .w-food[data-size="1x1"] .food-stats .bigstat:last-child{display:none}
+    .grid .w-food[data-size="1x2"] .macro-fat{display:none}
+    .grid .w-food[data-size="1x2"] .bigstat b{font-size:1.35rem}
+  }
+
+  @media (max-width:380px){
+    .grid .w-food[data-size="1x2"] .macro{display:none}
+  }
 </style>
 </head>
 <body>
