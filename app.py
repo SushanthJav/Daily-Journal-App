@@ -879,7 +879,27 @@ def dashboard_stats():
     if len(today_preview) > 160:
         today_preview = today_preview[:157].rstrip() + "…"
 
+    # Latest entry for the journal widget's book preview: title or
+    # date, plus a short excerpt (first two written lines, capped).
+    latest_entry = None
+    if rows:
+        r = rows[0]
+        lines = [ln.strip().lstrip("●○■").strip()
+                 for ln in r["content"].splitlines() if ln.strip()]
+        excerpt = " ".join(lines[:2])
+        if len(excerpt) > 150:
+            excerpt = excerpt[:147].rstrip() + "…"
+        d = datetime.strptime(r["entry_date"], "%Y-%m-%d")
+        latest_entry = {
+            "title": r["title"].strip(),
+            "date": d.strftime("%b %-d, %Y") if os.name != "nt" else d.strftime("%b %d, %Y"),
+            "excerpt": excerpt,
+            "journal": r["journal_name"],
+            "is_today": r["entry_date"] == iso(today),
+        }
+
     return {
+        "latest_entry": latest_entry,
         "words_by_week": words_by_week,
         "words_wave": words_wave,
         "today_preview": today_preview,

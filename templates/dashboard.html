@@ -481,6 +481,92 @@
   .card[data-size="1x1"].w-books details{display:block}
   .card[data-size="1x1"] .water-ring{left:-105px;bottom:-135px}
   @media (max-width:620px){.water-ring{left:-105px;bottom:-155px}}
+
+  /* ===== v96 Apple-feel polish (saturated glass look kept) =====
+     One type system: clean sans for all UI (already the body
+     stack); handwriting lives only in the journal book itself.
+     Consistent 18px line icons, calm 150-250ms transitions,
+     hover lift, accent focus rings, glowing today dots. */
+  .wicon{width:18px;height:18px;flex:none;vertical-align:-3px}
+  .wicon.sm{width:16px;height:16px}
+  .label-icon{display:inline-flex;margin-bottom:8px;opacity:.92}
+  .label-icon .wicon{width:20px;height:20px}
+  #customize{display:inline-flex;align-items:center;gap:7px}
+  .search .wicon{opacity:.8}
+  button,a,.pills a,.dock a,summary,input{transition:background-color .2s ease,color .2s ease,
+    transform .18s ease,box-shadow .2s ease,filter .2s ease,border-color .2s ease}
+  button:hover{transform:translateY(-1px)}
+  button:active{transform:translateY(0)}
+  .pills a:hover,.dock a:hover{transform:translateY(-1px)}
+  a.card:hover{filter:brightness(1.05)}
+  :focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:2px}
+  .w-water{--accent:#7fd4ff}.w-books{--accent:#69e58f}.w-journal{--accent:#ffb3dd}
+  .w-workout{--accent:#9fd8ff}.w-activity{--accent:#ffd27f}.w-food{--accent:#ffc38a}
+  .w-mood{--accent:#c9b3ff}
+  .card :focus-visible{outline-color:var(--accent,#fff);
+    box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#fff) 35%,transparent)}
+  button.flash-ok{background:rgba(255,255,255,.92)!important;color:#1c2b1e!important;font-weight:650}
+  .empty-line{color:var(--soft)}
+  /* journal book preview inside the pink widget */
+  .journal-preview{margin-top:16px;max-width:88%;position:relative;z-index:2}
+  .jp-title{font-weight:650;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .jp-excerpt{color:rgba(255,255,255,.88);font-size:.95rem;line-height:1.4;margin-top:4px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .jp-cta{display:inline-block;margin-top:9px;font-weight:600;font-size:.95rem;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:6px 14px}
+  .card[data-size="1x1"] .journal-preview{display:none}
+  .card[data-size^="3x"] .jp-excerpt,.card[data-size^="4x"] .jp-excerpt,
+  .card[data-size$="x2"] .jp-excerpt{-webkit-line-clamp:3;font-size:1.05rem}
+  /* tiny glowing today dot under the current day */
+  .today-dot{display:block;width:6px;height:6px;border-radius:50%;background:#fff;
+    box-shadow:0 0 9px 2px rgba(255,255,255,.85);margin-top:1px}
+  .week .col.today .day,.ovals .col.today .day{color:#fff;font-weight:700}
+  @media (prefers-reduced-motion:reduce){
+    .grid.editing .card{animation:none}
+    *,*::before,*::after{transition-duration:.01ms!important}
+  }
+
+  /* v96b: icons sit beside the label (no extra height), journal
+     preview floats in the wave area on wide faces — measured
+     zero-overflow at every size in headless Chrome */
+  .label.has-icon{position:relative;padding-left:30px}
+  .label-icon{position:absolute;left:0;top:3px;margin:0}
+  .w-water .label.has-icon{padding-left:30px}
+  .journal-head{width:100%}
+  .card:not([data-size^="1x"]) .journal-preview{
+    position:absolute;right:0;top:0;width:min(300px,44%);margin-top:0}
+  .card[data-size="1x2"] .journal-preview{position:static;width:100%;margin-top:14px}
+  @container (max-width:560px){
+    .card:not([data-size^="1x"]) .journal-preview{position:static;width:100%;margin-top:12px}
+    .card:not([data-size^="1x"]) .jp-excerpt{display:none}
+  }
+
+  /* today dot floats in the gap under the day label — no layout height */
+  .week .col,.ovals .col,.mood-dots .col{position:relative}
+  .today-dot{position:absolute;left:50%;transform:translateX(-50%);bottom:-11px;margin:0}
+
+  .card[data-size^="3x"] .week .pill,.card[data-size^="4x"] .week .pill{height:74px}
+  .card[data-size^="3x"] .water-btns,.card[data-size^="4x"] .water-btns{margin-top:14px}
+  @container (max-width:560px){
+    .card:not([data-size^="1x"]) .journal-preview{position:absolute;right:0;top:0;width:46%;margin-top:0}
+    .card:not([data-size^="1x"]) .jp-excerpt{display:-webkit-box;font-size:.85rem}
+    .jp-title{font-size:.85rem}
+    .week .pill{height:62px}
+    .water-btns{margin-top:12px}
+    .books-quote{font-size:.9rem}
+  }
+
+  /* narrow card, wide saved size (mobile): type back to normal */
+  @container (max-width:560px){
+    .card[data-size^="3x"] .hero,.card[data-size^="4x"] .hero{font-size:2.9rem}
+    .card[data-size^="3x"] .label,.card[data-size^="4x"] .label{font-size:1.2rem}
+    .card[data-size^="3x"] .water-amount,.card[data-size^="4x"] .water-amount{font-size:1.3rem}
+    .card[data-size^="3x"] .week .pill,.card[data-size^="4x"] .week .pill{height:50px}
+    .card[data-size^="3x"] .months .ticks,.card[data-size^="4x"] .months .ticks{gap:4px}
+    .card[data-size^="3x"] .books-quote,.card[data-size^="4x"] .books-quote{font-size:.85rem}
+    .card[data-size^="3x"].w-food .bigstat b,.card[data-size^="4x"].w-food .bigstat b{font-size:2rem}
+  }
 </style>
 </head>
 <body>
@@ -496,10 +582,10 @@
       <a href="#food">Food</a>
     </nav>
     <div class="tools">
-      <button id="customize" type="button">☷&nbsp; Customize</button>
-      <div class="search">⌕&nbsp; Search</div>
-      <a class="iconbtn" href="#mood" aria-label="Mood check-in">♡</a>
-      <a class="iconbtn" href="/journal" aria-label="Open journal">☺</a>
+      <button id="customize" type="button"><svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg> Customize</button>
+      <div class="search"><svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-3.8-3.8"/></svg> Search</div>
+      <a class="iconbtn" href="#mood" aria-label="Mood check-in"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></a>
+      <a class="iconbtn" href="/journal" aria-label="Open journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a>
     </div>
   </header>
 
@@ -519,14 +605,14 @@
           stroke-dashoffset="{{ 930 - (930 * home.water.pct // 100) }}"
           transform="rotate(-90 180 180)" style="transition:stroke-dashoffset .5s ease"/>
       </svg>
-      <div class="label"><span>daily</span><span>water</span><span class="dim">balance</span></div>
+      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.3 6 10.6a6 6 0 1 1-12 0C6 10.8 8.8 7.5 12 3.5z"/></svg></span><span>daily</span><span>water</span><span class="dim">balance</span></div>
       <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
       <div class="water-right">
         <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of 2.5L</div>
-        <div class="sub">Target: 2500 ml</div>
+        <div class="sub" id="water-sub">{% if home.water.ml == 0 %}Log your first glass · {% endif %}Target: 2500 ml</div>
         <div class="week" aria-label="Water this week">
           {% for d in home.water.week %}
-          <div class="col"><div class="pill"><i style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
+          <div class="col {{ 'today' if d.today }}"><div class="pill"><i style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div>{% if d.today %}<span class="today-dot"></span>{% endif %}</div>
           {% endfor %}
         </div>
         <div class="water-btns">
@@ -545,12 +631,12 @@
       <div class="row">
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
-          <div class="label" style="margin-top:10px"><span>books</span><span class="dim">read</span></div>
+          <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></div>
           <div class="sub books-progress"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
           <div class="bar" style="margin-top:9px"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
           <div class="preview">
             <div class="covers"><i></i><i></i><i></i></div>
-            <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}Preview Books{% endif %}</b>
+            <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}Add your book{% endif %}</b>
             <span id="reading-today-label">{% if home.reading.book %}p. {{ home.reading.page }} · {{ home.reading.pages_today }} pages today{% else %}books{% endif %}</span></div>
             <div class="chev">›</div>
           </div>
@@ -561,7 +647,7 @@
         </div>
       </div>
       <details>
-        <summary>Update book ›</summary>
+        <summary id="book-summary">{% if home.reading.book %}Update book{% else %}Add your book{% endif %} ›</summary>
         <div class="fields">
           <input class="grow" id="book-title" placeholder="Book title" value="{{ home.reading.book }}">
           <input class="grow" id="book-author" placeholder="Author" value="{{ home.reading.author }}">
@@ -580,8 +666,17 @@
       </svg>
       <div class="journal-head">
         <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
-        <div class="label" style="margin-top:12px"><span>journal</span><span>entries</span><span class="dim">this month</span></div>
+        <div class="label has-icon" style="margin-top:12px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></span><span>journal</span><span>entries</span><span class="dim">this month</span></div>
         <p class="sub" style="margin-top:16px">{{ home.journal.streak }} day streak · {{ "{:,}".format(home.journal.total_words) }} words{% if home.journal.today_written %} · written today{% endif %}</p>
+        <div class="journal-preview">
+          {% if home.journal.latest_entry %}
+          <div class="jp-title">{{ home.journal.latest_entry.title or home.journal.latest_entry.date }}{% if home.journal.latest_entry.title %} · {{ home.journal.latest_entry.date }}{% endif %}</div>
+          <p class="jp-excerpt">{{ home.journal.latest_entry.excerpt }}</p>
+          {% else %}
+          <p class="jp-excerpt">Your first entry will live here.</p>
+          {% endif %}
+          <span class="jp-cta">{% if home.journal.today_written %}Continue writing{% else %}Write today's entry{% endif %} ›</span>
+        </div>
       </div>
       <div class="months">
         <div class="line"><i style="width:{{ home.journal.month_pct }}%"></i></div>
@@ -595,12 +690,12 @@
 
     <!-- WORKOUT -->
     <section class="card w-workout" id="workout" data-card="workout" data-name="Workout" data-size="1x1">
-      <div class="label"><span>daily</span><span>workout</span></div>
+      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span>daily</span><span>workout</span></div>
       <div class="ovals" aria-label="Sleep this week">
         {% for d in home.body.week %}
         <div class="col {{ 'today' if d.today }}">
           <div class="oval" style="opacity:{{ 0.35 + (d.pct / 160) if not d.today else 1 }}"></div>
-          <div class="day">{{ d.label }}</div>
+          <div class="day">{{ d.label }}</div>{% if d.today %}<span class="today-dot"></span>{% endif %}
         </div>
         {% endfor %}
       </div>
@@ -611,7 +706,7 @@
       </div>
       <p class="sub" style="margin-top:10px"><span id="body-workout-prefix">{% if home.body.workout %}{{ home.body.workout }} · {% endif %}</span>sleep <span id="body-sleep">{{ home.body.sleep_label }}</span> · <span id="body-steps">{{ "{:,}".format(home.body.steps) }}</span> steps</p>
       <details>
-        <summary>Log today ›</summary>
+        <summary id="body-summary">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}Log today — sleep, steps, workout{% endif %} ›</summary>
         <div class="fields">
           <input id="body-sleep-hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
           <input id="body-steps-in" type="number" min="0" placeholder="Steps">
@@ -624,22 +719,22 @@
 
     <!-- ACTIVITY -->
     <section class="card w-activity" id="activity" data-card="activity" data-name="Activity" data-size="1x1">
-      <div class="label"><span>daily</span><span>activity</span><span class="dim">overview</span></div>
+      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>daily</span><span>activity</span><span class="dim">overview</span></div>
       <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>Days Streak</span></div>
         <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>Time</span></div>
       </div>
       <p class="sub" style="margin-top:14px">{{ home.journal.words_today }} words today · {{ home.journal.avg_words }} avg / entry</p>
       <nav class="dock" aria-label="Quick links">
-        <a class="on" href="/" aria-label="Home">⌂</a>
-        <a href="/journal" aria-label="Journal">☺</a>
-        <a href="#mood" aria-label="Mood">⚙</a>
+        <a class="on" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 8-7 8 7"/><path d="M6.5 9.5V20h11V9.5"/></svg></a>
+        <a href="/journal" aria-label="Journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></a>
+        <a href="#mood" aria-label="Mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></a>
       </nav>
     </section>
 
     <!-- FOOD -->
     <section class="card s2x1 w-food" id="food" data-card="food" data-name="Food" data-size="2x1">
-      <div class="label"><span>daily</span><span>food</span><span class="dim">balance</span></div>
+      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v4M10 3v4M8 3v9"/><path d="M17 3c-1.7 1.8-2.5 4.2-2.5 7 0 2 .8 3 2.5 3v8"/></svg></span><span>daily</span><span>food</span><span class="dim">balance</span></div>
       <div class="row food-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal eaten</span></div>
         <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of 2,000</span></div>
@@ -651,7 +746,7 @@
       <div class="macro"><div class="sub"><span>Fat</span><span><span id="food-fat">{{ home.food.fat }}</span>g</span></div>
         <div class="bar"><i id="food-fat-bar" style="width:{{ home.food.fat_pct }}%"></i></div></div>
       <details>
-        <summary>+ Add a meal</summary>
+        <summary id="food-summary">{% if home.food.kcal == 0 %}+ Log your first meal{% else %}+ Add a meal{% endif %}</summary>
         <div class="fields">
           <input id="food-kcal-in" type="number" min="0" placeholder="kcal">
           <input id="food-protein-in" type="number" min="0" placeholder="P g">
@@ -664,7 +759,8 @@
 
     <!-- MOOD -->
     <section class="card s2x1 w-mood" id="mood" data-card="mood" data-name="Mood" data-size="2x1">
-      <div class="label"><span>daily</span><span>mood</span><span class="dim">check-in</span></div>
+      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span>daily</span><span>mood</span><span class="dim">check-in</span></div>
+      {% if home.mood.score == 0 %}<p class="sub empty-line" id="mood-empty">Check in — how is today feeling?</p>{% endif %}
       <div class="mood-btns" id="mood-btns">
         {% for score, word in [(1,"Heavy"),(2,"Tired"),(3,"Steady"),(4,"Calm"),(5,"Bright")] %}
         <button data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
@@ -674,7 +770,7 @@
         {% for d in home.mood.week %}
         <div class="col">
           <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>
-          <div class="day">{{ d.label }}</div>
+          <div class="day">{{ d.label }}</div>{% if d.today %}<span class="today-dot"></span>{% endif %}
         </div>
         {% endfor %}
       </div>
@@ -692,17 +788,26 @@
   }
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => n.toLocaleString("en-US");
+  // Subtle success feedback: the button briefly brightens with a
+  // check, then settles back — no alerts, no banners.
+  function flash(btn) {
+    if (!btn) return;
+    const old = btn.innerHTML;
+    btn.classList.add("flash-ok"); btn.innerHTML = "✓ Saved";
+    setTimeout(() => { btn.classList.remove("flash-ok"); btn.innerHTML = old; }, 1200);
+  }
 
   async function water(delta) {
     const out = await postJSON("/api/home/water", {delta_ml: delta});
     $("water-liters").textContent = out.liters;
     $("water-pct").textContent = out.pct + "%";
     $("water-ring").style.strokeDashoffset = 930 - (930 * out.pct / 100);
+    $("water-sub").textContent = (out.ml === 0 ? "Log your first glass · " : "") + "Target: 2500 ml";
   }
-  $("water-plus").addEventListener("click", () => water(250));
+  $("water-plus").addEventListener("click", async (e) => { await water(250); flash(e.currentTarget); });
   $("water-minus").addEventListener("click", () => water(-250));
 
-  $("food-add").addEventListener("click", async () => {
+  $("food-add").addEventListener("click", async (e) => {
     const out = await postJSON("/api/home/food", {
       kcal: $("food-kcal-in").value, protein: $("food-protein-in").value,
       carbs: $("food-carbs-in").value, fat: $("food-fat-in").value});
@@ -715,9 +820,11 @@
     $("food-carbs-bar").style.width = out.carbs_pct + "%";
     $("food-fat-bar").style.width = out.fat_pct + "%";
     for (const id of ["food-kcal-in","food-protein-in","food-carbs-in","food-fat-in"]) $(id).value = "";
+    $("food-summary").textContent = out.kcal === 0 ? "+ Log your first meal" : "+ Add a meal";
+    flash(e.currentTarget);
   });
 
-  $("book-save").addEventListener("click", async () => {
+  $("book-save").addEventListener("click", async (e) => {
     const out = await postJSON("/api/home/reading", {
       book: $("book-title").value, author: $("book-author").value,
       page: $("book-page").value, total_pages: $("book-total").value});
@@ -725,12 +832,14 @@
     $("reading-bar").style.width = out.pct + "%";
     $("reading-page-label").textContent = out.pct + "% completed" +
       (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "");
-    $("reading-book-label").textContent = out.book || "Preview Books";
+    $("reading-book-label").textContent = out.book || "Add your book";
+    $("book-summary").textContent = (out.book ? "Update book" : "Add your book") + " ›";
+    flash(e.currentTarget);
     $("reading-today-label").textContent = out.book
       ? "p. " + out.page + " · " + out.pages_today + " pages today" : "books";
   });
 
-  $("body-save").addEventListener("click", async () => {
+  $("body-save").addEventListener("click", async (e) => {
     const out = await postJSON("/api/home/body", {
       sleep_hours: $("body-sleep-hours").value, steps: $("body-steps-in").value,
       workout: $("body-workout").value, active_min: $("body-active-in").value});
@@ -738,6 +847,7 @@
     $("body-sleep").textContent = out.sleep_label;
     $("body-steps").textContent = fmt(out.steps);
     $("body-workout-prefix").textContent = out.workout ? out.workout + " · " : "";
+    flash(e.currentTarget);
   });
 
   let moodScore = {{ home.mood.score }};
@@ -747,6 +857,7 @@
     moodScore = Number(btn.dataset.score);
     for (const b of $("mood-btns").children) b.classList.toggle("picked", b === btn);
     await postJSON("/api/home/mood", {score: moodScore, note: $("mood-note").value});
+    const empty = $("mood-empty"); if (empty) empty.remove();
   });
   $("mood-note").addEventListener("change", async () => {
     await postJSON("/api/home/mood", {score: moodScore, note: $("mood-note").value});
@@ -855,7 +966,7 @@
   }
   function exitEdit() {
     if (!editing) return;
-    editing = false; customize.innerHTML = "☷&nbsp; Customize";
+    editing = false; customize.innerHTML = '<svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg> Customize';
     editSnapshot = null;
     grid.classList.remove("editing"); tray.classList.remove("on"); hint.classList.remove("on");
     cards().forEach(c => { c.draggable = false; });
