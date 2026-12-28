@@ -81,6 +81,8 @@
       color: #f5ead9;
     }
     html.sidebar-open #sidebar { width: 280px; }
+    /* The whole closed rail is clickable to open. */
+    html:not(.sidebar-open) #sidebar { cursor: pointer; }
     /* The panel's insides stack in a column with the same 1rem gap
        between every section, and the calendar (last in line) grows
        to fill whatever height is left, so it always reaches the
@@ -1208,7 +1210,12 @@
       setSidebar(true);
     });
     document.getElementById("sidebar").addEventListener("click", (e) => {
-      if (!document.documentElement.classList.contains("sidebar-open")) return;
+      // Closed: clicking anywhere on the rail opens it, not just
+      // the arrow.
+      if (!document.documentElement.classList.contains("sidebar-open")) {
+        setSidebar(true);
+        return;
+      }
       if (e.target.closest("a, button, input, form, .journal-list, #mini-cal")) return;
       setSidebar(false);
     });
