@@ -1179,6 +1179,28 @@
     .activity-week{flex-wrap:wrap;gap:12px}
     .activity-week .wstats{gap:18px}
   }
+
+  /* v114: water wheel was too big on 2x1 — ring overlapped the
+     Monday pill and the − button, everything crammed. Ring now
+     scales with the card's own width (cqw) and is capped smaller,
+     so its right edge always clears the week pills/buttons.
+     % stays centred in the ring via the same --ring variable. */
+  .w-water{--ring:min(248px,40cqw)}
+  .card[data-size^="1x"].w-water{--ring:min(172px,50cqw)}
+  .card[data-size^="3x"].w-water,.card[data-size^="4x"].w-water{--ring:min(290px,34cqw)}
+  .card[data-size$="x2"].w-water{--ring:min(380px,46cqw)}
+  .card[data-size="1x2"].w-water{--ring:min(170px,46cqw)}
+  .card.w-water .water-ring,.card[data-size].w-water .water-ring{
+    width:var(--ring);height:var(--ring);
+    left:calc(var(--ring) * -.16);bottom:calc(var(--ring) * -.30)}
+  .card.w-water .water-pct,.card[data-size].w-water .water-pct{left:calc(var(--ring) * .34);right:auto;
+    bottom:calc(var(--ring) * .20);transform:translateX(-50%);
+    font-size:clamp(1.7rem,7cqw,2.6rem)}
+  /* big-face water stats were offset for the old huge ring */
+  .w-water .water-more{margin-left:calc(var(--ring) * .72)}
+  @container (max-width:560px){
+    .w-water .water-more{margin-left:calc(var(--ring) * .6)}
+  }
 </style>
 </head>
 <body>
