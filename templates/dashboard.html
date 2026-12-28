@@ -817,6 +817,25 @@
   .week{flex:1;min-height:0;margin-top:14px;align-items:stretch}
   .week .col{min-height:0}
   .week .pill{flex:1;height:auto;min-height:26px}
+
+  /* v105: books label/bar/spacing + spacing-jump audit.
+     Books: percent bar sits right under its label with a track
+     you can actually see at 0%. The invisible book <details>
+     (summary hidden since v102) was still eating ~26px below
+     the row (card gap + margin), so the add-a-book pill sat
+     51px from the bottom but 25px from the left — a spacing
+     jump. It now anchors absolutely at the bottom padding,
+     height 0, so the pill's bottom inset equals its left
+     inset (the card padding) at every size; the open form
+     still floats above it. Food (wide 1-row faces): content
+     ended ~75px from the bottom; pinning its log summary to
+     the bottom padding with margin-top:auto evens it out.
+     Audit of all widgets x sizes: water/journal/workout/
+     activity/mood already inset evenly on all edges. */
+  .w-books .bar{height:8px;background:rgba(255,255,255,.16);margin-top:-6px}
+  .card.w-books details{position:absolute;left:var(--pad);right:var(--pad);
+    bottom:var(--pad);height:0;margin-top:0}
+  .card.w-food details{margin-top:auto}
 </style>
 </head>
 <body>
@@ -903,9 +922,9 @@
       <div class="row">
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
-          <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">reading</span></div>
-          <div class="sub books-progress"><span id="reading-page-label">{{ home.reading.pct }}% completed{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}</span></div>
-          <div class="bar" style="margin-top:9px"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
+          <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></div>
+          <div class="sub books-progress"><span id="reading-page-label">{% if home.reading.pct %}{{ home.reading.pct }}% read{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}{% else %}start reading{% endif %}</span></div>
+          <div class="bar"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
           <div class="preview" id="book-pill" role="button" tabindex="0" aria-label="Add or update your book" title="Add or update your book">
             <div class="covers"><i></i><i></i><i></i></div>
             <div><b id="reading-book-label">{% if home.reading.book %}{{ home.reading.book }}{% else %}add a book{% endif %}</b>
@@ -1132,8 +1151,9 @@
       page: $("book-page").value, total_pages: $("book-total").value});
     $("books-fraction").innerHTML = out.books_done + '<span class="of">/' + Math.max(7, out.books_done) + '</span>';
     $("reading-bar").style.width = out.pct + "%";
-    $("reading-page-label").textContent = out.pct + "% completed" +
-      (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "");
+    $("reading-page-label").textContent = out.pct
+      ? out.pct + "% read" + (out.total_pages ? " · " + (out.total_pages - out.page) + " pages left" : "")
+      : "start reading";
     $("reading-book-label").textContent = out.book || "add a book";
     $("book-summary").textContent = (out.book ? "update book" : "add a book") + " ›";
     flash(e.currentTarget); bookDetails.open = false;

@@ -1390,7 +1390,7 @@ def detail():
             quote="", quote_by="",
         ),
         "books": dict(
-            title="books", label1="books", label2="", label3="· reading",
+            title="books", label1="books", label2="", label3="· read",
             hero=f"{home['reading']['pct']}%",
             sub=(home["reading"]["book"] or "add a book")
             + (f" · p. {home['reading']['page']} of {home['reading']['total_pages']}"
