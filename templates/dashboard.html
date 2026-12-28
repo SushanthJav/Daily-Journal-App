@@ -1184,20 +1184,45 @@
      Monday pill and the − button, everything crammed. Ring now
      scales with the card's own width (cqw) and is capped smaller,
      so its right edge always clears the week pills/buttons.
-     % stays centred in the ring via the same --ring variable. */
+     % stays centred in the ring via the same --ring variable.
+     v115: ring scales WITH widget size — small faces keep the
+     decongested v114 ring, bigger faces get the original big
+     circle back (340px wide faces, 452px tall faces, more on
+     4-wide), still cqw-capped so it never reaches the pills.
+     1-row faces also cap by viewport height: the row is short
+     on short screens, so the ring shrinks with it instead of
+     crowding the label. */
   .w-water{--ring:min(248px,40cqw)}
   .card[data-size^="1x"].w-water{--ring:min(172px,50cqw)}
-  .card[data-size^="3x"].w-water,.card[data-size^="4x"].w-water{--ring:min(290px,34cqw)}
-  .card[data-size$="x2"].w-water{--ring:min(380px,46cqw)}
-  .card[data-size="1x2"].w-water{--ring:min(170px,46cqw)}
+  .card[data-size="3x1"].w-water{--ring:min(340px,36cqw)}
+  .card[data-size="4x1"].w-water{--ring:min(380px,30cqw)}
+  .card[data-size$="x2"].w-water{--ring:min(452px,46cqw)}
+  .card[data-size="2x2"].w-water{--ring:min(360px,54cqw)}
+  .card[data-size="4x2"].w-water{--ring:min(480px,38cqw)}
+  .card[data-size="1x2"].w-water{--ring:min(168px,48cqw)}
+  @media (max-height:850px){
+    .card[data-size="3x1"].w-water{--ring:min(320px,36cqw)}
+    .card[data-size="4x1"].w-water{--ring:min(330px,30cqw)}
+  }
+  @media (max-height:700px){
+    .card[data-size="3x1"].w-water{--ring:min(240px,36cqw)}
+    .card[data-size="4x1"].w-water{--ring:min(240px,30cqw)}
+  }
+  /* narrow card (mobile): tall-face ring caps by card width */
+  @media (max-width:620px){
+    .card[data-size="2x2"].w-water{--ring:min(300px,44cqw)}
+    .card[data-size="3x2"].w-water,.card[data-size="4x2"].w-water{--ring:min(340px,46cqw)}
+  }
   .card.w-water .water-ring,.card[data-size].w-water .water-ring{
     width:var(--ring);height:var(--ring);
     left:calc(var(--ring) * -.16);bottom:calc(var(--ring) * -.30)}
   .card.w-water .water-pct,.card[data-size].w-water .water-pct{left:calc(var(--ring) * .34);right:auto;
     bottom:calc(var(--ring) * .20);transform:translateX(-50%);
-    font-size:clamp(1.7rem,7cqw,2.6rem)}
-  /* big-face water stats were offset for the old huge ring */
+    font-size:clamp(1.6rem,calc(var(--ring) * .115),3.2rem)}
+  /* big-face water stats were offset for the old huge ring;
+     2x2's column already clears the ring, offsetting clipped it */
   .w-water .water-more{margin-left:calc(var(--ring) * .72)}
+  .card[data-size="2x2"].w-water .water-more{margin-left:0}
   @container (max-width:560px){
     .w-water .water-more{margin-left:calc(var(--ring) * .6)}
   }
