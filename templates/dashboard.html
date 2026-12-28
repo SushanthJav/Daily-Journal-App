@@ -41,10 +41,15 @@
   .card.s1x2{grid-row:span 2}.card.s2x2{grid-column:span 2;grid-row:span 2}
   .card.s3x2{grid-column:span 3;grid-row:span 2}.card.s4x2{grid-column:span 4;grid-row:span 2}
   .card[hidden]{display:none}
-  .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:hidden;
+  .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:visible;
     height:100%;display:flex;flex-direction:column;color:#fff;text-decoration:none;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 55px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.5);
     backdrop-filter:blur(14px)}
+  /* inner clip layer (built by script): decor like the water ring
+     and waves still crop at the card edge, while the edit handles
+     live outside it and can poke past the corners unclipped */
+  .card-inner{position:absolute;inset:0;overflow:hidden;border-radius:inherit;
+    padding:var(--pad);display:flex;flex-direction:column}
   .label{font-size:1.35rem;font-weight:500;line-height:1.22;letter-spacing:-.01em}
   .label span{display:block}
   .label .dim{color:rgba(255,255,255,.55)}
@@ -186,19 +191,38 @@
   .card[data-size^="1x"] .water-pct{left:auto;right:22px;bottom:22px;font-size:2.4rem}
   .card[data-size^="1x"] .water-ring{width:240px;height:240px;left:-70px;bottom:-110px}
   .card[data-size="1x1"] .sub{font-size:.9rem}
-  /* editing: iOS jiggle, gray minus, liquid-glass corner pill */
+  /* editing: iOS jiggle + straight-glass handles poking out of the
+     corners, copied from Sushanth's guide image — frosted white
+     glass, bright edge, soft shadow; delete circle half-outside
+     the top-left corner, curved corner pill half-outside the
+     bottom-right, hugging the corner curve */
   @keyframes jiggle{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
-  .grid.editing .card{animation:jiggle .26s ease-in-out infinite alternate;cursor:grab}
-  .grid.editing .card.dragging{opacity:.55;animation:none}
-  .grid.editing .card.resizing{animation:none;cursor:nwse-resize}
-  .del-btn{position:absolute;top:14px;left:14px;z-index:9;width:34px;height:34px;padding:0;
-    border-radius:50%;background:rgba(120,120,128,.92);border:none;color:#fff;
-    font-size:1.25rem;line-height:1;display:none;align-items:center;justify-content:center;
-    box-shadow:0 3px 10px rgba(0,0,0,.45)}
+  .grid.editing .card{animation:jiggle .26s ease-in-out infinite alternate;cursor:grab;z-index:1}
+  .grid.editing .card:hover,.grid.editing .card:focus-within{z-index:5}
+  .grid.editing .card.dragging{opacity:.55;animation:none;z-index:6}
+  .grid.editing .card.resizing{animation:none;cursor:nwse-resize;z-index:60}
+  .del-btn{position:absolute;top:-15px;left:-15px;z-index:30;width:38px;height:38px;padding:0;
+    border-radius:50%;color:rgba(70,60,50,.8);
+    background:linear-gradient(145deg,rgba(255,255,255,.62),rgba(255,255,255,.26));
+    border:1px solid rgba(255,255,255,.75);
+    backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);
+    font-size:1.3rem;font-weight:500;line-height:1;display:none;align-items:center;justify-content:center;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -6px 12px rgba(255,255,255,.18),
+      0 6px 16px rgba(0,0,0,.38)}
+  .del-btn:hover{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(255,255,255,.38))}
   .grid.editing .del-btn{display:flex}
-  .resize-handle{position:absolute;right:6px;bottom:6px;z-index:9;width:48px;height:48px;
-    cursor:nwse-resize;display:none;touch-action:none;
-    filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+  .resize-handle{position:absolute;right:-19px;bottom:-19px;z-index:30;width:56px;height:56px;
+    cursor:nwse-resize;display:none;touch-action:none}
+  /* the visible pill: a curved glass lozenge laid diagonally across
+     the corner, following its curve, half poking outside */
+  .resize-handle::before{content:"";position:absolute;left:50%;top:50%;
+    width:42px;height:18px;border-radius:999px;
+    transform:translate(-50%,-50%) rotate(45deg);
+    background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.24));
+    border:1px solid rgba(255,255,255,.75);
+    backdrop-filter:blur(12px) saturate(170%);-webkit-backdrop-filter:blur(12px) saturate(170%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -5px 10px rgba(255,255,255,.16),
+      0 6px 16px rgba(0,0,0,.38)}
   .grid.editing .resize-handle{display:block}
   .resize-ghost{border:2px dashed rgba(255,255,255,.4);border-radius:var(--radius)}
   .resize-ghost.s2x1{grid-column:span 2}.resize-ghost.s3x1{grid-column:span 3}
@@ -525,15 +549,21 @@
     sizes: {water:"2x1",books:"2x1",journal:"2x1",workout:"1x1",activity:"1x1",food:"2x1",mood:"2x1"},
     hidden: [],
   };
-  // minus + corner pill on every card (only visible while editing)
+  // Wrap each card's contents in a clip layer so decor still crops
+  // at the rounded edge, then add the glass minus + corner pill
+  // OUTSIDE that layer — they poke past the corners unclipped
+  // (only visible while editing).
   for (const c of cards()) {
+    const inner = document.createElement("div");
+    inner.className = "card-inner";
+    while (c.firstChild) inner.appendChild(c.firstChild);
+    c.appendChild(inner);
     const del = document.createElement("button");
     del.className = "del-btn"; del.type = "button"; del.textContent = "−";
     del.setAttribute("aria-label", "Remove " + c.dataset.name + " widget");
     c.appendChild(del);
     const h = document.createElement("span");
     h.className = "resize-handle"; h.title = "Drag to resize";
-    h.innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48"><path d="M 41 9 A 32 32 0 0 1 9 41" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="10" stroke-linecap="round"/></svg>';
     c.appendChild(h);
   }
   function applySize(card, size) {
