@@ -1592,6 +1592,21 @@
     .mobile-dock a{height:54px;min-width:54px}
     .mobile-dock a.home{width:120px}
   }
+
+  /* v121: full-matrix audit fixes (desktop wide/short shapes) */
+  details:not([open]) .fields{display:none!important}
+  .card[data-size$="x1"] .mood-note,
+  .card[data-size$="x1"] .mood-more{display:none!important}
+  .w-water .more{max-width:calc(100% - 50px)}
+  .w-water .mstat{min-width:0}
+  .w-water .more-bars{max-width:100%}
+
+  .more-bars .b{flex:1 1 0;min-width:0}
+
+  .bars{display:flex;gap:4px;max-width:100%}
+  .bars .b{flex:1 1 0;min-width:0}
+
+  .card[data-size="3x2"].w-water .water-more{margin-left:38%;max-width:58%}
 </style>
 </head>
 <body>
