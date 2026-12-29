@@ -1293,7 +1293,7 @@
     .w-water .water-right{margin-left:0;margin-top:64px}
     .w-water .water-amount{font-size:1.45rem}
     .w-water .water-btns{position:absolute;right:var(--pad);bottom:var(--pad);margin:0;flex-direction:column;align-items:flex-end}
-    .w-water .water-pct{font-size:1.9rem}
+    .w-water .water-pct{font-size:1.75rem}
     /* books tall narrow: quote returns under the pill area */
     .w-books .row{flex-direction:column;height:100%}
     .w-books .books-left{width:100%;min-width:0}
@@ -1931,7 +1931,7 @@
     .grid .w-journal[data-size="1x2"] .label{margin-top:4px!important}
     .grid .w-journal[data-size="1x2"] .journal-head .sub{margin-top:6px!important;
       font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .grid .w-journal[data-size="1x2"] .journal-preview{margin-top:8px}
+    .grid .w-journal[data-size="1x2"] .journal-preview{margin-top:6px}
     .grid .w-journal[data-size="1x2"] .jp-title{font-size:.92rem}
     .grid .w-journal[data-size="1x2"] .jp-excerpt{-webkit-line-clamp:1;font-size:.9rem;margin:3px 0 8px}
     .grid .w-journal[data-size="1x2"] .journal-more{margin-top:auto}
@@ -2353,6 +2353,121 @@
   @media (max-width:620px){
     .del-btn{top:-10px;left:-10px}
     .resize-handle{right:-10px;bottom:-10px}
+  }
+  /* v131: journal 1x2 on phone was a void in the middle —
+     square cells (v129) made the tall face 351px, but the
+     recent list, month ticks and year graph were all hidden
+     at this size and the excerpt was clamped to one line, so
+     head sat at the top and stats pinned to the bottom.
+     Tall face now shows the real blocks: bigger excerpt,
+     recent entries, labeled stats, month ticks with the
+     year graph above them, distributed through the full
+     height with even gaps. Empty state (no entries yet)
+     gets roomier type and all four stats instead of the
+     list, so it fills the same height. */
+  @media (max-width:620px){
+    .grid .w-journal[data-size="1x2"] .card-inner{
+      justify-content:space-between;gap:7px}
+    .grid .w-journal[data-size="1x2"] .hero{font-size:1.4rem}
+    .grid .w-journal[data-size="1x2"] .label{margin-top:3px!important;
+      font-size:1.02rem}
+    .grid .w-journal[data-size="1x2"] .journal-head .sub{
+      margin-top:4px!important;font-size:.76rem}
+    .grid .w-journal[data-size="1x2"] .journal-preview{margin-top:8px}
+    /* preview title duplicates the first recent row */
+    .grid .w-journal[data-size="1x2"] .jp-title{display:none}
+    .grid .w-journal[data-size="1x2"] .jp-excerpt{
+      -webkit-line-clamp:2;font-size:.88rem;line-height:1.42;
+      margin:0 0 2px}
+    .grid .w-journal[data-size="1x2"] .jp-cta{margin-top:6px;
+      padding:5px 11px}
+    .grid .w-journal[data-size="1x2"] .journal-more{margin-top:0}
+    .grid .w-journal[data-size="1x2"] .journal-more .more-list{
+      display:block!important;padding-top:2px}
+    .grid .w-journal[data-size="1x2"] .more-list .mrow{
+      padding:3px 0;gap:8px;font-size:.79rem}
+    .grid .w-journal[data-size="1x2"] .more-list .mrow:nth-child(n+3){
+      display:none}
+    .grid .w-journal[data-size="1x2"] .more-list .mdate{
+      width:auto;font-size:.75rem}
+    .grid .w-journal[data-size="1x2"] .more-list .mtitle{
+      flex:1;min-width:0}
+    .grid .w-journal[data-size="1x2"] .more-list .mex{display:none}
+    .grid .w-journal[data-size="1x2"] .more-list .mwords{
+      display:none}
+    .grid .w-journal[data-size="1x2"] .journal-more .more-stats{
+      margin-top:6px;padding-top:6px;gap:8px 10px}
+    .grid .w-journal[data-size="1x2"] .mstat b{font-size:.9rem}
+    .grid .w-journal[data-size="1x2"] .mstat span{font-size:.65rem;
+      line-height:1.25}
+    .grid .w-journal[data-size="1x2"] .months{display:block!important;
+      margin-top:0}
+    .grid .w-journal[data-size="1x2"] .months .line{
+      height:5px;margin-bottom:5px}
+    .grid .w-journal[data-size="1x2"] .months .ticks{display:grid}
+    /* 12 labels cannot fit 124px: keep Jan/Jun/Dec + current,
+       every tick bar still shows */
+    .grid .w-journal[data-size="1x2"] .months .tick{
+      font-size:.6rem;padding:0;visibility:hidden}
+    .grid .w-journal[data-size="1x2"] .months .tick:first-child,
+    .grid .w-journal[data-size="1x2"] .months .tick:nth-child(6),
+    .grid .w-journal[data-size="1x2"] .months .tick:last-child,
+    .grid .w-journal[data-size="1x2"] .months .tick.on{
+      visibility:visible}
+    .grid .w-journal[data-size="1x2"] .months .tick i{
+      height:5px;margin-bottom:3px;visibility:visible}
+    .grid .w-journal[data-size="1x2"] .journal-graph{
+      display:block!important;left:var(--pad);
+      width:calc(100% - var(--pad) * 2);
+      bottom:53px;height:22px}
+    /* empty state: no recent rows to show, so the excerpt
+       breathes and best-streak / avg-words join the stats */
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .hero{
+      font-size:1.9rem}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .jp-excerpt{
+      font-size:1rem;line-height:1.45}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow))
+      .journal-more .more-list{display:none!important}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow))
+      .journal-more .mstat:nth-child(n+3){display:block}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow))
+      .journal-more .more-stats{margin-top:0}
+  }
+  @media (max-width:380px){
+    /* narrower phones: same blocks, one notch tighter */
+    .grid .w-journal[data-size="1x2"] .hero{font-size:1.2rem}
+    .grid .w-journal[data-size="1x2"] .label{font-size:.95rem}
+    .grid .w-journal[data-size="1x2"] .journal-head .sub{
+      font-size:.72rem}
+    .grid .w-journal[data-size="1x2"] .jp-excerpt{
+      font-size:.82rem;line-height:1.35}
+    .grid .w-journal[data-size="1x2"] .jp-cta{padding:4px 10px}
+    .grid .w-journal[data-size="1x2"] .more-list .mrow{
+      padding:2px 0;font-size:.75rem}
+    .grid .w-journal[data-size="1x2"] .mstat b{font-size:.84rem}
+    .grid .w-journal[data-size="1x2"] .mstat span{font-size:.6rem}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .hero{
+      font-size:1.3rem}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .jp-excerpt{
+      font-size:.86rem;line-height:1.35}
+  }
+  @media (min-width:420px) and (max-width:620px){
+    /* bigger phones: taller square cells, roomier type so
+       the gaps stay even instead of pooling */
+    .grid .w-journal[data-size="1x2"] .hero{font-size:1.65rem}
+    .grid .w-journal[data-size="1x2"] .label{font-size:1.15rem}
+    .grid .w-journal[data-size="1x2"] .journal-head .sub{
+      font-size:.84rem}
+    .grid .w-journal[data-size="1x2"] .jp-excerpt{
+      -webkit-line-clamp:3;font-size:.92rem;line-height:1.38}
+    .grid .w-journal[data-size="1x2"] .more-list .mrow{
+      padding:5px 0;font-size:.84rem}
+    .grid .w-journal[data-size="1x2"] .mstat b{font-size:1rem}
+    .grid .w-journal[data-size="1x2"] .mstat span{font-size:.72rem}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .hero{
+      font-size:2.1rem}
+    .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .jp-excerpt{
+      font-size:1.08rem}
   }
 </style>
 </head>
