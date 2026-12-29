@@ -595,7 +595,7 @@
     .page.right,.spine{display:none!important}
     .page.left{height:calc(var(--vvh,100dvh) - 255px);min-height:320px;flex:none;position:relative;
       padding:20px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.55)!important;
-      backface-visibility:hidden;transition:border-radius .36s ease}
+      backface-visibility:hidden} /* v158: no border-radius transition (paint); side swap happens while invisible */
     /* v153 book side: odd page = left side of open book (spine
        shadow/curve on right edge), even = right side (spine left).
        Turning pans the camera across the spread. */
@@ -633,15 +633,26 @@
     .done-btn{width:100%;height:54px;min-height:54px;flex:none;font-size:1.25rem;margin-top:0}
     /* v157: within a spread (1|2, 3|4) the next page sits right
        beside this one, so the camera PANS sideways (Onshape-style
-       translate, no flip). Across spreads (2->3) a real page FLIP. */
-    .book.m-pan-fwd .page.left{animation:mpan-fwd .36s cubic-bezier(.22,1,.36,1)}
-    .book.m-pan-back .page.left{animation:mpan-back .36s cubic-bezier(.22,1,.36,1)}
-    @keyframes mpan-fwd{0%{transform:translateX(0);opacity:1}45%{transform:translateX(-52px);opacity:.3}55%{transform:translateX(52px);opacity:.3}100%{transform:translateX(0);opacity:1}}
-    @keyframes mpan-back{0%{transform:translateX(0);opacity:1}45%{transform:translateX(52px);opacity:.3}55%{transform:translateX(-52px);opacity:.3}100%{transform:translateX(0);opacity:1}}
-    .book.m-flip-fwd .page.left{animation:mflip-fwd .36s ease-in-out}
-    .book.m-flip-back .page.left{animation:mflip-back .36s ease-in-out}
-    @keyframes mflip-fwd{0%{transform:translateX(-14px) rotateY(0)}45%{transform:translateX(10px) rotateY(-72deg);opacity:.55}55%{transform:translateX(-10px) rotateY(72deg);opacity:.55}100%{transform:translateX(0) rotateY(0);opacity:1}}
-    @keyframes mflip-back{0%{transform:translateX(14px) rotateY(0)}45%{transform:translateX(-10px) rotateY(72deg);opacity:.55}55%{transform:translateX(10px) rotateY(-72deg);opacity:.55}100%{transform:translateX(0) rotateY(0);opacity:1}}
+       translate, no flip). Across spreads (2->3) a real page FLIP.
+       v158 smooth: 600ms ease-in-out, transform/opacity only (GPU),
+       content swaps at 300ms inside a 48-52% opacity-0 window so
+       no double-text ghosting, and backdrop-blur (which repaints
+       every frame on iOS) is swapped for a solid glass fill while
+       animating. will-change pre-promotes the page layer. */
+    .page.left{will-change:transform,opacity}
+    .book.m-pan-fwd .page.left,.book.m-pan-back .page.left,
+    .book.m-flip-fwd .page.left,.book.m-flip-back .page.left{
+      backdrop-filter:none;-webkit-backdrop-filter:none;
+      background:radial-gradient(120% 140% at 100% 0%,rgba(255,179,64,.14),rgba(0,0,0,0) 55%),
+        linear-gradient(160deg,rgba(30,28,26,.94),rgba(10,10,12,.96))}
+    .book.m-pan-fwd .page.left{animation:mpan-fwd .6s cubic-bezier(.42,0,.58,1)}
+    .book.m-pan-back .page.left{animation:mpan-back .6s cubic-bezier(.42,0,.58,1)}
+    @keyframes mpan-fwd{0%{transform:translate3d(0,0,0);opacity:1}48%{transform:translate3d(-64px,0,0);opacity:0}52%{transform:translate3d(64px,0,0);opacity:0}100%{transform:translate3d(0,0,0);opacity:1}}
+    @keyframes mpan-back{0%{transform:translate3d(0,0,0);opacity:1}48%{transform:translate3d(64px,0,0);opacity:0}52%{transform:translate3d(-64px,0,0);opacity:0}100%{transform:translate3d(0,0,0);opacity:1}}
+    .book.m-flip-fwd .page.left{animation:mflip-fwd .6s cubic-bezier(.42,0,.58,1)}
+    .book.m-flip-back .page.left{animation:mflip-back .6s cubic-bezier(.42,0,.58,1)}
+    @keyframes mflip-fwd{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}52%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
+    @keyframes mflip-back{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}52%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
   }
 </style>
   <script>
@@ -1268,7 +1279,7 @@
       doneBtn.style.display = canEdit ? "" : "none";
       doneBtn.textContent = dayIdx === editingIdx ? "Save this entry" : "Done with today's entry";
       syncCaps();
-      renderCalendar();
+      if (document.documentElement.classList.contains("sidebar-open")) renderCalendar(); // v158: no calendar rebuild mid-animation (sheet renders on open)
     }
     const M_ANIM = ["m-flip-fwd", "m-flip-back", "m-pan-fwd", "m-pan-back"];
     function animateMobileFlip(dir, kind) {
@@ -1277,7 +1288,7 @@
       void book.offsetWidth;
       book.classList.add("m-" + (kind || "flip") + (dir === "forward" ? "-fwd" : "-back"));
       book.dataset.anim = (kind || "flip") + "-" + dir;
-      setTimeout(() => book.classList.remove(...M_ANIM), 380);
+      setTimeout(() => book.classList.remove(...M_ANIM), 620);
     }
     // Swipe/button flip on phones: autosave first, swap at the
     // flip midpoint, refocus so writing continues seamlessly.
@@ -1327,7 +1338,7 @@
           } else { cap.left = taLeft.value; saveCurrent(); }
         }
         if (wasFocused && !taLeft.readOnly) focusEnd(taLeft);
-      }, 180);
+      }, 300); // v158: swap inside the 48-52% opacity-0 window of the 600ms animation
     }
 
     // Draw the current spread on screen.
