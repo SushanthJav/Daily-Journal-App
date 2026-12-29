@@ -2533,11 +2533,11 @@
   /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
   .sec-bg{position:absolute;inset:0;border-radius:999px;z-index:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(28,28,30,.45),rgba(16,16,18,.42));backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%); /* v178 a little less frosted bar */
-    box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.73);will-change:transform;
+    box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.3334) /* v183 idle single section */;will-change:transform;
     transition:transform .38s cubic-bezier(.22,1.4,.36,1)}
   .secnav.held .sec-bg{transform:scaleX(1)}
   .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
-    clip-path:inset(0 13.5% 0 13.5% round 999px);transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
+    clip-path:inset(0 33.333% 0 33.333% round 999px) /* v183 only current section */;transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
   .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 999px)}
   .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
   .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -4055,6 +4055,8 @@
   render(); addEventListener("resize",render);
   var down=null;
   nav.addEventListener("pointerdown",function(e){
+    var r0=nav.getBoundingClientRect();
+    if(!nav.classList.contains("held")&&Math.abs(e.clientX-(r0.left+r0.width/2))>slotPx()/2)return; /* v183 idle hit area = single section */
     nav.setPointerCapture(e.pointerId); cancelAnimationFrame(anim);
     down={x:e.clientX,pos:pos,near:Math.round(pos),moved:false};
     nav.classList.add("held");
