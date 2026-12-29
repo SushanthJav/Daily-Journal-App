@@ -2579,6 +2579,281 @@
     .lg-thumb{transition:none}
     .lg-dock.held .lg-thumb::before{opacity:0}
     .mobile-dock.lg-dock a .wicon{transition:none}}
+  /* ===== v137: desktop widget audit. Square cells (v129) made
+     every desktop face taller/wider than the content was sized
+     for: voids in the middle, clustered top/bottom, workout
+     ovals collapsed at 3x1/4x1, journal preview overlapping the
+     label. Desktop only (>=621px); phone untouched. Faces now
+     distribute through the full cell, heroes scale up, and the
+     real stat blocks reveal at the sizes that had voids.
+     Viewport-height hiding rules from the pre-square era are
+     undone: card height comes from width now, so a short laptop
+     window must not strip months/details/stats off a 336px card. */
+  @media (min-width:621px){
+    .card .hero{font-size:4.3rem}
+    .card[data-size^="1x"] .hero{font-size:3.9rem}
+    .card .label{font-size:1.45rem}
+    .card[data-size^="1x"] .label{font-size:1.3rem}
+    .mstat b{font-size:1.45rem}
+    .mstat span{font-size:.88rem}
+    .more-stats{gap:18px;padding-top:16px}
+    /* undo short-window stripping */
+    .card[data-size$="x1"] .months{display:block}
+    .card[data-size$="x1"].w-workout details,
+    .card[data-size$="x1"].w-food details{display:block}
+    .card[data-size="1x1"].w-mood .mood-dots{display:flex}
+    .card[data-size="3x1"] .more,.card[data-size="4x1"] .more{display:block}
+    .card[data-size="3x1"] .oval-min,.card[data-size="4x1"] .oval-min,
+    .card[data-size="3x1"] .mood-word,.card[data-size="4x1"] .mood-word{display:block}
+    .card[data-size$="x1"].w-food .macro-fat{display:block}
+
+    /* ---- WATER ---- */
+    .w-water .card-inner{justify-content:flex-start}
+    .w-water .water-right{height:100%;display:flex;flex-direction:column;
+      justify-content:space-between;gap:14px;width:min(560px,62%)}
+    .w-water .water-amount{font-size:2.3rem}
+    .w-water .week{flex:1;min-height:0;margin-top:0;align-items:stretch;
+      justify-content:space-between;gap:10px}
+    .w-water .week .col{justify-content:flex-end;gap:9px}
+    .w-water .week .pill{flex:1;height:auto;min-height:60px;width:20px}
+    .w-water .water-btns{margin-top:0}
+    .w-water .water-btns button{padding:11px 22px;font-size:1rem}
+    .w-water .water-ring{width:430px;height:430px;left:-70px;bottom:-190px}
+    .w-water .water-pct{left:74px;bottom:66px;font-size:3.4rem}
+    .card[data-size="1x1"].w-water .water-right{width:100%;padding-left:118px}
+    .card[data-size="1x1"].w-water .water-ring{width:270px;height:270px;left:-80px;bottom:-120px}
+    .card[data-size="1x1"].w-water .water-pct{left:26px;bottom:52px;font-size:2.5rem}
+    .card[data-size="1x1"].w-water .water-amount{font-size:1.55rem;text-align:right}
+    .card[data-size="1x2"].w-water .water-right{width:100%;padding-left:104px}
+    .card[data-size="1x2"].w-water .water-more{display:block;margin-left:0}
+    .card[data-size="1x2"].w-water .water-ring{width:330px;height:330px;left:-110px;bottom:-140px}
+    .card[data-size="1x2"].w-water .water-pct{left:24px;bottom:70px;font-size:2.9rem}
+    .card[data-size="3x1"].w-water .water-more,
+    .card[data-size="4x1"].w-water .water-more{display:block;margin-left:0}
+    .card[data-size="3x1"].w-water .water-right{width:min(680px,68%)}
+    .card[data-size="4x1"].w-water .water-right{width:min(820px,72%)}
+    .card[data-size$="x2"].w-water .water-right{width:min(620px,60%)}
+    .card[data-size="2x2"].w-water .water-right{width:min(430px,64%)}
+    .card[data-size$="x2"].w-water .water-more{display:block;margin-left:0}
+    .card[data-size="3x2"].w-water .water-ring,
+    .card[data-size="4x2"].w-water .water-ring{width:560px;height:560px;left:-90px;bottom:-250px}
+    .card[data-size="3x2"].w-water .water-pct,
+    .card[data-size="4x2"].w-water .water-pct{left:110px;bottom:96px;font-size:4rem}
+    .w-water .last14{height:64px}
+
+    /* ---- BOOKS ---- */
+    .w-books .row{flex:1;min-height:0;gap:36px}
+    .w-books .books-left{display:flex;flex-direction:column;
+      justify-content:space-between;gap:14px;width:40%}
+    .w-books .books-quote{display:flex;flex-direction:column;
+      justify-content:center;gap:18px;width:56%;padding-top:0;
+      font-size:1.4rem;line-height:1.55}
+    .w-books .books-more{margin-top:0}
+    .card[data-size="2x1"].w-books .books-more{display:block}
+    .card[data-size="2x1"].w-books .books-quote{font-size:1.22rem;justify-content:space-between}
+    .card[data-size="1x1"].w-books .row{flex-direction:column}
+    .card[data-size="1x1"].w-books .books-left{width:100%;height:100%}
+    .card[data-size="1x1"].w-books .books-quote{display:none}
+    .card[data-size="1x1"].w-books .preview{padding:16px}
+    .card[data-size="1x2"].w-books .row{flex-direction:column;gap:20px}
+    .card[data-size="1x2"].w-books .books-left{width:100%;flex:none;gap:16px}
+    .card[data-size="1x2"].w-books .books-quote{display:flex;width:100%;
+      flex:1;justify-content:space-between;font-size:1.3rem}
+    .card[data-size="1x2"].w-books .books-more{display:block}
+    .card[data-size="1x2"].w-books .more-stats{grid-template-columns:repeat(2,1fr)}
+    .card[data-size$="x2"].w-books .books-quote{justify-content:space-between;padding:8px 0}
+    .w-books .shelf{height:84px}
+    .w-books .preview{padding:15px 18px;margin-top:0}
+
+    /* ---- JOURNAL ---- */
+    .w-journal .card-inner{gap:16px}
+    .w-journal .journal-head{max-width:52%}
+    .card[data-size^="1x"].w-journal .journal-head{max-width:100%}
+    .card:not([data-size^="1x"]).w-journal .journal-preview{width:42%}
+    .w-journal .jp-excerpt{font-size:1.02rem;line-height:1.5}
+    .w-journal .journal-graph{height:170px;bottom:64px}
+    .card[data-size="1x1"].w-journal .journal-preview{display:block;position:static;width:100%}
+    .card[data-size="1x1"].w-journal .journal-graph{display:none}
+    .card[data-size="1x2"].w-journal .journal-more{display:block}
+    .card[data-size="1x2"].w-journal .journal-more .more-list{display:block}
+    .card[data-size="1x2"].w-journal .journal-more .more-tall{display:block}
+    .card[data-size="1x2"].w-journal .more-stats{grid-template-columns:repeat(2,1fr)}
+    .card[data-size="3x1"].w-journal .journal-more,
+    .card[data-size="4x1"].w-journal .journal-more{display:block;margin-top:auto}
+    .card[data-size="3x1"].w-journal .journal-more .more-list,
+    .card[data-size="4x1"].w-journal .journal-more .more-list{display:none}
+    .card[data-size="3x1"].w-journal .journal-more .more-tall,
+    .card[data-size="4x1"].w-journal .journal-more .more-tall{display:block}
+    .card[data-size$="x2"].w-journal .more-list .mrow{padding:12px 0}
+    .w-journal .months{margin-top:auto}
+
+    /* ---- WORKOUT ---- */
+    .w-workout .card-inner{gap:16px}
+    .w-workout .ovals{flex:1;min-height:96px;margin-top:0;align-items:stretch}
+    .w-workout .ovals .col{justify-content:flex-end;gap:9px}
+    .w-workout .ovals .oval{flex:1;height:auto;min-height:70px;width:38px;max-height:none}
+    .w-workout .spacer{display:none}
+    .w-workout .bigstat b{font-size:2.3rem}
+    .card[data-size="2x1"].w-workout .workout-more,
+    .card[data-size="1x2"].w-workout .workout-more{display:block}
+    .card[data-size="1x2"].w-workout .more-stats{grid-template-columns:repeat(2,1fr)}
+    .card[data-size="1x1"].w-workout .ovals .oval{width:30px}
+
+    /* ---- ACTIVITY ---- */
+    .w-activity .card-inner{gap:18px;justify-content:space-between}
+    .w-activity .bigstat b{font-size:2.5rem}
+    .w-activity .activity-week .wdots{gap:22px}
+    .w-activity .activity-week .wdots i{width:16px;height:16px}
+    .w-activity .activity-week .wstats{gap:36px}
+    .w-activity .activity-week .wstats b{font-size:1.4rem}
+    .w-activity .dock{margin-top:0;align-self:center;padding:10px}
+    .w-activity .dock a{width:56px;height:56px}
+    .card[data-size="1x1"].w-activity .activity-week{display:flex;flex-direction:column;
+      align-items:flex-start;gap:14px;border-top:1px solid rgba(255,255,255,.09);padding-top:14px}
+    .card[data-size="1x1"].w-activity .activity-week .wstats{gap:20px;flex-wrap:wrap}
+    .card[data-size="1x2"].w-activity .activity-more,
+    .card[data-size="2x1"].w-activity .activity-more{display:block}
+    .card[data-size="2x1"].w-activity .activity-more .monthdots{display:none}
+    .card[data-size="2x1"].w-activity .activity-more .sub{display:none}
+    .w-activity .monthdots{gap:14px}
+    .w-activity .monthdots i{width:15px;height:15px}
+
+    /* ---- FOOD ---- */
+    .w-food .card-inner{gap:16px;justify-content:space-between}
+    .w-food .bigstat b{font-size:3rem!important}
+    .card[data-size^="1x"].w-food .bigstat b{font-size:2.3rem!important}
+    .w-food .macro .bar{height:10px}
+    .w-food .macro{margin-top:0}
+    .card[data-size="3x1"].w-food .food-more,
+    .card[data-size="4x1"].w-food .food-more,
+    .card[data-size="1x2"].w-food .food-more{display:block}
+    .card[data-size="1x2"].w-food .more-stats{grid-template-columns:repeat(2,1fr)}
+    .w-food .minibars{height:84px}
+    .card[data-size="3x1"].w-food .minibars,
+    .card[data-size="4x1"].w-food .minibars{height:56px;margin-top:12px}
+
+    /* ---- MOOD ---- */
+    .w-mood .card-inner{gap:18px;justify-content:space-between}
+    .w-mood .mood-btns{margin-top:0;gap:10px}
+    .w-mood .mood-btns button{padding:14px 28px;font-size:1.08rem}
+    .w-mood .mood-dots{margin-top:0;width:100%;justify-content:space-between}
+    .w-mood .mood-dots .dot{width:16px;height:16px}
+    .card[data-size$="x1"].w-mood .mood-note{display:block!important;max-width:none}
+    .card[data-size="2x1"].w-mood .mood-more,
+    .card[data-size="3x1"].w-mood .mood-more,
+    .card[data-size="4x1"].w-mood .mood-more,
+    .card[data-size="1x2"].w-mood .mood-more{display:block!important}
+    .card[data-size="1x1"].w-mood .mood-note{display:none!important}
+    .card[data-size="1x1"].w-mood .mood-btns button{padding:11px 20px;font-size:1rem}
+    .card[data-size="1x2"].w-mood .more-stats{grid-template-columns:repeat(3,1fr)}
+    .card[data-size$="x2"].w-mood .more-list .mrow{padding:11px 0}
+  }
+  /* v137b: measured overflow fixes from the 1440x900 matrix */
+  @media (min-width:621px){
+    .card-inner>*{min-height:0}
+    /* journal preview sits right of the head, full excerpt width */
+    .w-journal .journal-head{position:relative;max-width:46%}
+    .card:not([data-size^="1x"]).w-journal .journal-preview{
+      position:absolute;left:calc(100% + 28px);top:6px;width:96%;max-width:none}
+    .card[data-size="2x2"].w-journal .journal-head{max-width:42%}
+    .card[data-size$="x1"].w-journal .hero{font-size:3.7rem}
+    .card[data-size="3x1"].w-journal .more-stats,
+    .card[data-size="4x1"].w-journal .more-stats{padding-top:10px}
+    .card[data-size="3x1"].w-journal .mstat b,
+    .card[data-size="4x1"].w-journal .mstat b{font-size:1.2rem}
+    .card[data-size="3x1"].w-journal .journal-graph,
+    .card[data-size="4x1"].w-journal .journal-graph{height:96px;bottom:118px}
+    /* water: 1-row faces show stats, not stats+last14 */
+    .card[data-size$="x1"].w-water .water-more+.water-more{display:none}
+    .card[data-size="1x1"].w-water .water-right{padding-left:92px}
+    .card[data-size="1x1"].w-water .water-pct{left:16px;font-size:2.15rem;bottom:58px}
+    .card[data-size="1x1"].w-water .water-btns button{padding:9px 15px;font-size:.92rem}
+    .card[data-size="1x1"].w-water .week .pill{width:15px}
+    .card[data-size="1x2"].w-water .water-right{padding-left:78px}
+    .card[data-size="1x2"].w-water .week{gap:5px}
+    .card[data-size="1x2"].w-water .week .pill{width:14px}
+    .card[data-size="1x2"].w-water .water-pct{left:14px;font-size:2.3rem}
+    .card[data-size="1x2"].w-water .more-stats{grid-template-columns:repeat(2,1fr);gap:12px}
+    .card[data-size="1x2"].w-water .mstat b{font-size:1.1rem}
+    /* books 2x1: preview clears the bar */
+    .card[data-size="2x1"].w-books .hero{font-size:3.6rem}
+    .card[data-size="2x1"].w-books .preview{padding:11px 14px}
+    .card[data-size="1x1"].w-books .hero{font-size:4.6rem}
+    /* workout 2x1: everything fits with labels visible */
+    .card[data-size="2x1"].w-workout .card-inner{gap:10px}
+    .card[data-size="2x1"].w-workout .ovals{min-height:64px}
+    .card[data-size="2x1"].w-workout .ovals .oval{min-height:48px}
+    .card[data-size="2x1"].w-workout .bigstat b{font-size:1.9rem}
+    .card[data-size="2x1"].w-workout .more-stats{padding-top:10px}
+    .card[data-size="2x1"].w-workout .mstat b{font-size:1.2rem}
+    .card[data-size$="x1"].w-workout details{margin-top:0}
+    /* activity: 2x1 keeps week+dock, no second stat block */
+    .card[data-size="2x1"].w-activity .activity-more{display:none}
+    .card[data-size="1x1"].w-activity .dock{display:none}
+    .card[data-size="1x2"].w-activity .monthdots{gap:7px}
+    .card[data-size="1x2"].w-activity .monthdots i{width:12px;height:12px}
+    /* food 2x1 details inside */
+    .card[data-size="2x1"].w-food .card-inner{gap:11px}
+    .card[data-size="2x1"].w-food .bigstat b{font-size:2.5rem!important}
+    .card[data-size="3x1"].w-food .card-inner,
+    .card[data-size="4x1"].w-food .card-inner{gap:10px}
+    .card[data-size="3x1"].w-food .macro-fat,
+    .card[data-size="4x1"].w-food .macro-fat{display:none}
+    /* mood: notes list tall-only; 1x1 gets the stat row */
+    .card[data-size$="x1"].w-mood .more-tall.mood-more{display:none!important}
+    .card[data-size="1x1"].w-mood .mood-more{display:block!important}
+    .card[data-size="1x1"].w-mood .more-stats{gap:10px;padding-top:12px}
+    .card[data-size="1x1"].w-mood .mstat b{font-size:1.05rem}
+    .card[data-size="1x1"].w-mood .mstat span{font-size:.72rem}
+  }
+  /* v137c: wide 1-row compaction + tall-face scale-up */
+  @media (min-width:621px){
+    .card[data-size="1x1"].w-water .water-pct{left:54px}
+    .card[data-size="1x2"].w-water .water-pct{left:54px}
+    .card[data-size="3x1"].w-water .water-amount,
+    .card[data-size="4x1"].w-water .water-amount{font-size:2rem}
+    .card[data-size="3x1"].w-water .more-stats,
+    .card[data-size="4x1"].w-water .more-stats{grid-template-columns:repeat(4,1fr)}
+    .card[data-size="3x1"].w-water .week,
+    .card[data-size="4x1"].w-water .week{min-height:74px}
+    .card[data-size="3x1"].w-water .week .pill,
+    .card[data-size="4x1"].w-water .week .pill{min-height:44px}
+    .card[data-size="2x2"].w-water .water-ring{width:500px;height:500px;left:-80px;bottom:-235px}
+    .card[data-size="2x2"].w-water .water-pct{left:96px;bottom:84px;font-size:3.8rem}
+    .card[data-size$="x2"].w-books .hero{font-size:5rem}
+    .card[data-size$="x2"].w-books .books-quote{font-size:1.62rem}
+    .card[data-size$="x2"].w-books .shelf{height:112px}
+    .card[data-size$="x2"].w-books .shelf i{width:30px}
+    .card[data-size="3x1"].w-journal .jp-excerpt,
+    .card[data-size="4x1"].w-journal .jp-excerpt{-webkit-line-clamp:2}
+    .card[data-size="3x1"].w-journal .hero,
+    .card[data-size="4x1"].w-journal .hero{font-size:3.4rem}
+    .card[data-size="3x1"].w-food .minibars,
+    .card[data-size="4x1"].w-food .minibars{display:none}
+    .card[data-size="3x1"].w-food .bigstat b,
+    .card[data-size="4x1"].w-food .bigstat b{font-size:2.2rem!important}
+    .card[data-size="3x1"].w-food .more-stats,
+    .card[data-size="4x1"].w-food .more-stats{padding-top:10px}
+    .card[data-size="3x1"].w-food .mstat b,
+    .card[data-size="4x1"].w-food .mstat b{font-size:1.2rem}
+    .card[data-size$="x2"].w-workout .bigstat b{font-size:2.7rem}
+    .card[data-size$="x2"].w-activity .bigstat b{font-size:2.9rem}
+    .card[data-size$="x2"].w-mood .mood-btns button{padding:17px 34px;font-size:1.18rem}
+  }
+  @media (min-width:621px){
+    .card[data-size="3x1"].w-journal .journal-more .more-list,
+    .card[data-size="4x1"].w-journal .journal-more .more-list{display:none!important}
+    .card[data-size="3x1"].w-water .water-right,
+    .card[data-size="4x1"].w-water .water-right{gap:9px}
+    .card[data-size="3x1"].w-water .more-stats,
+    .card[data-size="4x1"].w-water .more-stats{padding-top:10px}
+  }
+  @media (min-width:621px){
+    .card.w-workout .ovals .oval{max-height:none}
+    .card[data-size="1x2"].w-workout .workout-more,
+    .card[data-size="2x1"].w-workout .workout-more{display:block!important}
+    .card.w-water .week .pill{max-height:none}
+  }
 </style>
 </head>
 <body>
