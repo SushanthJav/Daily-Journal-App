@@ -136,23 +136,19 @@
     touch-action:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;pointer-events:auto}
   .lg-thumb{position:absolute;top:6px;left:6px;height:calc(100% - 12px);
-    width:calc((100% - 12px)/3);box-sizing:border-box;border-radius:999px;pointer-events:none;
+    width:calc((100% - 12px)/3);box-sizing:border-box;border-radius:999px;pointer-events:none;overflow:hidden;
     background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.1) 55%,rgba(255,255,255,.12));
     border:none;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.18);
-    backdrop-filter:blur(3px) saturate(1.2);
-    -webkit-backdrop-filter:blur(3px) saturate(1.2);transform-origin:50% 50%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.18);transform-origin:50% 50%;
     transition:transform .45s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
-  .lg-dock.held .lg-thumb{width:calc((100% - 12px)/3*1.4);height:calc((100% - 12px)*1.42);top:calc(50% - (100% - 12px)*.71);transition:transform .38s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
+  .lg-dock.held .lg-thumb{width:calc((100% - 12px)/3 + 32px);height:calc(100% - 12px + 32px);top:-10px;transition:transform .38s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
     background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.06) 55%,rgba(255,255,255,.08));
-    backdrop-filter:blur(14px) saturate(1.4);
-    -webkit-backdrop-filter:blur(14px) saturate(1.4);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.14),0 14px 32px rgba(0,0,0,.3)}
+    box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.14),0 14px 32px rgba(0,0,0,.3)}
   .lg-dock.held.dragging .lg-thumb{transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1)}
   /* v136: SVG displacement lens while held (CodePen technique
      adapted) — thumb rises above icons, lens layer refracts
      what's behind it; no lens support = v135 blur look */
-  .lg-lens,.lg-spec{position:absolute;inset:0;border-radius:999px;opacity:0;
+  .lg-lens,.lg-spec{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;
     transition:opacity .15s ease;pointer-events:none}
   .lg-lens{overflow:hidden;background:transparent}
   .lg-spec{box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35),
@@ -162,7 +158,7 @@
     box-shadow:0 14px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
   .lg-dock.held.lens-ok .lg-lens{opacity:1;
     backdrop-filter:url(#lg-lens) blur(.6px) saturate(1.3)}
-  .lg-dock.held:not(.lens-ok) .lg-spec{opacity:1}
+  .lg-dock.held:not(.lens-ok) .lg-spec{opacity:0}
   .lg-dock.held.lens-ok .lg-spec{opacity:1}
   .mobile-dock.lg-dock a{position:relative;z-index:1;flex:1 1 0;min-width:0;height:auto;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -286,7 +282,7 @@
   var active=parseInt(dock.dataset.active||"0",10), seg=0;
   if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","blur(1px)")&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))dock.classList.add("lens-ok");
   function place(i,scale){seg=(dock.clientWidth-12)/3;
-    thumb.style.transform="translateX("+((i-(scale?.2:0))*seg)+"px)";}
+    thumb.style.transform="translateX("+(i*seg-(scale?16:0))+"px)";}
   function mark(i){links.forEach(function(a,j){a.classList.toggle("on",j===i);});}
   function fx(x){var c=6+x+seg/2;links.forEach(function(a,j){var d=c-(6+seg*(j+.5)),p=Math.max(0,1-Math.abs(d)/seg);
     a.style.transform="translateX("+Math.max(-14,Math.min(14,d*.16))+"px) scale("+(1+.22*p)+")";a.style.opacity=(.55+.45*p);});}
@@ -308,7 +304,7 @@
     down.drag=true; clearTimeout(down.hold); dock.classList.add("held","dragging");
     var r=dock.getBoundingClientRect(); seg=(dock.clientWidth-12)/3;
     var x=Math.max(0,Math.min(2*seg,e.clientX-r.left-6-seg/2));
-    thumb.style.transform="translateX("+(x-seg*.2)+"px)";
+    thumb.style.transform="translateX("+(x-16)+"px)";
     var near=Math.round(x/seg); if(down.near!=null&&near!==down.near)tick(); mark(near); fx(x);
     down.near=near;
   });
