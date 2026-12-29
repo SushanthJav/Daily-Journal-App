@@ -2119,6 +2119,72 @@
     .grid .w-books[data-size="1x2"] .preview{height:50px;
       min-height:50px;margin-top:10px}
   }
+  /* v124: water 2x1 buttons overlapped "nothing yet · goal
+     2.5L" (amount block sat at margin-top:64, buttons pinned
+     bottom-right on the same line). Lift amount/sub into the
+     upper band: label, amount, sub, then buttons — even gaps,
+     ring/% bottom-left clear of all text. Journal 2x2 was
+     half void (excerpt/list/graph/months all hidden): two-
+     column head (hero left, preview right), recent list,
+     stats, year graph + month ticks fill the card. Mood 2x2
+     note input clipped when a recent-notes row was present:
+     compact stack, one recent row, note anchored inside. */
+  @media (max-width:620px){
+    .grid .w-water[data-size="2x1"] .water-right{margin-top:32px}
+    .grid .w-water[data-size="2x1"] .water-amount{font-size:1.3rem}
+    .grid .w-water[data-size="2x1"] .water-right .sub{margin-top:4px;
+      white-space:nowrap}
+    /* JOURNAL 2x2 fill */
+    .grid .w-journal[data-size="2x2"] .card-inner{gap:8px;
+      justify-content:flex-start}
+    .grid .w-journal[data-size="2x2"] .journal-head{position:relative;
+      width:100%;min-height:118px}
+    .grid .w-journal[data-size="2x2"] .hero{font-size:2.3rem}
+    .grid .w-journal[data-size="2x2"] .label{margin-top:6px!important}
+    .grid .w-journal[data-size="2x2"] .journal-head .sub{
+      margin-top:8px!important;max-width:54%;font-size:.85rem}
+    .grid .w-journal[data-size="2x2"] .journal-preview{position:absolute;
+      right:0;top:2px;width:45%;margin-top:0;max-width:none}
+    .grid .w-journal[data-size="2x2"] .jp-title{white-space:normal;
+      line-height:1.3}
+    .grid .w-journal[data-size="2x2"] .jp-excerpt{display:-webkit-box!important;
+      -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      font-size:.88rem;line-height:1.4;margin-top:4px}
+    .grid .w-journal[data-size="2x2"] .jp-cta{margin-top:8px;
+      font-size:.8rem;padding:7px 12px;white-space:nowrap}
+    .grid .w-journal[data-size="2x2"] .journal-more{margin-top:0}
+    .grid .w-journal[data-size="2x2"] .journal-more .more-list{
+      display:block!important}
+    .grid .w-journal[data-size="2x2"] .more-list .mrow{padding:6px 0;
+      gap:10px;font-size:.85rem}
+    .grid .w-journal[data-size="2x2"] .more-list .mrow:nth-child(n+3){
+      display:none}
+    .grid .w-journal[data-size="2x2"] .more-list .mex{display:none}
+    .grid .w-journal[data-size="2x2"] .more-list .mtitle{flex:1;
+      min-width:0;white-space:nowrap;overflow:hidden;
+      text-overflow:ellipsis}
+    .grid .w-journal[data-size="2x2"] .journal-more .more-stats{
+      margin-top:8px;padding-top:8px}
+    .grid .w-journal[data-size="2x2"] .months{display:block!important;
+      margin-top:auto}
+    .grid .w-journal[data-size="2x2"] .months .line{margin-bottom:7px}
+    .grid .w-journal[data-size="2x2"] .months .tick{font-size:.64rem;
+      padding:0 2px}
+    .grid .w-journal[data-size="2x2"] .months .tick i{margin-bottom:5px}
+    .grid .w-journal[data-size="2x2"] .journal-graph{display:block!important;
+      bottom:52px;height:64px}
+    /* MOOD 2x2: note label+input inside the padding */
+    .grid .w-mood[data-size="2x2"] .card-inner{gap:7px;
+      justify-content:flex-start}
+    .grid .w-mood[data-size="2x2"] .mood-btns button{min-height:34px}
+    .grid .w-mood[data-size="2x2"] .mood-dots .col{gap:3px}
+    .grid .w-mood[data-size="2x2"] .more-stats{padding-top:7px}
+    .grid .w-mood[data-size="2x2"] .more-tall.mood-more .mrow{
+      padding:5px 0;font-size:.85rem}
+    .grid .w-mood[data-size="2x2"] .more-tall.mood-more
+      .mrow:nth-child(n+2){display:none}
+    .grid .w-mood[data-size="2x2"] .mood-note{margin-top:auto}
+  }
 </style>
 </head>
 <body>
