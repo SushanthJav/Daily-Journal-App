@@ -631,7 +631,13 @@
     .controls button{height:46px;min-height:46px;white-space:nowrap;font-size:.92rem;padding:.5rem .65rem}
     #page-label{font-size:1rem;min-width:0}
     .done-btn{width:100%;height:54px;min-height:54px;flex:none;font-size:1.25rem;margin-top:0}
-    /* page-flip: sheet swings around its left edge */
+    /* v157: within a spread (1|2, 3|4) the next page sits right
+       beside this one, so the camera PANS sideways (Onshape-style
+       translate, no flip). Across spreads (2->3) a real page FLIP. */
+    .book.m-pan-fwd .page.left{animation:mpan-fwd .36s cubic-bezier(.22,1,.36,1)}
+    .book.m-pan-back .page.left{animation:mpan-back .36s cubic-bezier(.22,1,.36,1)}
+    @keyframes mpan-fwd{0%{transform:translateX(0);opacity:1}45%{transform:translateX(-52px);opacity:.3}55%{transform:translateX(52px);opacity:.3}100%{transform:translateX(0);opacity:1}}
+    @keyframes mpan-back{0%{transform:translateX(0);opacity:1}45%{transform:translateX(52px);opacity:.3}55%{transform:translateX(-52px);opacity:.3}100%{transform:translateX(0);opacity:1}}
     .book.m-flip-fwd .page.left{animation:mflip-fwd .36s ease-in-out}
     .book.m-flip-back .page.left{animation:mflip-back .36s ease-in-out}
     @keyframes mflip-fwd{0%{transform:translateX(-14px) rotateY(0)}45%{transform:translateX(10px) rotateY(-72deg);opacity:.55}55%{transform:translateX(-10px) rotateY(72deg);opacity:.55}100%{transform:translateX(0) rotateY(0);opacity:1}}
@@ -1264,12 +1270,14 @@
       syncCaps();
       renderCalendar();
     }
-    function animateMobileFlip(dir) {
+    const M_ANIM = ["m-flip-fwd", "m-flip-back", "m-pan-fwd", "m-pan-back"];
+    function animateMobileFlip(dir, kind) {
       const book = document.getElementById("book");
-      book.classList.remove("m-flip-fwd", "m-flip-back");
+      book.classList.remove(...M_ANIM);
       void book.offsetWidth;
-      book.classList.add(dir === "forward" ? "m-flip-fwd" : "m-flip-back");
-      setTimeout(() => book.classList.remove("m-flip-fwd", "m-flip-back"), 380);
+      book.classList.add("m-" + (kind || "flip") + (dir === "forward" ? "-fwd" : "-back"));
+      book.dataset.anim = (kind || "flip") + "-" + dir;
+      setTimeout(() => book.classList.remove(...M_ANIM), 380);
     }
     // Swipe/button flip on phones: autosave first, swap at the
     // flip midpoint, refocus so writing continues seamlessly.
@@ -1296,10 +1304,14 @@
           target = { day: t, page: lastMeaningfulPage(t) };
         }
       }
-      if (!target) { animateMobileFlip(dir); return; }  // end of book: still move, so the swipe visibly registered
+      if (!target) { animateMobileFlip(dir, "flip"); return; }  // end of book: still move, so the swipe visibly registered
+      // v157: same spread (pages 1|2, 3|4...) = camera pan;
+      // crossing to another spread or day = page flip.
+      const kind = (target.day === dayIdx &&
+        Math.floor(target.page / 2) === Math.floor(mPage / 2)) ? "pan" : "flip";
       const wasFocused = document.activeElement === taLeft;
       flipping = true;
-      animateMobileFlip(dir);
+      animateMobileFlip(dir, kind);
       setTimeout(() => {
         dayIdx = target.day; mPage = target.page;
         spread = Math.floor(mPage / 2);
