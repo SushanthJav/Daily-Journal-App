@@ -407,6 +407,8 @@ import time
 import random
 import re
 import sqlite3
+import struct
+import zlib
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -448,7 +450,8 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
 
-_PUBLIC_ENDPOINTS = {"login", "robots_txt", "static"}
+_PUBLIC_ENDPOINTS = {"login", "robots_txt", "static", "manifest",
+                     "service_worker", "pwa_icon", "apple_touch_icon"}
 
 # Simple in-memory throttle: 5 wrong tries from one address locks the
 # login form for 5 minutes. Enough to stop guessing scripts cold.
@@ -532,6 +535,142 @@ def logout():
 def robots_txt():
     """Tell search engines: this is a private journal, do not index it."""
     return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+
+
+# --- v185: PWA (installable home-screen app) ---------------------------
+# Manifest, icons and the service worker are public (the browser asks
+# for them before login). Icons are drawn here in code as PNGs so no
+# binary files live in the repo: dark glass rounded square, white
+# house, matching the dock/home mark. The service worker caches ONLY
+# the icons + manifest; pages and API calls are always network-first
+# and never cached, so it can never serve a stale page.
+
+_icon_cache = {}
+
+
+def _icon_png(size):
+    if size in _icon_cache:
+        return _icon_cache[size]
+
+    def seg_dist(px, py, ax, ay, bx, by):
+        dx, dy = bx - ax, by - ay
+        t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy)
+                         / (dx * dx + dy * dy)))
+        cx, cy = ax + t * dx, ay + t * dy
+        return ((px - cx) ** 2 + (py - cy) ** 2) ** 0.5
+
+    # House outline in unit space: roof, walls, door.
+    u = size / 512.0
+    thick = 26 * u
+    segs = [((128, 268), (256, 140)), ((256, 140), (384, 268)),
+            ((168, 232), (168, 384)), ((344, 232), (344, 384)),
+            ((168, 384), (344, 384)),
+            ((228, 384), (228, 300)), ((284, 384), (284, 300)),
+            ((228, 300), (284, 300))]
+    segs = [((a[0] * u, a[1] * u), (b[0] * u, b[1] * u)) for a, b in segs]
+    inset, radius = 36 * u, 104 * u
+    rows = []
+    for y in range(size):
+        row = bytearray()
+        for x in range(size):
+            # Glass card: rounded rect, dark gradient, faint top light.
+            cx = min(max(x, inset + radius), size - inset - radius)
+            cy = min(max(y, inset + radius), size - inset - radius)
+            inside = ((x - cx) ** 2 + (y - cy) ** 2) <= radius ** 2
+            if inside:
+                t = y / size
+                r = int(44 - 26 * t); g = int(44 - 26 * t); b = int(50 - 30 * t)
+                if y < inset + 3 * u:
+                    r, g, b = 92, 92, 100
+            else:
+                r = g = b = 0
+            for (ax, ay), (bx, by) in segs:
+                if seg_dist(x, y, ax, ay, bx, by) <= thick / 2:
+                    r = g = b = 245
+                    break
+            row += bytes((r, g, b))
+        rows.append(b"\x00" + bytes(row))
+    raw = b"".join(rows)
+
+    def chunk(tag, data):
+        c = struct.pack(">I", len(data)) + tag + data
+        return c + struct.pack(">I", zlib.crc32(tag + data) & 0xffffffff)
+
+    png = (b"\x89PNG\r\n\x1a\n"
+           + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+           + chunk(b"IDAT", zlib.compress(raw, 9))
+           + chunk(b"IEND", b""))
+    _icon_cache[size] = png
+    return png
+
+
+@app.route("/manifest.json")
+def manifest():
+    body = {
+        "name": "today \u2014 daily journal",
+        "short_name": "today",
+        "description": "Your personal homescreen: journal, water, books, workout, food and mood.",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "portrait",
+        "background_color": "#000000",
+        "theme_color": "#000000",
+        "icons": [
+            {"src": "/icons/icon-192.png", "sizes": "192x192",
+             "type": "image/png", "purpose": "any maskable"},
+            {"src": "/icons/icon-512.png", "sizes": "512x512",
+             "type": "image/png", "purpose": "any maskable"},
+        ],
+    }
+    import json as _json
+    return Response(_json.dumps(body),
+                    mimetype="application/manifest+json")
+
+
+@app.route("/icons/icon-<int:size>.png")
+def pwa_icon(size):
+    if size not in (192, 512):
+        return Response("not found", status=404)
+    resp = Response(_icon_png(size), mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=604800"
+    return resp
+
+
+@app.route("/apple-touch-icon.png")
+def apple_touch_icon():
+    resp = Response(_icon_png(180), mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=604800"
+    return resp
+
+
+@app.route("/sw.js")
+def service_worker():
+    js = """
+const CACHE = 'today-shell-v185';
+const SHELL = ['/manifest.json', '/icons/icon-192.png',
+               '/icons/icon-512.png', '/apple-touch-icon.png'];
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))
+    .then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const url = new URL(e.request.url);
+  // Pages, API and everything else: network only, never cached,
+  // so the app can never show a stale page.
+  if (e.request.method !== 'GET' || !SHELL.includes(url.pathname)) return;
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+});
+"""
+    resp = Response(js, mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "no-cache"
+    resp.headers["Service-Worker-Allowed"] = "/"
+    return resp
 
 
 @app.after_request
