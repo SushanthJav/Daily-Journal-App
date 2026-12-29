@@ -472,13 +472,13 @@
   .sec-view{position:absolute;inset:-14px 0;z-index:1;border-radius:999px;overflow:hidden;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-  .sec-track{position:absolute;inset:0;display:flex;will-change:transform}
+  .sec-track{position:absolute;inset:0;display:flex;will-change:transform;transition:none}
   .sec-track a{flex:0 0 33.3333%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:rgba(255,255,255,.78);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
-    white-space:nowrap;pointer-events:none;will-change:transform,opacity;
-    text-shadow:0 1px 6px rgba(0,0,0,.5);
+    white-space:nowrap;pointer-events:none;background:transparent;border:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:0;
     font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-  .sec-track a .wicon{width:23px;height:23px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+  .sec-track a .wicon{width:23px;height:23px}
   .sec-lens{position:absolute;top:6px;bottom:6px;left:calc(33.3333% + 6px);
     width:calc(33.3333% - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0;
     pointer-events:none;overflow:hidden;
