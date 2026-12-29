@@ -198,7 +198,19 @@
   @keyframes jiggle{from{transform:rotate(-.55deg)}to{transform:rotate(.55deg)}}
   .grid.editing .card{animation:jiggle .26s ease-in-out infinite alternate;cursor:grab;z-index:1}
   .grid.editing .card:hover,.grid.editing .card:focus-within{z-index:5}
-  .grid.editing .card.dragging{opacity:.55;animation:none;z-index:6}
+  /* v132: iOS-style drag — lifted card floats at 1.05 scale with
+     a deep shadow, placeholder holds its span, neighbours
+     FLIP-slide (jiggle pauses while sliding so transforms apply) */
+  .grid .card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .grid.drag-active .card{animation:none}
+  .card.lifted{opacity:.96;animation:none;z-index:80;cursor:grabbing;pointer-events:none;
+    box-shadow:0 34px 64px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+  .drag-placeholder{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.03)}
+  body.dragging-widget{cursor:grabbing;overscroll-behavior:none}
+  /* scroll-vs-drag: vertical swipes scroll the page until a
+     long-press lifts the widget; only then does it lock */
+  .grid .card{touch-action:pan-y}
+  .card.lifted{touch-action:none}
   .grid.editing .card.resizing{animation:none;cursor:nwse-resize;z-index:60}
   .del-btn{position:absolute;top:-15px;left:-15px;z-index:30;width:38px;height:38px;padding:0;
     border-radius:50%;color:rgba(70,60,50,.8);
@@ -1274,7 +1286,6 @@
     .grid .card.s2x1,.grid .card.s3x1,.grid .card.s4x1{grid-column:span 2}
     .grid .card.s1x2{grid-row:span 2}
     .grid .card.s2x2,.grid .card.s3x2,.grid .card.s4x2{grid-column:span 2;grid-row:span 2}
-    .grid.editing .card{touch-action:none}
     .card-inner{padding:var(--pad)}
     .label{font-size:1.08rem}
     .hero{font-size:2.5rem}
@@ -2798,7 +2809,7 @@
       <div class="mood-note"><label class="mood-note-label" for="mood-note">today's note</label><input id="mood-note" data-entry="/mood#controls" placeholder="one-line note…" value="{{ home.mood.note }}" maxlength="140"></div>
     </section>
   </main>
-  <p class="hint" id="hint">drag to rearrange · − removes · drag the glass corner to resize · tap anywhere to finish</p>
+  <p class="hint" id="hint">hold a widget to drag it · − removes · drag the glass corner to resize · tap anywhere to finish</p>
   <p class="edit-tip">double-click a widget to edit</p>
   <nav class="mobile-dock" aria-label="Main">
     <a class="home" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a>
@@ -3124,7 +3135,7 @@
     const c = byId(id); if (!c) return;
     c.hidden = false;
     if (beforeEl) grid.insertBefore(c, beforeEl); else grid.appendChild(c);
-    c.draggable = editing;
+    c.draggable = false;
     renderTray(); saveLayout();
   }
   loadLayout(); renderTray();
@@ -3134,12 +3145,15 @@
   customize.addEventListener("click", (e) => {
     e.stopPropagation(); editing ? exitEdit() : enterEdit();
   });
-  function enterEdit() {
+  function enterEdit(showTray = true) {
     if (editing) return;
     editing = true; customize.textContent = "Done";
     editSnapshot = currentLayout();
-    grid.classList.add("editing"); tray.classList.add("on"); hint.classList.add("on");
-    cards().forEach(c => { c.draggable = true; });
+    grid.classList.add("editing"); hint.classList.add("on");
+    // v132: a long-press drag defers the tray until drop, so the
+    // grid doesn't jump down under the finger mid-lift
+    if (showTray) tray.classList.add("on");
+    cards().forEach(c => { c.draggable = false; });
     renderTray();
   }
   function exitEdit() {
@@ -3156,7 +3170,7 @@
     exitEdit();
   });
   $("default-btn").addEventListener("click", () => { applyLayout(DEFAULT_LAYOUT); renderTray(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitEdit(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (dragState) endDrag(true); else exitEdit(); } });
   document.addEventListener("click", (e) => {
     if (!editing || Date.now() < suppressClickUntil) return;
     // v120: a single tap/click anywhere exits edit mode, unless
@@ -3196,92 +3210,254 @@
     }
   });
   grid.addEventListener("dblclick", () => clearTimeout(navTimer));
-  // long-press to edit (touch)
-  let pressTimer = null, pressStart = null;
-  grid.addEventListener("pointerdown", (e) => {
-    if (editing || !e.target.closest(".card") || interactive(e)) return;
-    pressStart = {x: e.clientX, y: e.clientY};
-    pressTimer = setTimeout(() => { clearTimeout(navTimer); suppressClickUntil = Date.now() + 600; enterEdit(); }, 550);
-  });
-  grid.addEventListener("pointermove", (e) => {
-    if (pressStart && Math.hypot(e.clientX - pressStart.x, e.clientY - pressStart.y) > 10) {
-      clearTimeout(pressTimer); pressStart = null;
-    }
-  });
-  ["pointerup","pointercancel"].forEach(ev =>
-    grid.addEventListener(ev, () => { clearTimeout(pressTimer); pressStart = null; }));
+  /* ---- v132: iOS-style widget dragging ----
+     Long-press lifts a widget straight into a drag (entering
+     jiggle edit mode on the way, no Customize tap needed); in
+     edit mode a plain press-drag lifts too, mouse or touch.
+     The lifted card floats fixed under the finger at 1.05
+     scale with a deep shadow while a placeholder holds its
+     span in the grid; neighbours FLIP-slide out of the way as
+     the placeholder moves, drop settles into the gap with a
+     spring-ish ease, layout persists as before. Auto-scrolls
+     near the viewport edges. Tray chips keep HTML5 drag. */
+  const reducedMotionMQ = matchMedia("(prefers-reduced-motion: reduce)");
+  let dragState = null;
+  let dragged = null, fromTray = false;  // tray-chip HTML5 drag
 
-  // drag to rearrange (+ tray chips onto grid)
-  let dragged = null, fromTray = false;
-  grid.addEventListener("dragstart", (e) => {
-    if (e.target.closest(".resize-handle")) { e.preventDefault(); return; }
-    dragged = e.target.closest(".card"); fromTray = false;
-    if (dragged) dragged.classList.add("dragging");
+  // FLIP: record where neighbours are, mutate the grid, then
+  // slide them from their old spot to the new one (~250ms).
+  function flipMove(mutator, exclude) {
+    if (reducedMotionMQ.matches) { mutator(); return; }
+    const els = cards().filter(c => c !== exclude && !c.hidden);
+    const first = new Map(els.map(c => [c, c.getBoundingClientRect()]));
+    mutator();
+    let moved = false;
+    for (const c of els) {
+      const f = first.get(c), l = c.getBoundingClientRect();
+      const dx = f.left - l.left, dy = f.top - l.top;
+      if (!dx && !dy) continue;
+      moved = true;
+      c._flipToken = (c._flipToken || 0) + 1;
+      c.style.transition = "none";
+      c.style.transform = "translate(" + dx + "px," + dy + "px)";
+    }
+    if (!moved) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const c of els) {
+        if (!c.style.transform) continue;
+        const token = c._flipToken;
+        c.style.transition = "transform .25s cubic-bezier(.25,.8,.3,1)";
+        c.style.transform = "";
+        setTimeout(() => { if (c._flipToken === token) c.style.transition = ""; }, 280);
+      }
+    }));
+  }
+
+  // Where should the placeholder go for this pointer position?
+  // Returns the node to insert before (null = end of grid), or
+  // undefined for "stay". Hovering the placeholder itself is
+  // stable; crossing a neighbour's centre swaps past it, which
+  // gives natural hysteresis with mixed spans.
+  function placeholderTarget(x, y) {
+    const ph = dragState.placeholder;
+    const pr = ph.getBoundingClientRect();
+    if (x >= pr.left && x <= pr.right && y >= pr.top && y <= pr.bottom) return undefined;
+    const items = [...grid.children].filter(el => el !== dragState.card && !el.hidden);
+    const without = items.filter(el => el !== ph);
+    const current = items.indexOf(ph);
+    let over = null;
+    for (const c of without) {
+      if (!c.classList.contains("card")) continue;
+      const r = c.getBoundingClientRect();
+      if (x >= r.left - 8 && x <= r.right + 8 && y >= r.top - 8 && y <= r.bottom + 8) { over = c; break; }
+    }
+    if (!over) {
+      const gr = grid.getBoundingClientRect();
+      if (x < gr.left - 8 || x > gr.right + 8) return undefined;
+      if (y > gr.bottom - 4) return current < without.length ? null : undefined;
+      if (y < gr.top + 4) return current > 0 ? without[0] : undefined;
+      // empty cell inside the grid: nearest centre decides
+      let best = Infinity;
+      for (const c of without) {
+        if (!c.classList.contains("card")) continue;
+        const r = c.getBoundingClientRect();
+        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+        if (d < best) { best = d; over = c; }
+      }
+      if (!over) return undefined;
+    }
+    const r = over.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const oi = without.indexOf(over);
+    // direction-aware threshold: dragging forward swaps on
+    // overlap (~35% into the neighbour, iOS-style); dragging
+    // back needs a retreat past ~65%, so it can't oscillate
+    const t = current <= oi ? -0.15 : 0.15;
+    const past = y > cy + r.height * t ||
+      (Math.abs(y - cy) <= r.height * 0.5 && x > cx + r.width * t);
+    const desired = past ? oi + 1 : oi;
+    if (desired === current) return undefined;
+    return without[desired] || null;
+  }
+  function maybeMovePlaceholder(x, y) {
+    const ref = placeholderTarget(x, y);
+    if (ref === undefined) return;
+    flipMove(() => grid.insertBefore(dragState.placeholder, ref), dragState.card);
+  }
+  function positionDragged() {
+    const st = dragState;
+    st.card.style.left = (st.x - st.dx) + "px";
+    st.card.style.top = (st.y - st.dy) + "px";
+  }
+  const preventTouchScroll = (e) => e.preventDefault();
+  function autoScroll() {
+    const st = dragState;
+    if (!st || st.settling) return;
+    const edge = 72, vh = innerHeight;
+    let dy = 0;
+    if (st.y < edge) dy = -Math.ceil((edge - st.y) / edge * 14);
+    else if (st.y > vh - edge) dy = Math.ceil((st.y - (vh - edge)) / edge * 14);
+    if (dy) { window.scrollBy(0, dy); maybeMovePlaceholder(st.x, st.y); }
+    st.raf = requestAnimationFrame(autoScroll);
+  }
+  function dragMove(e) {
+    const st = dragState;
+    if (!st || e.pointerId !== st.pointerId || st.settling) return;
+    e.preventDefault();
+    st.x = e.clientX; st.y = e.clientY;
+    positionDragged();              // 1:1 with the finger, no lag
+    maybeMovePlaceholder(st.x, st.y);
+  }
+  function beginDrag(card, pointerId, x, y) {
+    const rect = card.getBoundingClientRect();
+    const deferTray = !editing;
+    if (!editing) enterEdit(false);
+    const ph = document.createElement("div");
+    ph.className = "resize-ghost drag-placeholder";
+    SIZES.forEach(sz => { if (card.classList.contains("s" + sz)) ph.classList.add("s" + sz); });
+    grid.insertBefore(ph, card);
+    dragState = {card, placeholder: ph, pointerId,
+      dx: x - rect.left, dy: y - rect.top, x, y,
+      startIndex: [...grid.children].filter(el => el !== card).indexOf(ph),
+      raf: 0, settling: false, deferTray};
+    card.classList.add("lifted");
+    grid.classList.add("drag-active");
+    document.body.classList.add("dragging-widget");
+    Object.assign(card.style, {position: "fixed", left: rect.left + "px",
+      top: rect.top + "px", width: rect.width + "px", height: rect.height + "px",
+      zIndex: "80", margin: "0",
+      transition: reducedMotionMQ.matches ? "none" : "transform .18s cubic-bezier(.25,.8,.3,1)",
+      transform: reducedMotionMQ.matches ? "" : "scale(1.05)"});
+    clearTimeout(navTimer);
+    suppressClickUntil = Date.now() + 600;
+    window.addEventListener("pointermove", dragMove, {passive: false});
+    window.addEventListener("pointerup", dragUp);
+    window.addEventListener("pointercancel", dragUp);
+    window.addEventListener("touchmove", preventTouchScroll, {passive: false});
+    dragState.raf = requestAnimationFrame(autoScroll);
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+  function dragUp(e) {
+    if (!dragState || e.pointerId !== dragState.pointerId) return;
+    endDrag(false);
+  }
+  function endDrag(revert) {
+    const st = dragState;
+    if (!st || st.settling) return;
+    st.settling = true;
+    cancelAnimationFrame(st.raf);
+    window.removeEventListener("pointermove", dragMove);
+    window.removeEventListener("pointerup", dragUp);
+    window.removeEventListener("pointercancel", dragUp);
+    window.removeEventListener("touchmove", preventTouchScroll);
+    if (revert) {
+      const slots = [...grid.children].filter(el => el !== st.card && el !== st.placeholder);
+      flipMove(() => grid.insertBefore(st.placeholder, slots[st.startIndex] || null), st.card);
+    }
+    const target = st.placeholder.getBoundingClientRect();
+    suppressClickUntil = Date.now() + 400;
+    const finish = () => {
+      grid.insertBefore(st.card, st.placeholder);
+      st.placeholder.remove();
+      st.card.classList.remove("lifted");
+      st.card.style.cssText = "";
+      grid.classList.remove("drag-active");
+      document.body.classList.remove("dragging-widget");
+      if (st.deferTray && editing) tray.classList.add("on");
+      dragState = null;
+      saveLayout();
+    };
+    if (reducedMotionMQ.matches) { finish(); return; }
+    st.card.style.transition =
+      "left .28s cubic-bezier(.22,1.15,.36,1),top .28s cubic-bezier(.22,1.15,.36,1)," +
+      "transform .28s cubic-bezier(.22,1.15,.36,1)";
+    requestAnimationFrame(() => {
+      st.card.style.left = target.left + "px";
+      st.card.style.top = target.top + "px";
+      st.card.style.transform = "";
+    });
+    setTimeout(finish, 300);
+  }
+
+  // Press handling, iOS scroll-vs-drag rule: a touch drag only
+  // starts after a ~400ms hold lifts the widget (edit mode or
+  // not); a moving swipe before the lift is page scroll, never
+  // a drag. Mouse keeps press-drag in edit mode (no scroll
+  // swipe to protect) and long-press outside it.
+  grid.addEventListener("pointerdown", (e) => {
+    if (dragState || e.button > 0) return;
+    const card = e.target.closest(".card");
+    if (!card || card.hidden) return;
+    if (e.target.closest(".del-btn,.resize-handle,button,input,select,textarea,details,summary,.dock a")) return;
+    const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
+    let timer = null;
+    const cleanup = () => {
+      clearTimeout(timer);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+    const holdToLift = e.pointerType === "touch" || !editing;
+    function onMove(ev) {
+      if (ev.pointerId !== pid || dragState) return;
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!holdToLift && dist > 7) { cleanup(); beginDrag(card, pid, ev.clientX, ev.clientY); }
+      else if (holdToLift && dist > 10) cleanup();  // swipe = scroll
+    }
+    function onUp(ev) { if (ev.pointerId === pid) cleanup(); }
+    if (holdToLift) {
+      timer = setTimeout(() => { cleanup(); beginDrag(card, pid, startX, startY); }, 400);
+    }
+    window.addEventListener("pointermove", onMove, {passive: true});
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   });
-  grid.addEventListener("dragend", () => {
-    suppressClickUntil = Date.now() + 300;
-    if (dragged) dragged.classList.remove("dragging");
-    dragged = null; fromTray = false; saveLayout();
+  grid.addEventListener("contextmenu", (e) => {
+    if ((editing || dragState) && e.target.closest(".card")) e.preventDefault();
   });
+
+  // tray chips back onto the grid (HTML5 drag, desktop; tap adds on touch)
   grid.addEventListener("dragover", (e) => {
-    if (!dragged) return;
+    if (!dragged || !fromTray) return;
     e.preventDefault();
     const over = e.target.closest(".card");
     if (!over || over === dragged) return;
     const rect = over.getBoundingClientRect();
     const after = (e.clientY - rect.top) > rect.height / 2 || (e.clientX - rect.left) > rect.width / 2;
-    const ref = after ? over.nextSibling : over;
-    if (fromTray) showCard(dragged.dataset.card, ref);
-    else grid.insertBefore(dragged, ref);
+    flipMove(() => showCard(dragged.dataset.card, after ? over.nextSibling : over), dragged);
   });
   grid.addEventListener("drop", (e) => {
     e.preventDefault();
     if (fromTray && dragged) showCard(dragged.dataset.card, null);
   });
-
-  // v118: touch drag-to-rearrange. HTML5 drag never fires on
-  // touch, so in edit mode a pointer drag on a card (not on its
-  // handles/buttons) lifts it and live-reorders the grid.
-  grid.addEventListener("pointerdown", (e) => {
-    if (!editing || e.pointerType === "mouse") return;
-    const card = e.target.closest(".card");
-    if (!card || e.target.closest(".del-btn,.resize-handle,button,input,details,summary")) return;
-    const startX = e.clientX, startY = e.clientY;
-    let lifted = false;
-    const rect = card.getBoundingClientRect();
-    function onMove(ev) {
-      if (!lifted && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 12) return;
-      if (!lifted) {
-        lifted = true; card.classList.add("dragging");
-        card.style.touchAction = "none";
-      }
-      ev.preventDefault();
-      const over = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".card");
-      if (!over || over === card || !grid.contains(over)) return;
-      const r = over.getBoundingClientRect();
-      const after = (ev.clientY - r.top) > r.height / 2 || (ev.clientX - r.left) > r.width / 2;
-      grid.insertBefore(card, after ? over.nextSibling : over);
-    }
-    function onUp() {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      if (lifted) {
-        card.classList.remove("dragging"); card.style.touchAction = "";
-        suppressClickUntil = Date.now() + 250; saveLayout();
-      }
-    }
-    window.addEventListener("pointermove", onMove, {passive:false});
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
-  });
+  document.addEventListener("dragend", () => { dragged = null; fromTray = false; });
 
   // liquid-glass corner resize: card floats with the pointer, a
   // dashed ghost holds its spot, halfway rule settles the size,
   // hard 1x1 floor and grid-edge ceiling the whole drag.
   grid.addEventListener("pointerdown", (e) => {
     const handle = e.target.closest(".resize-handle");
-    if (!handle || !editing) return;
+    if (!handle || !editing || dragState) return;
     e.preventDefault(); e.stopPropagation();
     const card = handle.closest(".card");
     const startRect = card.getBoundingClientRect();
@@ -3327,7 +3503,7 @@
         applySize(card, size); ghost.remove();
         card.classList.remove("resizing");
         card.style.cssText = "";
-        card.draggable = editing;
+        card.draggable = false;
         suppressClickUntil = Date.now() + 200;
         saveLayout();
       }, 240);
