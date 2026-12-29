@@ -590,7 +590,7 @@
     html.sidebar-open #sidebar{transform:translateX(0)}
     .sidebar-inner{width:100%;opacity:1}
     #sidebar-toggle{display:none!important}
-    .book{width:100%;perspective:1600px}
+    .book{width:100%;perspective:1600px;overscroll-behavior-x:none}
     .page.right,.spine{display:none!important}
     .page.left{height:calc(var(--vvh,100dvh) - 255px);min-height:320px;flex:none;position:relative;
       padding:20px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.55)!important;
@@ -2113,19 +2113,56 @@
       }
       setSidebar(false);
     });
+    // v154 swipe: iOS Safari cancels pointer events when the
+    // textarea/page takes over scrolling (pointercancel, never
+    // pointerup), so track real touches and claim horizontal
+    // gestures early with preventDefault. Threshold 40px.
+    // While editing (keyboard up) only an edge swipe flips, so
+    // text selection/cursor drags inside the writing area are
+    // untouched; not editing, a swipe anywhere on the page flips.
     let swipeStart = null;
     const bookEl = document.getElementById("book");
+    function swipeBegin(x, y, target) {
+      if (!isMobile() || target.closest("button, #title-input")) { swipeStart = null; return; }
+      const editing = document.activeElement === taLeft;
+      const edge = x < 32 || x > innerWidth - 32;
+      swipeStart = { x, y, t: Date.now(), horiz: false, ok: !editing || edge };
+    }
+    function swipeMove(x, y, e) {
+      if (!swipeStart || !swipeStart.ok) return;
+      const dx = x - swipeStart.x, dy = y - swipeStart.y;
+      if (!swipeStart.horiz && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2)
+        swipeStart.horiz = true;
+      if (swipeStart.horiz && e && e.cancelable) e.preventDefault();
+    }
+    function swipeEnd(x, y) {
+      if (!swipeStart || !isMobile()) { swipeStart = null; return; }
+      const dx = x - swipeStart.x, dy = y - swipeStart.y;
+      const dt = Date.now() - swipeStart.t, ok = swipeStart.ok;
+      swipeStart = null;
+      if (!ok || dt > 800 || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      flipMobile(dx < 0 ? "forward" : "back");
+    }
+    bookEl.addEventListener("touchstart", (e) => {
+      const t = e.changedTouches[0]; swipeBegin(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+    bookEl.addEventListener("touchmove", (e) => {
+      const t = e.changedTouches[0]; swipeMove(t.clientX, t.clientY, e);
+    }, { passive: false });
+    bookEl.addEventListener("touchend", (e) => {
+      const t = e.changedTouches[0]; swipeEnd(t.clientX, t.clientY);
+    }, { passive: true });
+    bookEl.addEventListener("touchcancel", () => { swipeStart = null; }, { passive: true });
+    // Mouse/pen fallback (desktop-width testing, stylus).
     bookEl.addEventListener("pointerdown", (e) => {
-      if (!isMobile() || e.target.closest("button, #title-input")) { swipeStart = null; return; }
-      swipeStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+      if (e.pointerType === "touch") return;
+      swipeBegin(e.clientX, e.clientY, e.target);
+    });
+    bookEl.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "touch") swipeMove(e.clientX, e.clientY, null);
     });
     bookEl.addEventListener("pointerup", (e) => {
-      if (!swipeStart || !isMobile()) return;
-      const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
-      const dt = Date.now() - swipeStart.t;
-      swipeStart = null;
-      if (dt > 600 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-      flipMobile(dx < 0 ? "forward" : "back");
+      if (e.pointerType !== "touch") swipeEnd(e.clientX, e.clientY);
     });
     function setVvh() {
       const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
