@@ -461,7 +461,8 @@
   body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
     transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:90;width:min(340px,calc(100vw - 32px));height:64px;padding:0;box-sizing:border-box;
+    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*2.2);height:54px;padding:0;box-sizing:border-box;
+    transition:width .45s cubic-bezier(.22,1.4,.36,1),height .45s cubic-bezier(.22,1.4,.36,1);
     border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
     background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
     border:none;overflow:visible;
@@ -470,26 +471,28 @@
     touch-action:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
   .secnav:active{cursor:grabbing}
+  /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
+  .secnav.held{width:calc(var(--slot)*3);height:64px}
   .sec-view{position:absolute;inset:-14px 0;z-index:1;border-radius:999px;overflow:hidden;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-  .sec-track{position:absolute;inset:0;display:flex;will-change:transform;transition:none}
-  .sec-track a{flex:0 0 33.3333%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
+  .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
     white-space:nowrap;pointer-events:none;background:transparent;border:none;box-shadow:none;
     backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:0;
     font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
   .sec-track a .wicon{width:23px;height:23px}
-  .sec-lens{position:absolute;top:6px;bottom:6px;left:calc(33.3333% + 6px);
-    width:calc(33.3333% - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0;
+  .sec-lens{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);
+    width:calc(var(--slot) - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0;
     pointer-events:none;overflow:hidden;
     transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),
       top .38s cubic-bezier(.22,1.4,.36,1),left .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
   /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
-  .secnav.held .sec-lens{top:-10px;height:calc(100% + 20px);bottom:auto;left:calc(33.3333% - 10px);width:calc(33.3333% + 20px);z-index:3;background:rgba(255,255,255,.04);box-shadow:none;border:none}
+  .secnav.held .sec-lens{top:-10px;height:calc(100% + 20px);bottom:auto;left:50%;width:calc(var(--slot) + 20px);z-index:3;background:rgba(255,255,255,.04);box-shadow:none;border:none}
   .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
   .secnav.held.lens-ok .sec-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
-  @media (prefers-reduced-motion:reduce){.sec-lens{transition:none}}
+  @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
 
   /* v150: liquid glass journal matching the black dock —
      pure black page with faint amber ambience, book pages
@@ -2288,9 +2291,9 @@
       active=parseInt(nav.dataset.active||"0",10), N=links.length, pos=active;
   if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))nav.classList.add("lens-ok");
   function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+  function slotPx(){return Math.min(340,innerWidth-32)/3;}
   function render(){
-    var slot=nav.clientWidth/3;
-    track.style.transform="translateX("+((1-pos)*slot)+"px)";
+    track.style.transform="translateX(calc("+(-pos)+" * var(--slot)))";
     links.forEach(function(a,i){
       var d=Math.abs(i-pos), t=Math.max(0,1-d);
       a.style.transform="scale("+(0.94+0.18*t*t)+")";
@@ -2323,7 +2326,7 @@
     if(!down) return;
     var dx=e.clientX-down.x;
     if(Math.abs(dx)>4) down.moved=true;
-    var slot=nav.clientWidth/3, raw=down.pos-dx/slot;
+    var slot=slotPx(), raw=down.pos-dx/slot;
     pos=raw<0?raw*0.35:(raw>N-1?(N-1)+(raw-(N-1))*0.35:raw);
     render();
     var near=Math.max(0,Math.min(N-1,Math.round(pos)));
@@ -2334,7 +2337,7 @@
     var wasMoved=down.moved; down=null; nav.classList.remove("held");
     if(wasMoved){tick();snapTo(pos,true);}
     else{
-      var r=nav.getBoundingClientRect(), slot=r.width/3;
+      var r=nav.getBoundingClientRect(), slot=slotPx();
       var idx=Math.round(pos+(e.clientX-r.left-r.width/2)/slot);
       idx=Math.max(0,Math.min(N-1,idx));
       if(idx!==active){tick();snapTo(idx,true);}
@@ -2345,7 +2348,7 @@
   var wheelTimer=null;
   nav.addEventListener("wheel",function(e){
     e.preventDefault(); cancelAnimationFrame(anim); nav.classList.add("held");
-    var slot=nav.clientWidth/3, raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
+    var slot=slotPx(), raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
     var before=Math.round(pos);
     pos=Math.max(-0.35,Math.min(N-1+0.35,raw)); render();
     if(Math.round(pos)!==before) tick();
