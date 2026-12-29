@@ -3421,6 +3421,18 @@
      reverts the session; reset layout restores stock. */
   const grid = $("grid"), tray = $("tray"), chips = $("chips"), hint = $("hint");
   const SIZES = ["1x1","2x1","3x1","4x1","1x2","2x2","3x2","4x2"];
+  // v138: per-widget size caps by information capacity — past the
+  // cap a face only stretches, it shows nothing new. Water,
+  // journal and food carry enough (ring+week+stats+14-day bars /
+  // preview+recent+graph+stats / kcal+macros+bars+stats) to fill
+  // 3 wide; books, workout, activity and mood top out at 2x2.
+  const CAPS = {water:[3,2], books:[2,2], journal:[3,2], workout:[2,2],
+                activity:[2,2], food:[3,2], mood:[2,2]};
+  function clampSize(id, size) {
+    const cap = CAPS[id] || [4,2];
+    const [c, r] = size.split("x").map(Number);
+    return Math.min(c, cap[0]) + "x" + Math.min(r, cap[1]);
+  }
   // v118: phone gets its own 2-column bento layout + storage, so
   // reshaping on mobile never wrecks the desktop arrangement.
   const mobileMQ = matchMedia("(max-width:620px)");
@@ -3458,6 +3470,7 @@
     c.appendChild(h);
   }
   function applySize(card, size) {
+    size = clampSize(card.dataset.card, size);  // v138 cap, incl. old saved layouts
     SIZES.forEach(x => card.classList.remove("s" + x));
     if (size !== "1x1") card.classList.add("s" + size);
     card.dataset.size = size;
@@ -3860,7 +3873,11 @@
     const rowH = parseFloat(getComputedStyle(grid).gridAutoRows) || 380;
     const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
     const cellW = (gridRect.width - gap * (cols - 1)) / cols;
-    const maxW = gridRect.width, maxH = rowH * 2 + gap;
+    // v138: this widget's cap in cells and pixels
+    const cap = CAPS[card.dataset.card] || [4,2];
+    const capCols = Math.min(cols, cap[0]), capRows = Math.min(2, cap[1]);
+    const capW = cellW * capCols + gap * (capCols - 1);
+    const capH = rowH * capRows + gap * (capRows - 1);
     const ghost = document.createElement("div");
     ghost.className = "resize-ghost";
     SIZES.forEach(x => { if (card.classList.contains("s" + x)) ghost.classList.add("s" + x); });
@@ -3871,11 +3888,15 @@
       width:startRect.width+"px",height:startRect.height+"px",zIndex:"60",transition:"none"});
     let w = startRect.width, h = startRect.height;
     const settle = () => [
-      Math.max(1, Math.min(cols, Math.round((w + gap) / (cellW + gap)))),
-      Math.max(1, Math.min(2, Math.round((h + gap) / (rowH + gap))))];
+      Math.max(1, Math.min(capCols, Math.round((w + gap) / (cellW + gap)))),
+      Math.max(1, Math.min(capRows, Math.round((h + gap) / (rowH + gap))))];
+    // past the cap the card rubber-bands: it gives a little, then
+    // resists hard and settles back to the cap on release
+    const resist = (raw, capPx) => raw <= capPx ? raw
+      : capPx + Math.min(36, (raw - capPx) * 0.18);
     function onMove(ev) {
-      w = Math.max(cellW, Math.min(maxW, ev.clientX - startRect.left));
-      h = Math.max(rowH, Math.min(maxH, ev.clientY - startRect.top));
+      w = Math.max(cellW, resist(ev.clientX - startRect.left, capW));
+      h = Math.max(rowH, resist(ev.clientY - startRect.top, capH));
       card.style.width = w + "px"; card.style.height = h + "px";
       const [c, r] = settle();
       card.dataset.size = c + "x" + r;  // face follows live size
