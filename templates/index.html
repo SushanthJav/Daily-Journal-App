@@ -461,38 +461,36 @@
   body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
     transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);--sec-radius:min(44px,calc((min(calc(100vw - 44px),1420px) - 48px)/4 * .22)); /* v179 = widget radius */width:calc(var(--slot)*3);height:80px;padding:0;box-sizing:border-box; /* v173 idle height = held height */
-    border-radius:var(--sec-radius);gap:0;align-items:stretch;justify-content:stretch;
+    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*3);height:80px;padding:0;box-sizing:border-box; /* v173 idle height = held height */
+    border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
     background:transparent;border:none;overflow:visible;
     touch-action:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
   .secnav:active{cursor:grabbing}
   /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
-  .sec-bg{position:absolute;inset:0;border-radius:calc(var(--sec-radius)/.73) / var(--sec-radius); /* v180 idle scaleX(.73) compensated: rendered radius = widget radius */z-index:0;pointer-events:none;
+  .sec-bg{position:absolute;inset:0;border-radius:999px;z-index:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(28,28,30,.45),rgba(16,16,18,.42));backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%); /* v178 a little less frosted bar */
     box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.73);will-change:transform;
-    transition:transform .38s cubic-bezier(.22,1.4,.36,1),border-radius .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-bg{transform:scaleX(1);border-radius:var(--sec-radius)} /* v180 held radius = widget radius */
-  .sec-view{position:absolute;inset:0;z-index:1;border-radius:var(--sec-radius);overflow:hidden;
-    clip-path:inset(0 13.5% 0 13.5% round var(--sec-radius));transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round var(--sec-radius))}
+    transition:transform .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-bg{transform:scaleX(1)}
+  .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
+    clip-path:inset(0 13.5% 0 13.5% round 999px);transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 999px)}
   .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
   .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
     white-space:nowrap;pointer-events:none;background:transparent;border:none;box-shadow:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:var(--sec-radius);
+    backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:0;
     font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
   .sec-track a .wicon{width:23px;height:23px}
-  .sec-lens{position:absolute;top:1px;bottom:1px; /* v180 height 78 so widget radius not clamped */left:50%;transform:translateX(-50%);
-    width:calc(var(--slot) - 12px);border-radius:var(--sec-radius);background:rgba(255,255,255,.09);z-index:0; /* v175 clear pill, opaque bar */
+  .sec-lens{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);
+    width:calc(var(--slot) - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0; /* v175 clear pill, opaque bar */
     pointer-events:none;overflow:hidden;
-    transition:transform .38s cubic-bezier(.22,1.4,.36,1),border-radius .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
+    transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
   /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.077);border-radius:calc(var(--sec-radius)/1.32) / calc(var(--sec-radius)/1.077); /* v180 held scale compensated: rendered radius = widget radius */background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border:none} /* v175 held clear glass */
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border:none} /* v175 held clear glass */
   .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
   .secnav.held.lens-ok .sec-lens-layer{opacity:1} /* v175 refraction back */
-  @media (max-width:1020px){.mobile-dock.secnav{--sec-radius:min(44px,calc((100vw - 32px - 16px)/2 * .22))}}
-  @media (max-width:620px){.mobile-dock.secnav{--sec-radius:calc((100vw - 24px - 12px)/2 * .22)}}
   @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
 
   /* v150: liquid glass journal matching the black dock —
@@ -656,44 +654,6 @@
     .book.m-flip-back .page.left{animation:mflip-back .6s cubic-bezier(.42,0,.58,1)}
     @keyframes mflip-fwd{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}52%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
     @keyframes mflip-back{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}52%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
-  }
-
-  /* v181: iOS radius spec (size unchanged) */
-  .page.left.side-left{border-radius:22px 6px 6px 22px!important}
-  .page.left.side-right{border-radius:6px 22px 22px 6px!important}
-  @supports (corner-shape:squircle){.page{corner-shape:squircle}}
-
-  /* v181: iOS radius spec — outer 22px, pill concentric
-     (22 - 6px inset = 16px), squircle where supported. */
-  .mobile-dock.secnav{--sec-radius:22px;--sec-pill-radius:16px;border-radius:22px}
-  .sec-bg{border-radius:calc(22px/.73) / 22px}
-  .secnav.held .sec-bg{border-radius:22px}
-  .sec-view{border-radius:22px;clip-path:inset(0 13.5% 0 13.5% round 22px)}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 22px)}
-  .sec-track a{border-radius:16px}
-  .sec-lens{border-radius:16px}
-  .secnav.held .sec-lens{border-radius:calc(16px/1.32) / calc(16px/1.077)}
-  @media (max-width:1020px){.mobile-dock.secnav{--sec-radius:22px}}
-  @media (max-width:620px){.mobile-dock.secnav{--sec-radius:22px}}
-  @supports (corner-shape:squircle){
-    .mobile-dock.secnav,.sec-bg,.sec-view,.sec-lens{corner-shape:squircle}
-  }
-
-  /* v181 everything curves: sheet/page outer 22 (spine 6 = max-that-fits),
-     inner 12, small 8, pills full, arrows 22 (full ends of 44px width). */
-  #sidebar{border-radius:0 22px 22px 0}
-  .page.left,.flipper.left .seg-far,.flipper.left .seg-far .seg-face{border-radius:22px 6px 6px 22px}
-  .page.right,.flipper.right .seg-far,.flipper.right .seg-far .seg-face{border-radius:6px 22px 22px 6px}
-  .page.left.side-left{border-radius:22px 6px 6px 22px!important}
-  .page.left.side-right{border-radius:6px 22px 22px 6px!important}
-  .done-btn{border-radius:22px}
-  .controls button{border-radius:999px}
-  #cal-btn,.home-link{border-radius:12px}
-  .page-arrow{border-radius:22px}
-  .cal-day,.journal-item,input,select,textarea{border-radius:8px}
-  .done-banner{border-radius:999px}
-  @supports (corner-shape:squircle){
-    #sidebar,.page,.done-btn,#cal-btn,.page-arrow,.cal-day{corner-shape:squircle}
   }
 </style>
   <script>

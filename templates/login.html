@@ -89,17 +89,6 @@
   input[type="password"]{background:rgba(0,0,0,.5);border-color:transparent;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
   .error{border-color:transparent}
-
-  /* v181: iOS radius spec (size unchanged) */
-  .card{border-radius:22px;border:1px solid rgba(255,255,255,.2);
-    backdrop-filter:blur(18px) saturate(1.5);
-    -webkit-backdrop-filter:blur(18px) saturate(1.5)}
-  .mark,input[type="password"],button,.error{border-radius:12px}
-  @supports (corner-shape:squircle){.card{corner-shape:squircle}}
-
-  /* v181 everything curves */
-  .card{border-radius:22px}
-  .mark,input[type="password"],button,.error{border-radius:12px}
 </style>
 </head>
 <body>
