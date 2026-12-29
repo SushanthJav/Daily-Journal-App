@@ -2095,6 +2095,30 @@
     .grid .w-food[data-size="1x1"] details{display:none}
   }
   .food-goal{display:none}
+  /* v123: journal sub wraps in full (was ellipsis-truncated
+     "619 w..." at 1x1); books 1x2 stats label ("pages today")
+     was clipped by the quote box's overflow:hidden when Safari
+     font metrics ran taller than headless — shrink the stack
+     above it so number + full label + gap fit above the pill. */
+  @media (max-width:620px){
+    .grid .w-journal[data-size="1x1"] .journal-head .sub,
+    .grid .w-journal[data-size="1x2"] .journal-head .sub{
+      white-space:normal;overflow:visible;text-overflow:clip;
+      line-height:1.35}
+    .grid .w-journal[data-size="1x2"] .hero{font-size:1.75rem}
+    .grid .w-journal[data-size="1x2"] .card-inner{gap:6px}
+    .grid .w-books[data-size="1x2"] .hero{font-size:1.7rem}
+    .grid .w-books[data-size="1x2"] .row{gap:5px}
+    .grid .w-books[data-size="1x2"] .books-quote{padding-top:4px}
+    .grid .w-books[data-size="1x2"] .qtext{font-size:.88rem;
+      line-height:1.35}
+    .grid .w-books[data-size="1x2"] .books-more{margin-top:6px}
+    .grid .w-books[data-size="1x2"] .more-stats{padding-top:7px}
+    .grid .w-books[data-size="1x2"] .mstat span{font-size:.68rem;
+      line-height:1.2}
+    .grid .w-books[data-size="1x2"] .preview{height:50px;
+      min-height:50px;margin-top:10px}
+  }
 </style>
 </head>
 <body>
@@ -2323,7 +2347,7 @@
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>activity</span><span class="dim">today</span></div>
       <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b>{{ home.journal.streak }}</b><span>day streak</span></div>
-        <div class="bigstat"><b>{% if home.body.active_min %}{{ home.body.active_min }} min{% else %}Active{% endif %}</b><span>active time</span></div>
+        <div class="bigstat"><b>{{ home.body.active_min }} min</b><span>active time</span></div>
       </div>
       <div class="activity-week">
         <div class="wdots" aria-label="Active days this week">{% for d in home.body.week %}<div class="col{{ ' today' if d.today }}"><i class="{{ 'on' if d.on }}"></i><span>{{ d.label }}</span></div>{% endfor %}</div>
