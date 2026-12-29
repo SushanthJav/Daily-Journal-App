@@ -207,6 +207,23 @@
   @media (max-width:620px){
     .logout-btn{margin-left:auto}
   }
+
+  /* v186: PWA standalone top cutoff — ambience lived on
+     body with background-attachment:fixed, which iOS
+     clips below the status bar, leaving a black band
+     where the colour should continue. Paint it on a
+     fixed full-height (100lvh) layer instead so the
+     gradient extends under the status bar / safe area
+     on every page; content keeps safe-area top padding. */
+  html{background:#000;min-height:100lvh}
+  body{min-height:100lvh;background:transparent;background-attachment:scroll}
+  body::before{content:"";position:fixed;top:0;right:0;left:0;
+    height:100lvh;height:100dvh;min-height:100lvh;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(60% 45% at 85% 0%,var(--shade,rgba(255,255,255,.06)),transparent 70%),
+      radial-gradient(50% 40% at 8% 96%,rgba(125,122,255,.08),transparent 70%),
+      #000}
+  @media (max-width:768px){header{padding-top:calc(12px + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>

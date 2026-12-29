@@ -663,6 +663,23 @@
     @keyframes mflip-fwd{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}52%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
     @keyframes mflip-back{0%{transform:translate3d(0,0,0) rotateY(0);opacity:1}48%{transform:translate3d(-6px,0,0) rotateY(84deg);opacity:0}52%{transform:translate3d(6px,0,0) rotateY(-84deg);opacity:0}100%{transform:translate3d(0,0,0) rotateY(0);opacity:1}}
   }
+
+  /* v186: PWA standalone top cutoff — ambience lived on
+     body with background-attachment:fixed, which iOS
+     clips below the status bar, leaving a black band
+     where the colour should continue. Paint it on a
+     fixed full-height (100lvh) layer instead so the
+     gradient extends under the status bar / safe area
+     on every page; content keeps safe-area top padding. */
+  html{background:#000;min-height:100lvh}
+  body{min-height:100lvh;background:transparent;background-attachment:scroll}
+  body::before{content:"";position:fixed;top:0;right:0;left:0;
+    height:100lvh;height:100dvh;min-height:100lvh;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(55% 42% at 85% 0%,rgba(255,179,64,.13),transparent 70%),
+      radial-gradient(50% 40% at 8% 96%,rgba(255,159,10,.08),transparent 70%),
+      #000}
+  @media (max-width:768px){body{padding-top:calc(.75rem + env(safe-area-inset-top,0px))}}
 </style>
   <script>
     // Put the journals panel in its saved state before the page paints,
