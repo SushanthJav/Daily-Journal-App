@@ -3171,13 +3171,35 @@
   });
   $("default-btn").addEventListener("click", () => { applyLayout(DEFAULT_LAYOUT); renderTray(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { if (dragState) endDrag(true); else exitEdit(); } });
-  document.addEventListener("click", (e) => {
-    if (!editing || Date.now() < suppressClickUntil) return;
-    // v120: a single tap/click anywhere exits edit mode, unless
-    // it's a button/control, a tray chip, or an edit handle
-    if (e.target.closest("button,input,select,textarea,a,summary,details,.tray,.del-btn,.resize-handle,.chip")) return;
+  // v133: tap-to-exit on pointerup, not click — iOS can swallow
+  // the click after a jiggling card, and the journal card is an
+  // <a> the old click handler excluded. A short press (<350ms,
+  // <10px move) anywhere exits edit mode; a swipe scrolls and
+  // stays, a long-press lifts into a drag and stays. Buttons,
+  // handles, tray chips and Done/Cancel act as themselves.
+  let tapExit = null;
+  const tapExcluded = (t) => t.closest &&
+    t.closest("button,input,select,textarea,summary,details,.tray,.del-btn,.resize-handle,.chip,.mobile-dock,a:not(.card)");
+  document.addEventListener("pointerdown", (e) => {
+    tapExit = null;
+    if (!editing || e.button > 0 || tapExcluded(e.target)) return;
+    tapExit = {id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now()};
+  }, true);
+  document.addEventListener("pointermove", (e) => {
+    if (tapExit && e.pointerId === tapExit.id &&
+        Math.hypot(e.clientX - tapExit.x, e.clientY - tapExit.y) > 10) tapExit = null;
+  }, true);
+  document.addEventListener("pointercancel", () => { tapExit = null; }, true);
+  document.addEventListener("pointerup", (e) => {
+    if (!tapExit || e.pointerId !== tapExit.id) return;
+    const quick = Date.now() - tapExit.t < 350;
+    tapExit = null;
+    if (!editing || !quick || dragState) return;
+    // swallow the trailing click so it can't navigate the card
+    // we just tapped out of edit mode on
+    suppressClickUntil = Date.now() + 600;
     exitEdit();
-  });
+  }, true);
   const interactive = (e) => e.target.closest("button,input,details,summary,a.dock, .dock a");
   document.addEventListener("click", (e) => {
     document.querySelectorAll("details[open]").forEach((d) => {
@@ -3185,11 +3207,13 @@
     });
   });
   grid.addEventListener("dblclick", (e) => {
+    if (Date.now() < suppressClickUntil) return;
     if (e.target.closest(".card") && !interactive(e)) { e.preventDefault(); enterEdit(); }
   });
   // journal card navigates on click; hold a beat so double-click edits
   let navTimer = null;
   grid.addEventListener("click", (e) => {
+    if (Date.now() < suppressClickUntil) { e.preventDefault(); return; }
     if (editing) {
       e.preventDefault();
       const del = e.target.closest(".del-btn");
