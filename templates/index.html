@@ -564,6 +564,54 @@
   #page-label{color:rgba(245,245,247,.75)}
   .done-btn{background:#ffb340;color:#000}
   .done-banner{background:rgba(48,209,88,.16);color:#9adbb0}
+
+  /* v152: phone journal single page — one full-screen dark
+     glass page, swipe/flip between pages, calendar behind a
+     compact button sheet. Desktop book untouched. */
+  #cal-btn{display:none}
+  #cont-marker{display:none}
+  @media (max-width:768px){
+    body{padding:calc(.75rem + env(safe-area-inset-top)) .75rem calc(112px + env(safe-area-inset-bottom));
+      display:block}
+    #main{display:flex;flex-direction:column;gap:.7rem}
+    #main > .done-banner{align-self:center}
+    #main > h1,#main > .done-banner,#main > .book,#main > .controls,#main > .done-btn{grid-column:1}
+    #main > h1{font-size:1.35rem;margin:.1rem 3rem .5rem 3rem;text-align:center}
+    #cal-btn{display:flex;position:fixed;top:calc(.75rem + env(safe-area-inset-top));left:.75rem;z-index:65;
+      width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center;
+      background:rgba(12,12,14,.72);color:#ffd9a0;border:none;cursor:pointer;
+      backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+    #home-link{top:calc(.75rem + env(safe-area-inset-top));right:.75rem}
+    /* sidebar = sheet, fully hidden until the calendar button */
+    #sidebar{position:fixed;left:0;top:0;bottom:0;z-index:70;width:min(86vw,330px)!important;
+      transform:translateX(-105%);border-radius:0 24px 24px 0;max-height:none;
+      background:rgba(10,10,12,.94);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+    html.sidebar-open #sidebar{transform:translateX(0)}
+    .sidebar-inner{width:100%;opacity:1}
+    #sidebar-toggle{display:none!important}
+    .book{width:100%;perspective:1600px}
+    .page.right,.spine{display:none!important}
+    .page.left{height:calc(var(--vvh,100dvh) - 325px);min-height:320px;flex:none;
+      border-radius:24px!important;padding:20px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.55)!important;
+      transform-origin:left center;backface-visibility:hidden}
+    .page textarea{font-size:19px;line-height:26px;touch-action:pan-y}
+    .page-head{height:auto;margin-bottom:14px}
+    #title-input,#title-text{font-size:22px;height:26px;line-height:26px}
+    #date-text{font-size:19px}
+    #cont-marker{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
+      color:rgba(255,217,160,.75);margin-bottom:10px}
+    #cont-marker[hidden]{display:none}
+    .controls{width:100%;gap:.6rem;margin-top:.7rem}
+    .controls button{height:46px;min-height:46px;white-space:nowrap;font-size:.92rem;padding:.5rem .65rem}
+    #page-label{font-size:1rem;min-width:0}
+    .done-btn{width:100%;height:54px;min-height:54px;flex:none;font-size:1.25rem;margin-top:0}
+    /* page-flip: sheet swings around its left edge */
+    .book.m-flip-fwd .page.left{animation:mflip-fwd .36s ease-in-out}
+    .book.m-flip-back .page.left{animation:mflip-back .36s ease-in-out}
+    @keyframes mflip-fwd{0%{transform:rotateY(0)}45%{transform:rotateY(-72deg);opacity:.55}55%{transform:rotateY(72deg);opacity:.55}100%{transform:rotateY(0);opacity:1}}
+    @keyframes mflip-back{0%{transform:rotateY(0)}45%{transform:rotateY(72deg);opacity:.55}55%{transform:rotateY(-72deg);opacity:.55}100%{transform:rotateY(0);opacity:1}}
+  }
 </style>
   <script>
     // Put the journals panel in its saved state before the page paints,
@@ -580,6 +628,7 @@
   <a id="home-link" href="/" title="Back to the dashboard home" aria-label="Home">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
   </a>
+  <button id="cal-btn" type="button" aria-label="Journals and calendar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></button>
   <aside id="sidebar">
     <div class="sidebar-inner">
       <h2>Journals</h2>
@@ -632,6 +681,7 @@
           <button id="edit-btn" type="button">Edit the entry</button>
         </div>
       </div>
+      <div id="cont-marker" hidden>continued</div>
       <textarea id="ta-left" placeholder="Start writing...">{{ first_left }}</textarea>
     </div>
     <div class="page right" id="page-right">
@@ -682,7 +732,10 @@
     const flipper = document.getElementById("flipper");
     const flipFrontTexts = flipper.querySelectorAll(".seg-face.front .seg-text");
     const flipBackTexts = flipper.querySelectorAll(".seg-face.back .seg-text");
-    const narrowMQ = window.matchMedia("(max-width: 700px)");
+    const narrowMQ = window.matchMedia("(max-width: 768px)");
+    const isMobile = () => narrowMQ.matches;
+    let mPage = 0;  // v152: single visible page on phones
+    let pendingOverflow = "";
 
     // Each page holds a fixed number of lines and never scrolls. When you
     // type past the bottom line, the extra words flow onto the next page
@@ -725,9 +778,11 @@
         }
         // The page is full. If a page is mid-turn, just undo this bit.
         if (flipping) {
+          const addedNow = insertedText(cap[key], ta.value);
           const pos = ta.selectionStart;
           ta.value = cap[key];
           ta.setSelectionRange(Math.min(pos, cap[key].length), Math.min(pos, cap[key].length));
+          if (isMobile() && addedNow) pendingOverflow += addedNow;
           return;
         }
         const added = insertedText(cap[key], ta.value);
@@ -936,6 +991,7 @@
     // slid up into its place.
     function syncVisiblePages() {
       const pages = pagesFor(dayIdx);
+      if (isMobile()) { taLeft.value = pages[mPage] || ""; return; }
       taLeft.value = pages[spread * 2] || "";
       taRight.value = pages[spread * 2 + 1] || "";
     }
@@ -952,7 +1008,7 @@
       if (flipping) return;
       saveCurrent();
       const pages = pagesFor(dayIdx);
-      const idx = spread * 2 + (key === "left" ? 0 : 1);
+      const idx = isMobile() ? mPage : spread * 2 + (key === "left" ? 0 : 1);
       const cursor = ta.selectionStart;
       let guard = 0;
       while (guard++ < 30) {
@@ -1008,9 +1064,9 @@
         if (rest === "") {
           pages.splice(nextIdx, 1);
           syncVisiblePages();
-        } else if (nextIdx === spread * 2) {
+        } else if (!isMobile() && nextIdx === spread * 2) {
           taLeft.value = rest;
-        } else if (nextIdx === spread * 2 + 1) {
+        } else if (!isMobile() && nextIdx === spread * 2 + 1) {
           taRight.value = rest;
         }
       }
@@ -1026,6 +1082,16 @@
     // means the right page; from the right page the book turns a page.
     function advanceOnePage(curKey) {
       saveCurrent();
+      if (isMobile()) {
+        // Writing reached the bottom: flip to the next page
+        // (same entry, continuation) and keep writing there.
+        const pages = pagesFor(dayIdx);
+        while (pages.length <= mPage + 1) pages.push("");
+        mPage += 1;
+        animateMobileFlip("forward");
+        render();
+        return { ta: taLeft, key: "left" };
+      }
       if (curKey === "left") {
         focusEnd(taRight);
         return { ta: taRight, key: "right" };
@@ -1096,8 +1162,13 @@
       const day = DAYS[dayIdx];
       if (!day || (!day.editable && dayIdx !== editingIdx)) return;
       const pages = pagesFor(dayIdx);
-      pages[spread * 2] = taLeft.value;
-      pages[spread * 2 + 1] = taRight.value;
+      if (isMobile()) {
+        while (pages.length <= mPage) pages.push("");
+        pages[mPage] = taLeft.value;
+      } else {
+        pages[spread * 2] = taLeft.value;
+        pages[spread * 2 + 1] = taRight.value;
+      }
       day.title = titleInput.value;
     }
 
@@ -1108,8 +1179,9 @@
     function renderHead() {
       const day = DAYS[dayIdx];
       const isEditingPrev = dayIdx === editingIdx;
-      headEl.style.display = spread === 0 ? "" : "none";
-      pageLeftEl.classList.toggle("no-head", spread !== 0);
+      const firstPage = isMobile() ? mPage === 0 : spread === 0;
+      headEl.style.display = firstPage ? "" : "none";
+      pageLeftEl.classList.toggle("no-head", !firstPage);
       dateText.textContent = day.display;
       if (day.editable || isEditingPrev) {
         titleInput.style.display = "block";
@@ -1131,8 +1203,92 @@
       }
     }
 
+    // v152 phone: one page at a time. Heading only on page 1;
+    // continuation pages get a small marker instead.
+    function lastMeaningfulPage(i) {
+      const pages = pagesFor(i);
+      for (let k = pages.length - 1; k > 0; k--) {
+        if ((pages[k] || "").trim() !== "") return k;
+      }
+      return 0;
+    }
+    function renderMobile() {
+      const day = DAYS[dayIdx];
+      const pages = pagesFor(dayIdx);
+      const canEdit = day.editable || dayIdx === editingIdx;
+      saveBanner.hidden = true;
+      while (pages.length <= mPage) pages.push("");
+      taLeft.value = pages[mPage] || "";
+      taLeft.readOnly = !canEdit;
+      taLeft.placeholder = day.future ? "This page unlocks tomorrow."
+        : canEdit ? (mPage === 0 ? "Start writing..." : "...keep going")
+        : (day.temp ? "No entry for this day yet." : "");
+      renderHead();
+      const marker = document.getElementById("cont-marker");
+      marker.hidden = mPage === 0;
+      marker.textContent = "continued \u00b7 page " + (mPage + 1);
+      pageLabel.textContent = day.display + " \u00b7 Page " + (mPage + 1);
+      prevBtn.disabled = dayIdx === DAYS.length - 1 && mPage === 0;
+      nextBtn.disabled = !canEdit && dayIdx === 0 && mPage >= lastMeaningfulPage(dayIdx);
+      doneBtn.style.display = canEdit ? "" : "none";
+      doneBtn.textContent = dayIdx === editingIdx ? "Save this entry" : "Done with today's entry";
+      syncCaps();
+      renderCalendar();
+    }
+    function animateMobileFlip(dir) {
+      const book = document.getElementById("book");
+      book.classList.remove("m-flip-fwd", "m-flip-back");
+      void book.offsetWidth;
+      book.classList.add(dir === "forward" ? "m-flip-fwd" : "m-flip-back");
+      setTimeout(() => book.classList.remove("m-flip-fwd", "m-flip-back"), 380);
+    }
+    // Swipe/button flip on phones: autosave first, swap at the
+    // flip midpoint, refocus so writing continues seamlessly.
+    function flipMobile(dir) {
+      if (flipping) return;
+      saveCurrent();
+      const day = DAYS[dayIdx];
+      const canEdit = day.editable || dayIdx === editingIdx;
+      const pages = pagesFor(dayIdx);
+      let target = null;
+      if (dir === "forward") {
+        if (mPage < lastMeaningfulPage(dayIdx)) target = { day: dayIdx, page: mPage + 1 };
+        else if (canEdit && (pages[mPage] || "").trim() !== "") {
+          while (pages.length <= mPage + 1) pages.push("");
+          target = { day: dayIdx, page: mPage + 1 };
+        } else if (dayIdx > 0) target = { day: prepareLeaveDay(dayIdx - 1), page: 0 };
+      } else {
+        if (mPage > 0) target = { day: dayIdx, page: mPage - 1 };
+        else if (dayIdx < DAYS.length - 1) {
+          const t = prepareLeaveDay(dayIdx + 1);
+          target = { day: t, page: lastMeaningfulPage(t) };
+        }
+      }
+      if (!target) return;
+      const wasFocused = document.activeElement === taLeft;
+      flipping = true;
+      animateMobileFlip(dir);
+      setTimeout(() => {
+        dayIdx = target.day; mPage = target.page;
+        spread = Math.floor(mPage / 2);
+        render();
+        flipping = false;
+        if (pendingOverflow) {
+          const extra = pendingOverflow; pendingOverflow = "";
+          taLeft.value += extra;
+          if (taLeft.scrollHeight > taLeft.clientHeight + 2) {
+            const keep = cap.left;
+            taLeft.value = keep;
+            carryOverflow(taLeft, "left", extra);
+          } else { cap.left = taLeft.value; saveCurrent(); }
+        }
+        if (wasFocused && !taLeft.readOnly) focusEnd(taLeft);
+      }, 180);
+    }
+
     // Draw the current spread on screen.
     function render() {
+      if (isMobile()) { renderMobile(); return; }
       const day = DAYS[dayIdx];
       const pages = pagesFor(dayIdx);
       const canEdit = day.editable || dayIdx === editingIdx;
@@ -1188,7 +1344,7 @@
     function flipTo(newDay, newSpread, dir, delayRender) {
       if (flipping) return;
       if (narrowMQ.matches) {
-        dayIdx = newDay; spread = newSpread; render();
+        dayIdx = newDay; spread = newSpread; mPage = newSpread * 2; render();
         return;
       }
       flipping = true;
@@ -1228,6 +1384,7 @@
     }
 
     function nextPage() {
+      if (isMobile()) { flipMobile("forward"); return; }
       if (flipping) return;
       saveCurrent();
       const day = DAYS[dayIdx];
@@ -1255,6 +1412,7 @@
     }
 
     function prevPage() {
+      if (isMobile()) { flipMobile("back"); return; }
       if (flipping) return;
       saveCurrent();
       if (spread > 0) {
@@ -1503,7 +1661,7 @@
       JOURNAL_ID = data.id;
       dayIdx = DAYS.findIndex((d) => d.editable);
       if (dayIdx < 0) dayIdx = 0;
-      spread = 0;
+      spread = 0; mPage = 0;
       pagesByDay = [];
       cap.left = ""; cap.right = "";
       lastGoodTitle = "";
@@ -1840,7 +1998,7 @@
       flipper.className = "flipper";
       flipping = false;
       dayIdx = idx;
-      spread = 0;
+      spread = 0; mPage = 0;
       render();
     }
     function displayOf(iso) {
@@ -1922,6 +2080,58 @@
         document.fonts.load("400 16.8px Caveat"),
       ]).then(() => { calNumCache = {}; centerCalNumbers(); });
     }
+
+    // v152 phone: calendar/journals sheet button, swipe flips,
+    // keyboard-safe height, breakpoint crossing keeps the text.
+    const calBtn = document.getElementById("cal-btn");
+    calBtn.addEventListener("click", () => {
+      setSidebar(!document.documentElement.classList.contains("sidebar-open"));
+      if (document.documentElement.classList.contains("sidebar-open")) renderCalendar();
+    });
+    document.addEventListener("click", (e) => {
+      if (!isMobile()) return;
+      if (!document.documentElement.classList.contains("sidebar-open")) return;
+      if (e.target.closest("#sidebar, #cal-btn")) {
+        if (e.target.closest("button.cal-day, .journal-link")) setSidebar(false);
+        return;
+      }
+      setSidebar(false);
+    });
+    let swipeStart = null;
+    const bookEl = document.getElementById("book");
+    bookEl.addEventListener("pointerdown", (e) => {
+      if (!isMobile() || e.target.closest("button, #title-input")) { swipeStart = null; return; }
+      swipeStart = { x: e.clientX, y: e.clientY, t: Date.now() };
+    });
+    bookEl.addEventListener("pointerup", (e) => {
+      if (!swipeStart || !isMobile()) return;
+      const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+      const dt = Date.now() - swipeStart.t;
+      swipeStart = null;
+      if (dt > 600 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      flipMobile(dx < 0 ? "forward" : "back");
+    });
+    function setVvh() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty("--vvh", h + "px");
+    }
+    setVvh();
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", setVvh);
+    addEventListener("resize", setVvh);
+    let wasMobile = isMobile();
+    narrowMQ.addEventListener("change", () => {
+      // Save with the old layout's mapping before re-rendering.
+      const day = DAYS[dayIdx];
+      if (day && (day.editable || dayIdx === editingIdx)) {
+        const pages = pagesFor(dayIdx);
+        if (wasMobile) { while (pages.length <= mPage) pages.push(""); pages[mPage] = taLeft.value; }
+        else { pages[spread * 2] = taLeft.value; pages[spread * 2 + 1] = taRight.value; }
+      }
+      wasMobile = isMobile();
+      if (wasMobile) mPage = spread * 2; else spread = Math.floor(mPage / 2);
+      render();
+    });
+    if (isMobile()) setSidebar(false);
 
     prevBtn.addEventListener("click", prevPage);
     nextBtn.addEventListener("click", nextPage);
