@@ -123,39 +123,32 @@
   }
 
   /* v135: Apple Liquid Glass dock — floating glass pill, draggable
-     thumb with chromatic fringe while held (Photos tab bar ref) */
+     clean glass sheets, no border/fringe, thumb grows past pill while held (v140) */
   body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .mobile-dock.lg-dock{display:flex;position:fixed;left:50%;right:auto;
     transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
     z-index:90;width:min(300px,calc(100vw - 48px));height:64px;padding:5px;
     border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
-    background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.08));
-    border:1px solid rgba(255,255,255,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05) 45%,rgba(255,255,255,.07));
+    border:none;overflow:visible;
     backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);
-    box-shadow:0 18px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45),
-      inset 0 -1px 0 rgba(255,255,255,.12);
+    box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28);
     touch-action:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;pointer-events:auto}
   .lg-thumb{position:absolute;top:5px;left:5px;height:calc(100% - 10px);
     width:calc((100% - 10px)/3);border-radius:999px;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.16) 55%,rgba(255,255,255,.22));
-    border:1px solid rgba(255,255,255,.4);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 4px 14px rgba(0,0,0,.28);
+    background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12) 55%,rgba(255,255,255,.17));
+    border:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.22);
     backdrop-filter:blur(3px) saturate(1.7) brightness(1.18);
     -webkit-backdrop-filter:blur(3px) saturate(1.7) brightness(1.18);
     transition:transform .45s cubic-bezier(.22,1.4,.36,1),background .2s ease}
-  .lg-thumb::before{content:"";position:absolute;inset:-1.5px;border-radius:999px;
-    padding:1.5px;opacity:0;transition:opacity .18s ease;
-    background:conic-gradient(from 210deg,#ff5f6d,#ffc371,#f9f871,#5eead4,#60a5fa,#c084fc,#ff5f6d);
-    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-    -webkit-mask-composite:xor;mask-composite:exclude}
-  .lg-dock.held .lg-thumb{transition:none;
+  .lg-dock.held .lg-thumb{transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
     background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 55%,rgba(255,255,255,.1));
     backdrop-filter:blur(14px) saturate(1.9) brightness(1.22);
     -webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.22);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 26px rgba(0,0,0,.4),
-      -3px 0 12px rgba(255,95,109,.45),3px 0 12px rgba(96,165,250,.45)}
-  .lg-dock.held .lg-thumb::before{opacity:.7}
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 32px rgba(0,0,0,.42)}
+  .lg-dock.held.dragging .lg-thumb{transition:none}
   /* v136: SVG displacement lens while held (CodePen technique
      adapted) — thumb rises above icons, lens layer refracts
      what's behind it; no lens support = v135 blur look */
@@ -164,11 +157,9 @@
   .lg-lens{overflow:hidden;background:rgba(255,255,255,.07)}
   .lg-spec{box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),
     inset 0 0 18px rgba(255,255,255,.32),inset -1px -1px 0 rgba(255,255,255,.22)}
-  .lg-dock.held.lens-ok .lg-thumb{z-index:2;background:transparent;
-    border-color:rgba(255,255,255,.55);
+  .lg-dock.held.lens-ok .lg-thumb{z-index:3;background:transparent;
     backdrop-filter:none;-webkit-backdrop-filter:none;
-    box-shadow:0 12px 28px rgba(0,0,0,.42),
-      -3px 0 12px rgba(255,95,109,.35),3px 0 12px rgba(96,165,250,.35)}
+    box-shadow:0 14px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.5)}
   .lg-dock.held.lens-ok .lg-lens{opacity:1;
     backdrop-filter:url(#lg-lens) blur(.6px) saturate(1.7) brightness(1.16)}
   .lg-dock.held:not(.lens-ok) .lg-spec{opacity:1}
@@ -186,7 +177,6 @@
   .mobile-dock.lg-dock a:active{transform:none}
   @media (prefers-reduced-motion:reduce){
     .lg-thumb{transition:none}
-    .lg-dock.held .lg-thumb::before{opacity:0}
     .mobile-dock.lg-dock a .wicon{transition:none}}
 </style>
 </head>
@@ -294,7 +284,7 @@
   var active=parseInt(dock.dataset.active||"0",10), seg=0;
   if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","blur(1px)")&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))dock.classList.add("lens-ok");
   function place(i,scale){seg=(dock.clientWidth-10)/3;
-    thumb.style.transform="translateX("+(i*seg)+"px) scale("+(scale?"1.22,1.15":"1")+")";}
+    thumb.style.transform="translateX("+(i*seg)+"px) scale("+(scale?"1.4,1.42":"1")+")";}
   function mark(i){links.forEach(function(a,j){a.classList.toggle("on",j===i);});}
   place(active); mark(active);
   addEventListener("resize",function(){place(active);});
@@ -309,10 +299,10 @@
   dock.addEventListener("pointermove",function(e){
     if(!down) return;
     if(!down.drag && Math.abs(e.clientX-down.x)<7) return;
-    down.drag=true; clearTimeout(down.hold); dock.classList.add("held");
+    down.drag=true; clearTimeout(down.hold); dock.classList.add("held","dragging");
     var r=dock.getBoundingClientRect(); seg=(dock.clientWidth-10)/3;
     var x=Math.max(0,Math.min(2*seg,e.clientX-r.left-5-seg/2));
-    thumb.style.transform="translateX("+x+"px) scale(1.22,1.15)";
+    thumb.style.transform="translateX("+x+"px) scale(1.4,1.42)";
     var near=Math.round(x/seg); mark(near);
     links.forEach(function(a,j){var p=1-Math.min(1,Math.abs(j-near));
       a.querySelector(".wicon").style.transform="scale("+(1+.18*p)+")";});
@@ -321,7 +311,7 @@
   function up(e){
     if(!down) return; clearTimeout(down.hold);
     var wasDrag=down.drag, near=(down.near!=null?down.near:cur());
-    down=null; dock.classList.remove("held");
+    down=null; dock.classList.remove("held","dragging");
     links.forEach(function(a){a.querySelector(".wicon").style.transform="";});
     if(wasDrag){place(near); mark(near);
       if(near!==active) setTimeout(function(){location.href=links[near].href;},180);
@@ -334,7 +324,7 @@
   }
   dock.addEventListener("pointerup",up);
   dock.addEventListener("pointercancel",function(){if(down)clearTimeout(down.hold);
-    down=null;dock.classList.remove("held");place(active);mark(active);});
+    down=null;dock.classList.remove("held","dragging");place(active);mark(active);});
 })();
 </script>
 </body>
