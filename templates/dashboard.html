@@ -2561,8 +2561,7 @@
   .mobile-dock.lg-dock a.home{width:auto;background:none;color:rgba(255,255,255,.62)}
   .mobile-dock.lg-dock a.on{color:#fff}
   .mobile-dock.lg-dock a .wicon{width:23px;height:23px;transition:transform .15s ease;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
-  .mobile-dock.lg-dock a{transition:transform .18s ease,opacity .18s ease,color .15s ease}
-  .lg-dock.dragging a{transition:transform .07s linear,opacity .07s linear,color .15s ease}
+  .mobile-dock.lg-dock a{transition:color .15s ease}
   .mobile-dock.lg-dock a:active{transform:none}
   @media (prefers-reduced-motion:reduce){
     .lg-thumb{transition:none}
@@ -3981,8 +3980,6 @@
   function place(i,scale){seg=(dock.clientWidth-12)/3;
     thumb.style.transform="translateX("+(i*seg-(scale?16:0))+"px)";}
   function mark(i){links.forEach(function(a,j){a.classList.toggle("on",j===i);});}
-  function fx(x){var c=6+x+seg/2;links.forEach(function(a,j){var d=c-(6+seg*(j+.5)),p=Math.max(0,1-Math.abs(d)/seg);
-    a.style.transform="translateX("+Math.max(-14,Math.min(14,d*.16))+"px) scale("+(1+.22*p)+")";a.style.opacity=(.55+.45*p);});}
   function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
   function fxClear(){links.forEach(function(a){a.style.transform="";a.style.opacity="";a.querySelector(".wicon").style.transform="";});}
   place(active); mark(active);
@@ -3991,7 +3988,7 @@
   dock.addEventListener("pointerdown",function(e){
     dock.setPointerCapture(e.pointerId);
     down={x:e.clientX,t:Date.now(),drag:false,
-      hold:setTimeout(function(){if(down){dock.classList.add("held");place(cur(),1);fx(cur()*seg);}},160)};
+      hold:setTimeout(function(){if(down){dock.classList.add("held");place(cur(),1);}},160)};
   });
   function cur(){var r=dock.getBoundingClientRect();
     return Math.max(0,Math.min(2,Math.floor((down.x-r.left)/ (r.width/3))));}
@@ -4002,7 +3999,7 @@
     var r=dock.getBoundingClientRect(); seg=(dock.clientWidth-12)/3;
     var x=Math.max(0,Math.min(2*seg,e.clientX-r.left-6-seg/2));
     thumb.style.transform="translateX("+(x-16)+"px)";
-    var near=Math.round(x/seg); if(down.near!=null&&near!==down.near)tick(); mark(near); fx(x);
+    var near=Math.round(x/seg); if(down.near!=null&&near!==down.near)tick(); mark(near);
     down.near=near;
   });
   function up(e){
