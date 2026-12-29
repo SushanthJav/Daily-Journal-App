@@ -3001,6 +3001,93 @@
     .grid .w-workout[data-size="1x2"] details{margin-top:auto}
     .grid .w-food[data-size="2x2"] details{margin-top:0}
   }
+  /* v190: equal spacing after uncramming — remaining blocks
+     distribute evenly over the full inner height at every
+     size/shape. Auto-margin pins (which pool all free space
+     into one void) give way to space-between; flex-grow
+     visuals (ovals, week pills) still fill their share. */
+  .grid .card .card-inner{justify-content:space-between}
+  .grid .card .card-inner>*{margin-top:0}
+  .grid .w-water .water-right{justify-content:space-between}
+  .grid .w-water .week{margin-top:0}
+  .grid .w-books .row{height:100%}
+  .grid .w-books .books-left{height:100%;justify-content:space-between}
+  .grid .w-books .books-progress,.grid .w-books .preview{margin-top:0}
+  .grid .w-books .books-quote{height:100%;justify-content:space-between}
+  .grid .w-activity .activity-stats{margin-top:0}
+  .grid .card details{margin-top:0}
+  @media (max-width:620px){
+    /* books 1x2: quote hidden in v189 left a pooled middle
+       void. Flatten left column so hero/label/progress/bar,
+       stats and pill distribute as equal-spaced blocks. */
+    .grid .w-books[data-size="1x2"] .row{display:flex;flex-direction:column;
+      justify-content:space-between;height:100%;gap:8px}
+    .grid .w-books[data-size="1x2"] .books-left{display:contents}
+    .grid .w-books[data-size="1x2"] .books-quote{flex:0 0 auto;height:auto;
+      order:5;padding-top:0}
+    .grid .w-books[data-size="1x2"] .preview{order:6;position:static;
+      margin-top:0;width:100%}
+    /* tall faces: last block ends on the bottom padding */
+    .grid .card[data-size$="x2"] .card-inner{justify-content:space-between}
+  }
+  @media (min-width:621px){
+    /* books 1x2 desktop: preview + stats distribute, no
+       pooled void under the stats */
+    .grid .w-books[data-size="1x2"] .row{flex-direction:column;
+      justify-content:space-between;gap:16px}
+    .grid .w-books[data-size="1x2"] .books-left{height:auto;flex:0 1 auto}
+    .grid .w-books[data-size="1x2"] .books-quote{height:auto;flex:0 0 auto}
+  }
+  /* v190b: older auto-margin pins + flex-start overrides
+     would pool the free space back into one void */
+  .grid .card .card-inner{justify-content:space-between!important}
+  .grid .card.w-food .card-inner,.grid .card.w-mood .card-inner{
+    justify-content:space-between!important}
+  .grid .card .months,.grid .card .dock,.grid .card .week,
+  .grid .card .books-progress,.grid .card .activity-stats,
+  .grid .card .workout-stats,.grid .card .journal-more,
+  .grid .card .activity-more,.grid .card .workout-more,
+  .grid .card .mood-note,.grid .card .books-more,
+  .grid .card .preview,.grid .card details,
+  .grid .w-books .books-left .label{margin-top:0!important}
+  .grid .w-books .books-quote{justify-content:space-between!important}
+  /* zero-height hidden blocks still count as flex items and
+     skew space-between gaps — remove them at small faces */
+  .grid .w-mood[data-size="1x1"] .mood-more,
+  .grid .w-mood[data-size$="x1"] .mood-note{display:none!important}
+  @media (min-width:621px){
+    .grid .w-water[data-size^="1x"] .water-more{display:none!important}
+    /* journal 1x1: head is the only block — distribute inside it */
+    .grid .w-journal[data-size="1x1"] .journal-head{flex:1;display:flex;
+      flex-direction:column;justify-content:space-between}
+    .grid .w-journal[data-size="1x1"] .journal-head .sub{margin-top:0!important}
+    .grid .w-books[data-size="1x2"] .preview{flex:0 0 auto;height:auto}
+  }
+  @media (max-width:620px){
+    /* hidden-content containers are zero-height flex items
+       that skew the equal gaps — remove them entirely */
+    .grid .w-activity .dock{display:none!important}
+    .grid .w-food[data-size="2x2"] .food-more{display:none!important}
+    .grid .w-water[data-size="2x2"] .water-more:has(.last14){display:none!important}
+    .grid .w-journal[data-size="1x2"] .journal-head{display:flex;
+      flex-direction:column;justify-content:space-between;flex:1;min-height:0}
+    /* water 2x2: amount/sub/stats cluster top, ring fills the
+       middle, buttons on the bottom padding (space-between
+       pushed stats into the buttons) */
+    .grid .w-water[data-size="2x2"] .water-right{justify-content:flex-start;gap:14px}
+    .grid .w-water[data-size="2x2"] .water-btns{margin-top:auto!important}
+  }
+  .grid .w-mood .mood-btns,.grid .w-mood .mood-dots{margin-top:0!important}
+  @media (min-width:621px){
+    /* books 1x2 desktop: flatten both columns so every block
+       distributes evenly; preview back to a normal row */
+    .grid .w-books[data-size="1x2"] .row{display:flex;flex-direction:column;
+      justify-content:space-between;height:100%;gap:16px}
+    .grid .w-books[data-size="1x2"] .books-left,
+    .grid .w-books[data-size="1x2"] .books-quote{display:contents}
+    .grid .w-books[data-size="1x2"] .preview{flex:0 0 auto;height:84px;
+      align-items:center}
+  }
 </style>
 </head>
 <body>
