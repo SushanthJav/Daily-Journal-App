@@ -2221,6 +2221,83 @@
     .grid .w-books[data-size="1x2"] .bar{margin-top:1px}
     .grid .w-books[data-size="1x2"] .books-quote{margin-top:-3px}
   }
+  /* v128: books 2x1 phone — pill overlapped "start reading"
+     and the right half was void. Two columns: hero/label/
+     progress/bar left, quote + attribution right with the
+     pill anchored under it. Books 2x2: hero shrinks, quote
+     text returns (attribution was orphaned), bar centered
+     with equal gaps to percentage text and quote. */
+  @media (max-width:620px){
+    .grid .w-books[data-size="2x1"] .row{flex-direction:row;gap:14px;
+      height:100%;padding-bottom:0}
+    .grid .w-books[data-size="2x1"] .books-left{display:flex;
+      flex-direction:column;justify-content:space-between;
+      width:40cqw;min-width:0;height:100%;padding-bottom:0;gap:0}
+    .grid .w-books[data-size="2x1"] .hero{font-size:2rem}
+    .grid .w-books[data-size="2x1"] .label{font-size:1.15rem;
+      margin-top:0!important}
+    .grid .w-books[data-size="2x1"] .books-progress{margin-top:0}
+    .grid .w-books[data-size="2x1"] .bar{display:block!important;
+      height:12px;min-height:12px;margin-top:0}
+    .grid .w-books[data-size="2x1"] .books-quote{display:flex!important;
+      flex:1;min-width:0;flex-direction:column;justify-content:flex-start;
+      padding-top:0;padding-bottom:62px;overflow:hidden}
+    .grid .w-books[data-size="2x1"] .qtext{display:-webkit-box!important;
+      -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      font-size:.9rem;line-height:1.4}
+    .grid .w-books[data-size="2x1"] .books-quote .by{display:block!important;
+      margin-top:4px;font-size:.8rem}
+    .grid .w-books[data-size="2x1"] .preview{left:calc(100% + 14px);
+      right:auto;width:calc(60cqw - 14px);bottom:0;height:54px}
+    .grid .w-books[data-size="2x2"] .hero{font-size:2rem}
+    .grid .w-books[data-size="2x2"] .label{font-size:1.1rem;
+      margin-top:0!important}
+    .grid .w-books[data-size="2x2"] .bar{margin-top:1px}
+    .grid .w-books[data-size="2x2"] .books-quote{margin-top:-3px;
+      padding-top:4px}
+    .grid .w-books[data-size="2x2"] .qtext{display:-webkit-box!important;
+      -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      font-size:.9rem;line-height:1.35;flex:0 0 auto}
+    .grid .w-books[data-size="2x2"] .books-quote{
+      justify-content:flex-start}
+    .grid .w-books[data-size="2x2"] .books-more{margin-top:6px}
+    .grid .w-books[data-size="2x2"] .more-stats{
+      grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;
+      padding-top:8px}
+    .grid .w-books[data-size="2x2"] .mstat b{font-size:.88rem}
+    .grid .w-books[data-size="2x2"] .mstat span{font-size:.6rem;
+      white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    .grid .w-books[data-size="2x2"] .books-quote{
+      padding-bottom:62px}
+    .grid .w-books[data-size="2x2"] .books-quote .by{margin-top:2px}
+    /* activity 2x1: week dots + week stats fill the void
+       between label and the streak/active stats */
+    .grid .w-activity[data-size="2x1"] .card-inner{
+      justify-content:space-between;gap:8px}
+    .grid .w-activity[data-size="2x1"] .activity-week{
+      display:flex!important;align-items:center;
+      justify-content:space-between;gap:14px;margin-top:0;
+      border-top:1px solid rgba(255,255,255,.09);padding-top:10px}
+    .grid .w-activity[data-size="2x1"] .wdots{gap:10px}
+    .grid .w-activity[data-size="2x1"] .wstats{gap:16px}
+    .grid .w-activity[data-size="2x1"] .wstats b{font-size:1rem}
+    .grid .w-activity[data-size="2x1"] .wstats span{font-size:.68rem;
+      white-space:normal}
+    .grid .w-activity[data-size="2x1"] .activity-stats{margin-top:0;
+      order:2}
+    .grid .w-activity[data-size="2x1"] .activity-week{order:1;
+      flex-wrap:nowrap}
+    .grid .w-activity[data-size="2x1"] .wdots{gap:8px;flex:none}
+    .grid .w-activity[data-size="2x1"] .wstats{gap:14px;flex:none}
+    .grid .w-activity[data-size="2x1"] .wstats div:last-child{
+      display:none}
+    .grid .w-activity[data-size="2x1"] .wstats span{
+      white-space:nowrap;font-size:.62rem}
+    .grid .w-books[data-size="2x2"] .books-more .more-tall{
+      display:none!important}
+    .grid .w-books[data-size="2x2"] .books-more .more-stats{
+      margin-bottom:0}
+  }
 </style>
 </head>
 <body>
