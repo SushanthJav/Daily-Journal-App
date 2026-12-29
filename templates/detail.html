@@ -139,18 +139,18 @@
     touch-action:none;-webkit-user-select:none;user-select:none;
     -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
   .secnav:active{cursor:grabbing}
-  .sec-view{position:absolute;inset:0;border-radius:999px;overflow:hidden;
+  .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
     mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
   .sec-track{position:absolute;inset:0;display:flex;will-change:transform}
   .sec-track a{flex:0 0 33.3333%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    color:rgba(255,255,255,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
+    color:rgba(255,255,255,.78);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
     white-space:nowrap;pointer-events:none;will-change:transform,opacity;
     text-shadow:0 1px 6px rgba(0,0,0,.5);
     font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
   .sec-track a .wicon{width:23px;height:23px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
   .sec-lens{position:absolute;top:6px;bottom:6px;left:calc(33.3333% + 6px);
-    width:calc(33.3333% - 12px);border-radius:999px;background:#000;z-index:2;
+    width:calc(33.3333% - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0;
     pointer-events:none;overflow:hidden;
     transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),
       top .38s cubic-bezier(.22,1.4,.36,1),left .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
@@ -303,8 +303,8 @@
     track.style.transform="translateX("+((1-pos)*slot)+"px)";
     links.forEach(function(a,i){
       var d=Math.abs(i-pos), t=Math.max(0,1-d);
-      a.style.transform="scale("+(0.92+0.26*t*t)+")";
-      a.style.opacity=(0.38+0.62*t).toFixed(3);
+      a.style.transform="scale("+(0.94+0.18*t*t)+")";
+      a.style.opacity=(0.55+0.45*t).toFixed(3);
       a.style.color=t>0.6?"#fff":"rgba(255,255,255,.55)";
       if(i===active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     });
