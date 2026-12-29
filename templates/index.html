@@ -1211,6 +1211,62 @@
       return Math.ceil(pagesFor(i).length / 2) - 1;
     }
 
+    // v162: page turns cross CALENDAR days, not just days that
+    // already have entries. DAYS only holds entry days + today,
+    // so going back from the first page used to skip empty days
+    // (or do nothing). ensureDay synthesizes a blank temp day
+    // for any past date (same shape the calendar makes); it
+    // becomes a real entry when saved. Forward stops at today.
+    function shiftIso(iso, n) {
+      const d = dateOfIso(iso);
+      d.setDate(d.getDate() + n);
+      return isoOf(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    function ensureDay(iso) {
+      let idx = DAYS.findIndex((d) => d.date === iso);
+      if (idx >= 0) return idx;
+      const temp = {
+        date: iso, display: displayOf(iso), title: "", content: "",
+        editable: false, future: false, temp: true,
+      };
+      idx = DAYS.findIndex((d) => d.date < iso);
+      if (idx < 0) idx = DAYS.length;
+      DAYS.splice(idx, 0, temp);
+      pagesByDay.splice(idx, 0, splitPages(""));
+      if (editingIdx >= idx) editingIdx++;
+      if (dayIdx >= idx) dayIdx++;
+      return idx;
+    }
+    // Leaving an edited past day with writing saves it in the
+    // background, so flipping away never loses it. Today is
+    // excluded: saving today mid-entry would finalize it.
+    function persistPastDay(i) {
+      if (i !== editingIdx || !DAYS[i] || DAYS[i].editable) return;
+      const content = pagesFor(i).map((x) => x.trim())
+        .filter((x) => x !== "").join("\n\n");
+      if (!content) return;
+      const day = DAYS[i];
+      const body = new FormData();
+      body.append("title", (day.title || "").trim());
+      body.append("content", content);
+      body.append("journal_id", JOURNAL_ID);
+      body.append("entry_date", day.date);
+      fetch("/save", { method: "POST", body })
+        .then((res) => { if (res.ok) { day.content = content; day.temp = false; } })
+        .catch(() => {});
+    }
+    // Index of the calendar day before/after the current one,
+    // or -1 when forward would pass today. Caller must have
+    // run saveCurrent() first.
+    function adjacentDay(delta) {
+      const cur = DAYS[dayIdx];
+      const iso = shiftIso(cur.date, delta);
+      if (delta > 0 && iso > bookTodayIso()) return -1;
+      persistPastDay(dayIdx);
+      if (cur.temp && tempDayText(dayIdx) === "") dropTempDay(dayIdx);
+      return ensureDay(iso);
+    }
+
     // Copy what is on screen right now into the stored pages, so nothing
     // is lost when you turn the page. Locked days have nothing to save,
     // unless you are editing one.
@@ -1286,7 +1342,7 @@
       marker.hidden = mPage === 0;
       marker.textContent = "continued \u00b7 page " + (mPage + 1);
       pageLabel.textContent = day.display + " \u00b7 Page " + (mPage + 1);
-      prevBtn.disabled = dayIdx === DAYS.length - 1 && mPage === 0;
+      prevBtn.disabled = false; // v162: a previous calendar day always exists
       nextBtn.disabled = !canEdit && dayIdx === 0 && mPage >= lastMeaningfulPage(dayIdx);
       doneBtn.style.display = canEdit ? "" : "none";
       doneBtn.textContent = dayIdx === editingIdx ? "Save this entry" : "Done with today's entry";
@@ -1313,29 +1369,41 @@
       let target = null;
       if (dir === "forward") {
         if (mPage < lastMeaningfulPage(dayIdx)) target = { day: dayIdx, page: mPage + 1 };
+        else if (day.date < bookTodayIso() && (pages[mPage] || "").trim() === "") {
+          // v162: empty last page of a past day -> next calendar
+          // day (never past today), editable if still past.
+          const t = adjacentDay(1);
+          if (t >= 0) target = { day: t, page: 0, cross: true, edit: DAYS[t].date < bookTodayIso() };
+        }
         else if (canEdit) {
           // v155: flip even from an empty single page — open a
           // blank continuation. (Before, an empty today page had
           // no target, so swiping did literally nothing.)
           while (pages.length <= mPage + 1) pages.push("");
           target = { day: dayIdx, page: mPage + 1 };
-        } else if (dayIdx > 0) target = { day: prepareLeaveDay(dayIdx - 1), page: 0 };
+        } else {
+          const t = adjacentDay(1);
+          if (t >= 0) target = { day: t, page: 0, cross: true, edit: DAYS[t].date < bookTodayIso() };
+        }
       } else {
         if (mPage > 0) target = { day: dayIdx, page: mPage - 1 };
-        else if (dayIdx < DAYS.length - 1) {
-          const t = prepareLeaveDay(dayIdx + 1);
-          target = { day: t, page: lastMeaningfulPage(t) };
+        else {
+          // v162: back from page 1 = previous calendar day,
+          // editable even when it has no entry yet.
+          const t = adjacentDay(-1);
+          target = { day: t, page: lastMeaningfulPage(t), cross: true, edit: true };
         }
       }
       if (!target) { animateMobileFlip(dir, "flip"); return; }  // end of book: still move, so the swipe visibly registered
       // v157: same spread (pages 1|2, 3|4...) = camera pan;
       // crossing to another spread or day = page flip.
-      const kind = (target.day === dayIdx &&
+      const kind = (!target.cross &&
         Math.floor(target.page / 2) === Math.floor(mPage / 2)) ? "pan" : "flip";
       const wasFocused = document.activeElement === taLeft;
       flipping = true;
       animateMobileFlip(dir, kind);
       setTimeout(() => {
+        if (target.cross) editingIdx = target.edit ? target.day : -1;
         dayIdx = target.day; mPage = target.page;
         spread = Math.floor(mPage / 2);
         render();
@@ -1379,7 +1447,7 @@
       renderHead();
       pageLabel.textContent =
         day.display + " · Pages " + (spread * 2 + 1) + "–" + (spread * 2 + 2);
-      prevBtn.disabled = dayIdx === DAYS.length - 1 && spread === 0;
+      prevBtn.disabled = false; // v162: a previous calendar day always exists
       // Next is only off when there is truly nowhere to go: the first
       // day in the list (tomorrow) at its last spread.
       nextBtn.disabled = !canEdit && dayIdx === 0 && spread >= lastSpread(dayIdx);
@@ -1469,11 +1537,13 @@
         if (hasWriting) {
           pages.push("", "");
           flipTo(dayIdx, spread + 1, "forward", true);
-        } else if (dayIdx > 0) {
-          flipTo(prepareLeaveDay(dayIdx - 1), 0, "forward", true);  // to a newer day (tomorrow)
+        } else {
+          const t = adjacentDay(1);  // v162: next calendar day, stops at today
+          if (t >= 0) { editingIdx = DAYS[t].date < bookTodayIso() ? t : -1; flipTo(t, 0, "forward", true); }
         }
-      } else if (dayIdx > 0) {
-        flipTo(prepareLeaveDay(dayIdx - 1), 0, "forward", true);  // to a newer day
+      } else {
+        const t = adjacentDay(1);
+        if (t >= 0) { editingIdx = DAYS[t].date < bookTodayIso() ? t : -1; flipTo(t, 0, "forward", true); }
       }
       // On a locked day's last spread, Next does nothing.
     }
@@ -1484,9 +1554,11 @@
       saveCurrent();
       if (spread > 0) {
         flipTo(dayIdx, spread - 1, "back", true);
-      } else if (dayIdx < DAYS.length - 1) {
-        const target = prepareLeaveDay(dayIdx + 1);
-        flipTo(target, lastSpread(target), "back", true);  // to an older day
+      } else {
+        // v162: previous calendar day, editable on arrival.
+        const target = adjacentDay(-1);
+        editingIdx = target;
+        flipTo(target, lastSpread(target), "back", true);
       }
     }
 
