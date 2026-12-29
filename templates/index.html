@@ -484,13 +484,13 @@
     font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
   .sec-track a .wicon{width:23px;height:23px}
   .sec-lens{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);
-    width:calc(var(--slot) - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0;
+    width:calc(var(--slot) - 12px);border-radius:999px;background:#171719;z-index:0; /* v174 opaque lens, bar stays clear */
     pointer-events:none;overflow:hidden;
     transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
   /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:rgba(255,255,255,.07);box-shadow:none;border:none}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:#171719;box-shadow:none;border:none} /* v174 held lens opaque too */
   .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
-  .secnav.held.lens-ok .sec-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:0} /* v174 no refraction over opaque lens */
   @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
 
   /* v150: liquid glass journal matching the black dock —
