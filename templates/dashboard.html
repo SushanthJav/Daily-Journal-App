@@ -2480,6 +2480,38 @@
     .grid .w-journal[data-size="1x2"]:not(:has(.mrow)) .jp-excerpt{
       font-size:1.08rem}
   }
+  /* v134: water 1x1 on phone — amount overlapped the week
+     pills. The week row was flex:1 with flexing pills inside
+     a space-between column taller than the square face, so
+     the pills overflowed upward behind "0.0L of 2.5L".
+     This size only: fixed stack — label, amount, short
+     pills + day letters, buttons — even gaps, no flexing. */
+  @media (max-width:620px){
+    .grid .w-water[data-size="1x1"] .water-right{width:100%;
+      margin-left:0;padding-top:27px;padding-bottom:0;
+      justify-content:flex-start;gap:0}
+    .grid .w-water[data-size="1x1"] .water-amount{
+      font-size:1.15rem;line-height:1.1;text-align:left}
+    .grid .w-water[data-size="1x1"] .week{flex:none;
+      margin-top:7px;align-items:stretch}
+    .grid .w-water[data-size="1x1"] .week .col{gap:4px;
+      justify-content:flex-end}
+    .grid .w-water[data-size="1x1"] .week .pill{flex:none;
+      height:18px;min-height:0;width:12px}
+    .grid .w-water[data-size="1x1"] .week .day{line-height:1}
+  }
+  @media (max-width:380px){
+    .grid .w-water[data-size="1x1"] .label{font-size:1.1rem}
+    .grid .w-water[data-size="1x1"] .water-right{padding-top:24px}
+    .grid .w-water[data-size="1x1"] .water-amount{font-size:1.05rem}
+    .grid .w-water[data-size="1x1"] .week{margin-top:5px}
+    .grid .w-water[data-size="1x1"] .week .pill{height:13px}
+  }
+  @media (min-width:420px) and (max-width:620px){
+    .grid .w-water[data-size="1x1"] .water-right{padding-top:30px}
+    .grid .w-water[data-size="1x1"] .week{margin-top:9px}
+    .grid .w-water[data-size="1x1"] .week .pill{height:28px}
+  }
 </style>
 </head>
 <body>
