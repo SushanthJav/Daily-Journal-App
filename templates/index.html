@@ -468,14 +468,14 @@
     -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
   .secnav:active{cursor:grabbing}
   /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
-  .sec-bg{position:absolute;inset:0;border-radius:999px;z-index:0;pointer-events:none;
+  .sec-bg{position:absolute;inset:0;border-radius:120px/40px; /* v184 idle outline radius = section pill 34+6 inset; 120*.3334=40 rendered, no scaleX squash */z-index:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(28,28,30,.45),rgba(16,16,18,.42));backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%); /* v178 a little less frosted bar */
     box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.3334) /* v183 idle single section */;will-change:transform;
-    transition:transform .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-bg{transform:scaleX(1)}
+    transition:transform .38s cubic-bezier(.22,1.4,.36,1),border-radius .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-bg{transform:scaleX(1);border-radius:40px}
   .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
-    clip-path:inset(0 33.333% 0 33.333% round 999px) /* v183 only current section */;transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 999px)}
+    clip-path:inset(0 33.333% 0 33.333% round 40px) /* v184 clip matches outline */ /* v183 only current section */;transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)}
   .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
   .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
