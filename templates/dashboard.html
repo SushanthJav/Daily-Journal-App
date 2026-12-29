@@ -2298,6 +2298,53 @@
     .grid .w-books[data-size="2x2"] .books-more .more-stats{
       margin-bottom:0}
   }
+  /* v129: perfect-square widget units, Apple style. Row
+     height = column width at every breakpoint: 1x1 is a
+     square, 2x1 two squares side by side, 1x2 two stacked,
+     2x2 four squares. Corner radius ~22% of the cell
+     (capped on desktop). Resize JS reads gridAutoRows, so
+     drag-resize snaps to square cells automatically. */
+  .wrap{container-type:inline-size}
+  .grid{--cell:calc((100cqw - 48px) / 4);
+    --radius:min(44px,calc(var(--cell) * .22));
+    grid-auto-rows:var(--cell)}
+  @media (max-width:1020px){
+    .grid{--cell:calc((100cqw - 16px) / 2)}
+  }
+  @media (max-width:620px){
+    .grid{--cell:calc((100cqw - 12px) / 2);
+      --radius:calc(var(--cell) * .22);
+      grid-auto-rows:var(--cell)}
+    /* taller square faces: fill the new height */
+    .grid .w-water[data-size="1x1"] .week{display:flex!important;
+      width:100%;margin-top:0;align-items:flex-end;
+      justify-content:space-between;gap:0}
+    .grid .w-water[data-size="1x1"] .week .col{gap:5px}
+    .grid .w-water[data-size="1x1"] .week .pill{height:34px;width:12px}
+    .grid .w-water[data-size="1x1"] .week .day{font-size:.68rem}
+    .grid .w-water[data-size="1x1"] .water-right{margin-top:0;
+      height:100%;display:flex;flex-direction:column;
+      padding-top:38px;padding-bottom:54px;
+      justify-content:space-between}
+    .grid .w-books[data-size="1x1"] .books-progress,
+    .grid .w-books[data-size="1x1"] .bar{display:block!important}
+    .grid .w-books[data-size="1x1"] .bar{height:8px;min-height:8px;
+      margin-top:0}
+    .grid .w-books[data-size="1x1"] .hero{font-size:min(1.55rem,12.5cqw)}
+    .grid .w-books[data-size="1x1"] .books-left{gap:3px;
+      padding-bottom:46px;justify-content:space-between}
+    .grid .w-books[data-size="1x1"] .label{font-size:min(1rem,7cqw);
+      line-height:1.1}
+    .grid .w-books[data-size="1x1"] .books-progress{font-size:.8rem}
+    .grid .w-books[data-size="1x1"] .preview{height:min(40px,24cqw);
+      min-height:min(40px,24cqw)}
+    .grid .w-workout[data-size="2x1"] .ovals{flex:1;min-height:0;
+      align-items:stretch}
+    .grid .w-workout[data-size="2x1"] .ovals .col{
+      justify-content:flex-end}
+    .grid .w-workout[data-size="2x1"] .oval{flex:1;height:auto;
+      min-height:36px;max-height:none}
+  }
 </style>
 </head>
 <body>
