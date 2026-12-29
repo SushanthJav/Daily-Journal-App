@@ -572,8 +572,16 @@
   #cont-marker{display:none}
   .page-arrow{display:none}
   @media (max-width:768px){
-    body{padding:calc(.75rem + env(safe-area-inset-top)) .75rem calc(112px + env(safe-area-inset-bottom));
+    /* v160: lock scroll — the journal page never scrolls up/down
+       into nothingness. Fixed body at 100dvh, no overscroll;
+       only the calendar sheet scrolls internally when open.
+       Keyboard: --vvh tracks visualViewport so the page shrinks
+       above the keyboard instead of the body scrolling. */
+    html,body{height:100dvh;overflow:hidden;overscroll-behavior:none}
+    body{position:fixed;inset:0;width:100%;
+      padding:calc(.75rem + env(safe-area-inset-top)) .75rem calc(112px + env(safe-area-inset-bottom));
       display:block}
+    #sidebar .cal-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
     #main{display:flex;flex-direction:column;gap:.7rem}
     #main > .done-banner{align-self:center}
     #main > h1,#main > .done-banner,#main > .book,#main > .controls,#main > .done-btn{grid-column:1}
