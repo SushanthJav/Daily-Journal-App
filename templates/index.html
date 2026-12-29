@@ -619,9 +619,13 @@
     .page.left.side-left textarea,.page.left.side-left .page-head,.page.left.side-left #cont-marker{margin-right:14px}
     .page.left.side-right textarea,.page.left.side-right .page-head,.page.left.side-right #cont-marker{margin-left:14px}
     .page textarea{font-size:19px;line-height:26px;touch-action:none} /* v155: claim gestures, page itself never scrolls */
-    .page-head{height:auto;margin-bottom:14px}
+    /* v161: equal heading spacing — date row is a full 26px line
+       like the title/writing lines (was 20px, pushed up), with the
+       same 10px gap title->date and date->first writing line. */
+    .page-head{height:auto;margin-bottom:10px}
     #title-input,#title-text{font-size:22px;height:26px;line-height:26px}
-    #date-text{font-size:19px}
+    #date-row{height:26px;margin-top:10px}
+    #date-text{font-size:19px;height:26px;line-height:26px}
     #cont-marker{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
       color:rgba(255,217,160,.75);margin-bottom:10px}
     #cont-marker[hidden]{display:none}
