@@ -122,58 +122,45 @@
     .mobile-dock a .wicon{width:25px;height:25px}
   }
 
-  /* v149: black dock, black idle thumb, clear held (no grey wash/border). v135: Apple Liquid Glass dock — floating glass pill, draggable
-     completely clear glass, no tint shade, equal 6px insets, thumb grows past pill while held (v142) */
+  /* v165: ONE bottom section slider everywhere (home/water/
+     books/journal/workout/food/mood) — 3 visible, labels scroll
+     under fixed center lens, snap nearest. Black bar, black idle
+     pill, held clear glass grows past bar; Chrome SVG lens,
+     Safari clear specular (no grey). Replaces 3-tab dock +
+     detail-page header slider. */
   body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-  .mobile-dock.lg-dock{display:flex;position:fixed;left:50%;right:auto;
+  .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
     transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:90;width:min(300px,calc(100vw - 48px));height:64px;padding:6px;box-sizing:border-box;
+    z-index:90;width:min(340px,calc(100vw - 32px));height:64px;padding:0;box-sizing:border-box;
     border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
-    background:#101012;
-    border:none;overflow:visible;
+    background:#101012;border:none;overflow:visible;
     backdrop-filter:none;-webkit-backdrop-filter:none;
     box-shadow:0 18px 44px rgba(0,0,0,.45);
     touch-action:none;-webkit-user-select:none;user-select:none;
-    -webkit-tap-highlight-color:transparent;pointer-events:auto}
-  .lg-thumb{position:absolute;top:6px;left:6px;height:calc(100% - 12px);
-    width:calc((100% - 12px)/3);box-sizing:border-box;border-radius:999px;pointer-events:none;overflow:hidden;
-    background:#000;
-    border:none;
-    box-shadow:none;transform-origin:50% 50%;
-    transition:transform .45s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
-  .lg-dock.held .lg-thumb{width:calc((100% - 12px)/3 + 32px);height:calc(100% - 12px + 32px);top:-10px;transition:transform .38s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
+    -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
+  .secnav:active{cursor:grabbing}
+  .sec-view{position:absolute;inset:0;border-radius:999px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .sec-track{position:absolute;inset:0;display:flex;will-change:transform}
+  .sec-track a{flex:0 0 33.3333%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:rgba(255,255,255,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
+    white-space:nowrap;pointer-events:none;will-change:transform,opacity;
+    text-shadow:0 1px 6px rgba(0,0,0,.5);
+    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  .sec-track a .wicon{width:23px;height:23px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+  .sec-lens{position:absolute;top:6px;bottom:6px;left:calc(33.3333% + 6px);
+    width:calc(33.3333% - 12px);border-radius:999px;background:#000;z-index:2;
+    pointer-events:none;overflow:hidden;
+    transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),
+      top .38s cubic-bezier(.22,1.4,.36,1),left .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
+  .secnav.held .sec-lens{top:-10px;height:calc(100% + 20px);bottom:auto;
+    left:calc(33.3333% - 10px);width:calc(33.3333% + 20px);z-index:3;
     background:rgba(255,255,255,0);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.3)}
-  .lg-dock.held.dragging .lg-thumb{transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1)}
-  /* v136: SVG displacement lens while held (CodePen technique
-     adapted) — thumb rises above icons, lens layer refracts
-     what's behind it; no lens support = v135 blur look */
-  .lg-lens,.lg-spec{position:absolute;inset:0;border-radius:inherit;overflow:hidden;opacity:0;
-    transition:opacity .15s ease;pointer-events:none}
-  .lg-lens{overflow:hidden;background:transparent}
-  .lg-spec{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12)}
-  .lg-dock.held.lens-ok .lg-thumb{z-index:3;background:transparent;
-    backdrop-filter:none;-webkit-backdrop-filter:none;
-    box-shadow:0 14px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12)}
-  .lg-dock.held.lens-ok .lg-lens{opacity:1;
-    backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
-  .lg-dock.held:not(.lens-ok) .lg-spec{opacity:0}
-  .lg-dock.held.lens-ok .lg-spec{opacity:1}
-  .mobile-dock.lg-dock a{position:relative;z-index:1;flex:1 1 0;min-width:0;height:auto;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    border-radius:999px;background:none;border:none;box-shadow:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none;
-    color:rgba(255,255,255,.62);text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5);font-size:.62rem;font-weight:600;
-    letter-spacing:.02em;pointer-events:none;
-    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-  .mobile-dock.lg-dock a.home{width:auto;background:none;color:rgba(255,255,255,.62)}
-  .mobile-dock.lg-dock a.on{color:#fff}
-  .mobile-dock.lg-dock a .wicon{width:23px;height:23px;transition:transform .15s ease;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
-  .mobile-dock.lg-dock a{transition:color .15s ease}
-  .mobile-dock.lg-dock a:active{transform:none}
-  @media (prefers-reduced-motion:reduce){
-    .lg-thumb{transition:none}
-    .mobile-dock.lg-dock a .wicon{transition:none}}
+  .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
+  @media (prefers-reduced-motion:reduce){.sec-lens{transition:none}}
 
   /* v150: liquid glass card matching the black dock —
      pure black page, faint accent ambience, dark glass
@@ -205,51 +192,18 @@
   input{background:rgba(0,0,0,.5);border-color:transparent;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 
-  /* v151: iPhone Camera glass section slider — 3 labels visible,
-     scroll under fixed center lens, snap to nearest */
-  .cam{position:relative;width:min(440px,100%);height:56px;border-radius:999px;
-    background:#101012;box-shadow:0 14px 34px rgba(0,0,0,.45);
-    touch-action:none;-webkit-user-select:none;user-select:none;
-    -webkit-tap-highlight-color:transparent;cursor:grab;flex:none}
-  .cam:active{cursor:grabbing}
-  .cam-view{position:absolute;inset:0;border-radius:999px;overflow:hidden;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-  .cam-track{position:absolute;inset:0;display:flex;will-change:transform}
-  .cam-track a{flex:0 0 33.3333%;display:flex;align-items:center;justify-content:center;
-    color:rgba(255,255,255,.55);text-decoration:none;font-size:.98rem;font-weight:500;
-    white-space:nowrap;pointer-events:none;will-change:transform,opacity}
-  .cam-lens{position:absolute;top:5px;bottom:5px;left:calc(33.3333% + 5px);
-    width:calc(33.3333% - 10px);border-radius:999px;background:#000;z-index:2;
-    pointer-events:none;overflow:hidden;
-    transition:width .34s cubic-bezier(.22,1.4,.36,1),height .34s cubic-bezier(.22,1.4,.36,1),
-      top .34s cubic-bezier(.22,1.4,.36,1),left .34s cubic-bezier(.22,1.4,.36,1),background .2s ease}
-  .cam.held .cam-lens{top:-7px;height:calc(100% + 14px);bottom:auto;
-    left:calc(33.3333% - 7px);width:calc(33.3333% + 14px);
-    background:rgba(255,255,255,0);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.3)}
-  .cam-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
-  .cam.held.lens-ok .cam-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
   .logout-btn{background:none;border:0;box-shadow:none;color:var(--faint);font:inherit;
     font-size:.88rem;cursor:pointer;padding:6px 2px;flex:none}
   .logout-btn:hover{background:none;color:#fff}
   @media (max-width:620px){
-    .cam{order:3;width:100%;height:58px}
     .logout-btn{margin-left:auto}
   }
-  @media (prefers-reduced-motion:reduce){.cam-lens{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span>{{ title }}</span><span class="when">{{ home.today_label }}</span></div>
-    <nav class="cam" aria-label="Sections" data-active="{{ {'water':1,'books':2,'body':4,'food':5,'mood':6}.get(kind,0) }}">
-      <div class="cam-view"><div class="cam-track">
-        <a href="/">home</a><a href="/water">water</a><a href="/books">books</a><a href="/journal">journal</a><a href="/body">workout</a><a href="/food">food</a><a href="/mood">mood</a>
-      </div></div>
-      <div class="cam-lens" aria-hidden="true"><div class="cam-lens-layer"></div></div>
-    </nav>
     {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button class="logout-btn" type="submit">log out</button></form>{% endif %}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   </header>
 
@@ -330,80 +284,29 @@
   document.getElementById("save-mood-note")?.addEventListener("click", () =>
     post("/api/home/mood", {score: {{ home.mood.score or 3 }}, note: val("f-note")}));
 </script>
-  <nav class="mobile-dock lg-dock" aria-label="Main" data-active="{{ 2 if kind=='mood' else 0 }}"><div class="lg-thumb" aria-hidden="true"><div class="lg-lens"></div><div class="lg-spec"></div></div><a class="{% if kind!='mood' %}on{% endif %}" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg><span>Home</span></a><a href="/journal" aria-label="journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span>journal</span></a><a class="{% if kind=='mood' %}on{% endif %}" href="/mood" aria-label="mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.6h.01M15 9.6h.01"/></svg><span>mood</span></a></nav>
+  <nav class="mobile-dock secnav" aria-label="Sections" data-active="{{ {'water':1,'books':2,'body':4,'food':5,'mood':6}.get(kind,0) }}"><div class="sec-view"><div class="sec-track"><a href="/" aria-label="home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg><span>home</span></a><a href="/water" aria-label="water"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.4 6 10.4a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/></svg><span>water</span></a><a href="/books" aria-label="books"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5V4.5"/><path d="M19 18v3H6.5A1.5 1.5 0 0 1 5 19.5"/></svg><span>books</span></a><a href="/journal" aria-label="journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span>journal</span></a><a href="/body" aria-label="workout"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span>workout</span></a><a href="/food" aria-label="food"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c.8-2 2.6-3.2 4.8-3-.2 2.2-1.6 3.8-3.8 4"/><path d="M12 8c-1.4-1.2-3.4-1.5-5-.4C4.8 9.1 5 13 6.6 16.4c1.2 2.6 2.7 4.1 4.2 4.1.8 0 1.2-.3 1.2-.3s.4.3 1.2.3c1.5 0 3-1.5 4.2-4.1C19 13 19.2 9.1 17 7.6c-1.6-1.1-3.6-.8-5 .4z"/></svg><span>food</span></a><a href="/mood" aria-label="mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.6h.01M15 9.6h.01"/></svg><span>mood</span></a></div></div><div class="sec-lens" aria-hidden="true"><div class="sec-lens-layer"></div></div></nav>
 
 <script>
-/* v135 liquid glass dock: tap navigates; press-hold + drag scrubs
-   the glass thumb, release snaps to nearest tab and navigates */
+/* v165 bottom section slider: drag/wheel scrolls sections under
+   fixed center lens; release snaps to nearest and navigates.
+   Tap a side section to jump. Haptic tick per crossing/snap
+   (Android/Chrome; iOS Safari blocks web vibration). */
 (function(){
-  var dock=document.querySelector(".lg-dock"); if(!dock) return;
-  var thumb=dock.querySelector(".lg-thumb"), links=[].slice.call(dock.querySelectorAll("a"));
-  var active=parseInt(dock.dataset.active||"0",10), seg=0;
-  if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","blur(1px)")&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))dock.classList.add("lens-ok");
-  function place(i,scale){seg=(dock.clientWidth-12)/3;
-    thumb.style.transform="translateX("+(i*seg-(scale?16:0))+"px)";}
-  function mark(i){links.forEach(function(a,j){a.classList.toggle("on",j===i);});}
-  function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
-  function fxClear(){links.forEach(function(a){a.style.transform="";a.style.opacity="";a.querySelector(".wicon").style.transform="";});}
-  place(active); mark(active);
-  addEventListener("resize",function(){place(active);});
-  var down=null;
-  dock.addEventListener("pointerdown",function(e){
-    dock.setPointerCapture(e.pointerId);
-    down={x:e.clientX,t:Date.now(),drag:false,
-      hold:setTimeout(function(){if(down){dock.classList.add("held");place(cur(),1);}},160)};
-  });
-  function cur(){var r=dock.getBoundingClientRect();
-    return Math.max(0,Math.min(2,Math.floor((down.x-r.left)/ (r.width/3))));}
-  dock.addEventListener("pointermove",function(e){
-    if(!down) return;
-    if(!down.drag && Math.abs(e.clientX-down.x)<7) return;
-    down.drag=true; clearTimeout(down.hold); dock.classList.add("held","dragging");
-    var r=dock.getBoundingClientRect(); seg=(dock.clientWidth-12)/3;
-    var x=Math.max(0,Math.min(2*seg,e.clientX-r.left-6-seg/2));
-    thumb.style.transform="translateX("+(x-16)+"px)";
-    var near=Math.round(x/seg); if(down.near!=null&&near!==down.near)tick(); mark(near);
-    down.near=near;
-  });
-  function up(e){
-    if(!down) return; clearTimeout(down.hold);
-    var wasDrag=down.drag, near=(down.near!=null?down.near:cur());
-    down=null; dock.classList.remove("held","dragging");
-    fxClear();
-    if(wasDrag){tick(); place(near); mark(near);
-      if(near!==active) setTimeout(function(){location.href=links[near].href;},180);
-    } else { /* tap: navigate instantly to tapped tab */
-      var r=dock.getBoundingClientRect();
-      var i=Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/(r.width/3))));
-      place(i); mark(i);
-      if(i!==active) location.href=links[i].href;
-    }
-  }
-  dock.addEventListener("pointerup",up);
-  dock.addEventListener("pointercancel",function(){if(down)clearTimeout(down.hold);
-    down=null;dock.classList.remove("held","dragging");fxClear();place(active);mark(active);});
-})();
-</script>
-
-<script>
-/* v151 camera section slider: drag/wheel scrolls labels under
-   fixed center lens; release snaps to nearest and navigates */
-(function(){
-  var cam=document.querySelector(".cam"); if(!cam) return;
-  var track=cam.querySelector(".cam-track"),
+  var nav=document.querySelector(".secnav"); if(!nav) return;
+  var track=nav.querySelector(".sec-track"),
       links=[].slice.call(track.querySelectorAll("a")),
-      active=parseInt(cam.dataset.active||"0",10), N=links.length, pos=active;
-  if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))cam.classList.add("lens-ok");
+      active=parseInt(nav.dataset.active||"0",10), N=links.length, pos=active;
+  if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))nav.classList.add("lens-ok");
   function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
   function render(){
-    var slot=cam.clientWidth/3;
+    var slot=nav.clientWidth/3;
     track.style.transform="translateX("+((1-pos)*slot)+"px)";
     links.forEach(function(a,i){
       var d=Math.abs(i-pos), t=Math.max(0,1-d);
-      a.style.transform="scale("+(0.94+0.24*t*t)+")";
+      a.style.transform="scale("+(0.92+0.26*t*t)+")";
       a.style.opacity=(0.38+0.62*t).toFixed(3);
       a.style.color=t>0.6?"#fff":"rgba(255,255,255,.55)";
-      a.style.fontWeight=t>0.6?"600":"500";
+      if(i===active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
     });
   }
   var anim=null;
@@ -421,16 +324,16 @@
   }
   render(); addEventListener("resize",render);
   var down=null;
-  cam.addEventListener("pointerdown",function(e){
-    cam.setPointerCapture(e.pointerId); cancelAnimationFrame(anim);
+  nav.addEventListener("pointerdown",function(e){
+    nav.setPointerCapture(e.pointerId); cancelAnimationFrame(anim);
     down={x:e.clientX,pos:pos,near:Math.round(pos),moved:false};
-    cam.classList.add("held");
+    nav.classList.add("held");
   });
-  cam.addEventListener("pointermove",function(e){
+  nav.addEventListener("pointermove",function(e){
     if(!down) return;
     var dx=e.clientX-down.x;
     if(Math.abs(dx)>4) down.moved=true;
-    var slot=cam.clientWidth/3, raw=down.pos-dx/slot;
+    var slot=nav.clientWidth/3, raw=down.pos-dx/slot;
     pos=raw<0?raw*0.35:(raw>N-1?(N-1)+(raw-(N-1))*0.35:raw);
     render();
     var near=Math.max(0,Math.min(N-1,Math.round(pos)));
@@ -438,33 +341,34 @@
   });
   function up(e){
     if(!down) return;
-    var wasMoved=down.moved; down=null; cam.classList.remove("held");
+    var wasMoved=down.moved; down=null; nav.classList.remove("held");
     if(wasMoved){tick();snapTo(pos,true);}
     else{
-      var r=cam.getBoundingClientRect(), slot=r.width/3;
+      var r=nav.getBoundingClientRect(), slot=r.width/3;
       var idx=Math.round(pos+(e.clientX-r.left-r.width/2)/slot);
       idx=Math.max(0,Math.min(N-1,idx));
       if(idx!==active){tick();snapTo(idx,true);}
     }
   }
-  cam.addEventListener("pointerup",up);
-  cam.addEventListener("pointercancel",function(){down=null;cam.classList.remove("held");snapTo(active,false);});
+  nav.addEventListener("pointerup",up);
+  nav.addEventListener("pointercancel",function(){down=null;nav.classList.remove("held");snapTo(active,false);});
   var wheelTimer=null;
-  cam.addEventListener("wheel",function(e){
-    e.preventDefault(); cancelAnimationFrame(anim); cam.classList.add("held");
-    var slot=cam.clientWidth/3, raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
+  nav.addEventListener("wheel",function(e){
+    e.preventDefault(); cancelAnimationFrame(anim); nav.classList.add("held");
+    var slot=nav.clientWidth/3, raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
     var before=Math.round(pos);
     pos=Math.max(-0.35,Math.min(N-1+0.35,raw)); render();
     if(Math.round(pos)!==before) tick();
     clearTimeout(wheelTimer);
-    wheelTimer=setTimeout(function(){cam.classList.remove("held");tick();snapTo(pos,true);},160);
+    wheelTimer=setTimeout(function(){nav.classList.remove("held");tick();snapTo(pos,true);},160);
   },{passive:false});
-  cam.tabIndex=0;
-  cam.addEventListener("keydown",function(e){
+  nav.tabIndex=0;
+  nav.addEventListener("keydown",function(e){
     if(e.key==="ArrowRight"){tick();snapTo(Math.round(pos)+1,true);}
     if(e.key==="ArrowLeft"){tick();snapTo(Math.round(pos)-1,true);}
   });
 })();
 </script>
+
 </body>
 </html>
