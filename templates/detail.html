@@ -201,6 +201,40 @@
   @media (max-width:620px){
     .logout-btn{margin-left:auto}
   }
+
+  /* v181: iOS radius spec (size unchanged) */
+  :root{--radius:22px}
+  .card{border-radius:22px;box-sizing:border-box;
+    border:1px solid rgba(255,255,255,.2);
+    backdrop-filter:blur(18px) saturate(1.5);
+    -webkit-backdrop-filter:blur(18px) saturate(1.5)}
+  .card input{border-radius:12px}
+  @supports (corner-shape:squircle){.card{corner-shape:squircle}}
+
+  /* v181: iOS radius spec — outer 22px, pill concentric
+     (22 - 6px inset = 16px), squircle where supported. */
+  .mobile-dock.secnav{--sec-radius:22px;--sec-pill-radius:16px;border-radius:22px}
+  .sec-bg{border-radius:calc(22px/.73) / 22px}
+  .secnav.held .sec-bg{border-radius:22px}
+  .sec-view{border-radius:22px;clip-path:inset(0 13.5% 0 13.5% round 22px)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 22px)}
+  .sec-track a{border-radius:16px}
+  .sec-lens{border-radius:16px}
+  .secnav.held .sec-lens{border-radius:calc(16px/1.32) / calc(16px/1.077)}
+  @media (max-width:1020px){.mobile-dock.secnav{--sec-radius:22px}}
+  @media (max-width:620px){.mobile-dock.secnav{--sec-radius:22px}}
+  @supports (corner-shape:squircle){
+    .mobile-dock.secnav,.sec-bg,.sec-view,.sec-lens{corner-shape:squircle}
+  }
+
+  /* v181 everything curves */
+  .card{border-radius:22px}
+  input,select,textarea{border-radius:8px}
+  button,.pills,.pills a{border-radius:999px}
+  .home-link{border-radius:12px}
+  @supports (corner-shape:squircle){
+    .card,input,select,textarea,.home-link{corner-shape:squircle}
+  }
 </style>
 </head>
 <body>
