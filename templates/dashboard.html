@@ -2189,6 +2189,38 @@
      don't jitter width while they climb */
   .hero,.bigstat b,.mstat b,.wstats b,.water-pct,.water-amount,
   .oval-min,.mwords{font-variant-numeric:tabular-nums}
+  /* v127: journal 2x1 on phone was half void — preview title/
+     excerpt were hidden at this size, leaving hero/label/sub/
+     CTA in the left half. Two columns now: hero stack left,
+     latest-entry preview (title, 3-line excerpt, CTA) right
+     behind a hairline, both spanning the full inner height.
+     Books tall: progress bar was stuck to "start reading"
+     (margin-top:-6 ate the row gap, bar overlapped the text
+     by 1px with 9px to the quote). Bar now sits centered
+     between the percentage text and the quote: equal gaps. */
+  @media (max-width:620px){
+    .grid .w-journal[data-size="2x1"] .journal-head{position:relative;
+      flex:1;min-height:0;width:100%;display:flex;flex-direction:column;
+      justify-content:space-between}
+    .grid .w-journal[data-size="2x1"] .label,
+    .grid .w-journal[data-size="2x1"] .journal-head .sub{margin-top:0!important}
+    .grid .w-journal[data-size="2x1"] .hero,
+    .grid .w-journal[data-size="2x1"] .label,
+    .grid .w-journal[data-size="2x1"] .journal-head .sub{max-width:46%}
+    .grid .w-journal[data-size="2x1"] .journal-preview{position:absolute;
+      right:0;top:0;bottom:0;width:50%;max-width:none;margin-top:0;
+      display:flex;flex-direction:column;justify-content:space-between;
+      border-left:1px solid rgba(255,255,255,.09);padding-left:14px}
+    .grid .w-journal[data-size="2x1"] .jp-title{display:block;
+      white-space:normal;line-height:1.3;font-size:.9rem}
+    .grid .w-journal[data-size="2x1"] .jp-excerpt{display:-webkit-box;
+      -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+      font-size:.88rem;line-height:1.4;margin-top:0}
+    .grid .w-journal[data-size="2x1"] .jp-cta{align-self:flex-start;
+      margin-top:0}
+    .grid .w-books[data-size="1x2"] .bar{margin-top:1px}
+    .grid .w-books[data-size="1x2"] .books-quote{margin-top:-3px}
+  }
 </style>
 </head>
 <body>
