@@ -2524,7 +2524,7 @@
   body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
   .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
     transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*3);height:64px;padding:0;box-sizing:border-box;
+    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*3);height:80px;padding:0;box-sizing:border-box; /* v173 idle height = held height */
     border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
     background:transparent;border:none;overflow:visible;
     touch-action:none;-webkit-user-select:none;user-select:none;
@@ -2551,7 +2551,7 @@
     pointer-events:none;overflow:hidden;
     transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
   /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.55);background:rgba(255,255,255,.07);box-shadow:none;border:none}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:rgba(255,255,255,.07);box-shadow:none;border:none}
   .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
   .secnav.held.lens-ok .sec-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
   @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
