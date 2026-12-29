@@ -2854,6 +2854,25 @@
     .card[data-size="2x1"].w-workout .workout-more{display:block!important}
     .card.w-water .week .pill{max-height:none}
   }
+  /* v139: activity 30-day dots — label attached above a compact
+     centered grid (fixed dot size + gap, never stretched edge
+     to edge), today ringed. Overrides earlier stretch/hide rules. */
+  .w-activity .monthblock{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px}
+  .w-activity .month-label{display:block!important;margin:0;text-align:center}
+  .w-activity .month-label .today-key{color:var(--accent);white-space:nowrap}
+  .w-activity .monthdots{display:grid;grid-template-columns:repeat(15,12px);
+    gap:10px;margin:0;justify-content:center;width:fit-content;max-width:100%}
+  .w-activity .monthdots i{width:12px;height:12px;justify-self:center}
+  .w-activity .monthdots i.today{box-shadow:0 0 0 2px var(--card,#1c1c1e),0 0 0 4px var(--accent)}
+  @media (min-width:621px){
+    .card[data-size="1x2"].w-activity .monthdots{grid-template-columns:repeat(10,12px);gap:9px}
+    .card[data-size="2x2"].w-activity .monthdots{gap:11px}
+  }
+  @media (max-width:620px){
+    .grid .w-activity .monthdots{grid-template-columns:repeat(15,9px);gap:7px}
+    .grid .w-activity .monthdots i{width:9px;height:9px}
+    .grid .w-activity[data-size="1x2"] .monthblock{display:none!important}
+  }
 </style>
 </head>
 <body>
@@ -3093,8 +3112,10 @@
         </div>
       </div>
       <div class="more-tall activity-more">
-        <div class="monthdots" aria-label="Active days, last 30 days">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}"></i>{% endfor %}</div>
-        <p class="sub" style="margin-top:10px">active days · last 30 days</p>
+        <div class="monthblock">
+          <p class="sub month-label">active days · last 30 days <span class="today-key">○ today</span></p>
+          <div class="monthdots" aria-label="Active days, last 30 days, today is the ringed dot">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}{{ ' today' if loop.last }}"{{ ' title="today"' if loop.last }}></i>{% endfor %}</div>
+        </div>
         <div class="more-stats cols2">
           <div class="mstat"><b>{{ home.body.month_active_days }}</b><span>active days this month</span></div>
           <div class="mstat"><b>{{ home.body.week_total }} min</b><span>active, last 7 days</span></div>
