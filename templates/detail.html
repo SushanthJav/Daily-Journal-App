@@ -141,22 +141,22 @@
     border:none;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12),0 4px 14px rgba(0,0,0,.18);
     backdrop-filter:blur(3px) saturate(1.2);
-    -webkit-backdrop-filter:blur(3px) saturate(1.2);
-    transition:transform .45s cubic-bezier(.22,1.4,.36,1),background .2s ease}
-  .lg-dock.held .lg-thumb{transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
+    -webkit-backdrop-filter:blur(3px) saturate(1.2);transform-origin:50% 50%;
+    transition:transform .45s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease}
+  .lg-dock.held .lg-thumb{width:calc((100% - 12px)/3*1.4);height:calc((100% - 12px)*1.42);top:calc(50% - (100% - 12px)*.71);transition:transform .38s cubic-bezier(.22,1.4,.36,1),width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;z-index:3;
     background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.06) 55%,rgba(255,255,255,.08));
     backdrop-filter:blur(14px) saturate(1.4);
     -webkit-backdrop-filter:blur(14px) saturate(1.4);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.14),0 14px 32px rgba(0,0,0,.3)}
-  .lg-dock.held.dragging .lg-thumb{transition:none}
+  .lg-dock.held.dragging .lg-thumb{transition:width .38s cubic-bezier(.22,1.4,.36,1),height .38s cubic-bezier(.22,1.4,.36,1),top .38s cubic-bezier(.22,1.4,.36,1)}
   /* v136: SVG displacement lens while held (CodePen technique
      adapted) — thumb rises above icons, lens layer refracts
      what's behind it; no lens support = v135 blur look */
   .lg-lens,.lg-spec{position:absolute;inset:0;border-radius:999px;opacity:0;
     transition:opacity .15s ease;pointer-events:none}
   .lg-lens{overflow:hidden;background:transparent}
-  .lg-spec{box-shadow:inset 1px 1px 0 rgba(255,255,255,.55),
-    inset 0 0 18px rgba(255,255,255,.14),inset -1px -1px 0 rgba(255,255,255,.1)}
+  .lg-spec{box-shadow:inset 1px 0 0 rgba(255,255,255,.35),inset -1px 0 0 rgba(255,255,255,.35),
+    inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.18),inset 0 0 18px rgba(255,255,255,.14)}
   .lg-dock.held.lens-ok .lg-thumb{z-index:3;background:transparent;
     backdrop-filter:none;-webkit-backdrop-filter:none;
     box-shadow:0 14px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.12)}
@@ -174,6 +174,8 @@
   .mobile-dock.lg-dock a.home{width:auto;background:none;color:rgba(255,255,255,.62)}
   .mobile-dock.lg-dock a.on{color:#fff}
   .mobile-dock.lg-dock a .wicon{width:23px;height:23px;transition:transform .15s ease;filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+  .mobile-dock.lg-dock a{transition:transform .18s ease,opacity .18s ease,color .15s ease}
+  .lg-dock.dragging a{transition:transform .07s linear,opacity .07s linear,color .15s ease}
   .mobile-dock.lg-dock a:active{transform:none}
   @media (prefers-reduced-motion:reduce){
     .lg-thumb{transition:none}
@@ -193,7 +195,7 @@
       <a class="{{ 'on' if kind=='food' }}" href="/food">food</a>
       <a class="{{ 'on' if kind=='mood' }}" href="/mood">mood</a>
       {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button type="submit" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">log out</button></form>{% endif %}
-    </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="30" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+    </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   </header>
 
   <main class="card t-{{ kind }}">
@@ -284,15 +286,19 @@
   var active=parseInt(dock.dataset.active||"0",10), seg=0;
   if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","blur(1px)")&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))dock.classList.add("lens-ok");
   function place(i,scale){seg=(dock.clientWidth-12)/3;
-    thumb.style.transform="translateX("+(i*seg)+"px) scale("+(scale?"1.4,1.42":"1")+")";}
+    thumb.style.transform="translateX("+((i-(scale?.2:0))*seg)+"px)";}
   function mark(i){links.forEach(function(a,j){a.classList.toggle("on",j===i);});}
+  function fx(x){var c=6+x+seg/2;links.forEach(function(a,j){var d=c-(6+seg*(j+.5)),p=Math.max(0,1-Math.abs(d)/seg);
+    a.style.transform="translateX("+Math.max(-14,Math.min(14,d*.16))+"px) scale("+(1+.22*p)+")";a.style.opacity=(.55+.45*p);});}
+  function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+  function fxClear(){links.forEach(function(a){a.style.transform="";a.style.opacity="";a.querySelector(".wicon").style.transform="";});}
   place(active); mark(active);
   addEventListener("resize",function(){place(active);});
   var down=null;
   dock.addEventListener("pointerdown",function(e){
     dock.setPointerCapture(e.pointerId);
     down={x:e.clientX,t:Date.now(),drag:false,
-      hold:setTimeout(function(){if(down){dock.classList.add("held");place(cur(),1);}},160)};
+      hold:setTimeout(function(){if(down){dock.classList.add("held");place(cur(),1);fx(cur()*seg);}},160)};
   });
   function cur(){var r=dock.getBoundingClientRect();
     return Math.max(0,Math.min(2,Math.floor((down.x-r.left)/ (r.width/3))));}
@@ -302,18 +308,16 @@
     down.drag=true; clearTimeout(down.hold); dock.classList.add("held","dragging");
     var r=dock.getBoundingClientRect(); seg=(dock.clientWidth-12)/3;
     var x=Math.max(0,Math.min(2*seg,e.clientX-r.left-6-seg/2));
-    thumb.style.transform="translateX("+x+"px) scale(1.4,1.42)";
-    var near=Math.round(x/seg); mark(near);
-    links.forEach(function(a,j){var p=1-Math.min(1,Math.abs(j-near));
-      a.querySelector(".wicon").style.transform="scale("+(1+.18*p)+")";});
+    thumb.style.transform="translateX("+(x-seg*.2)+"px)";
+    var near=Math.round(x/seg); if(down.near!=null&&near!==down.near)tick(); mark(near); fx(x);
     down.near=near;
   });
   function up(e){
     if(!down) return; clearTimeout(down.hold);
     var wasDrag=down.drag, near=(down.near!=null?down.near:cur());
     down=null; dock.classList.remove("held","dragging");
-    links.forEach(function(a){a.querySelector(".wicon").style.transform="";});
-    if(wasDrag){place(near); mark(near);
+    fxClear();
+    if(wasDrag){tick(); place(near); mark(near);
       if(near!==active) setTimeout(function(){location.href=links[near].href;},180);
     } else { /* tap: navigate instantly to tapped tab */
       var r=dock.getBoundingClientRect();
@@ -324,7 +328,7 @@
   }
   dock.addEventListener("pointerup",up);
   dock.addEventListener("pointercancel",function(){if(down)clearTimeout(down.hold);
-    down=null;dock.classList.remove("held","dragging");place(active);mark(active);});
+    down=null;dock.classList.remove("held","dragging");fxClear();place(active);mark(active);});
 })();
 </script>
 </body>
