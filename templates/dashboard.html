@@ -3088,6 +3088,20 @@
     .grid .w-books[data-size="1x2"] .preview{flex:0 0 auto;height:84px;
       align-items:center}
   }
+  /* v191: water "goal 2.5L" line deleted at every size
+     (redundant with "1.8L of 2.5L"). Remaining blocks
+     redistribute: space-between column, week pills flex
+     taller on tall faces; 2x2 mobile keeps amount/stats
+     cluster top + ring middle + buttons bottom. */
+  .grid .w-water .water-right{justify-content:space-between}
+  @media (max-width:620px){
+    /* 1x2: pills flex taller into the freed line, with a real
+       gap under the amount (was 0 — pills touched the text) */
+    .grid .w-water[data-size="1x2"] .water-right{gap:12px}
+    .grid .w-water[data-size="2x2"] .water-right{
+      justify-content:flex-start;gap:14px}
+    .grid .w-water[data-size="2x2"] .water-btns{margin-top:auto!important}
+  }
 </style>
 </head>
 <body>
@@ -3159,7 +3173,6 @@
       <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
       <div class="water-right">
         <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of 2.5L</div>
-        <div class="sub" id="water-sub">{% if home.water.ml == 0 %}nothing yet · {% endif %}goal 2.5L</div>
         <div class="week" aria-label="Water this week">
           {% for d in home.water.week %}
           <div class="col {{ 'today' if d.today }}"><div class="pill"><i {% if d.today %}id="water-today-fill" {% endif %}style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
@@ -3459,7 +3472,6 @@
   async function water(delta) {
     waterAnimToken++;  // cancel any load count-up still running
     const out = await postJSON("/api/home/water", {delta_ml: delta});
-    $("water-sub").textContent = (out.ml === 0 ? "nothing yet · " : "") + "goal 2.5L";
     const card = $("water");
     card.classList.remove("sloshing"); void card.offsetWidth;  // restart slosh
     card.classList.add("sloshing");
