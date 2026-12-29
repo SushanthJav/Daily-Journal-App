@@ -592,9 +592,23 @@
     #sidebar-toggle{display:none!important}
     .book{width:100%;perspective:1600px}
     .page.right,.spine{display:none!important}
-    .page.left{height:calc(var(--vvh,100dvh) - 325px);min-height:320px;flex:none;
-      border-radius:24px!important;padding:20px 22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.55)!important;
-      transform-origin:left center;backface-visibility:hidden}
+    .page.left{height:calc(var(--vvh,100dvh) - 255px);min-height:320px;flex:none;position:relative;
+      padding:20px 26px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 24px 60px rgba(0,0,0,.55)!important;
+      backface-visibility:hidden;transition:border-radius .36s ease}
+    /* v153 book side: odd page = left side of open book (spine
+       shadow/curve on right edge), even = right side (spine left).
+       Turning pans the camera across the spread. */
+    .page.left.side-left{border-radius:24px 6px 6px 24px!important;transform-origin:right center}
+    .page.left.side-right{border-radius:6px 24px 24px 6px!important;transform-origin:left center}
+    .page.left::after{content:"";position:absolute;top:0;bottom:0;width:64px;pointer-events:none;z-index:2}
+    .page.left.side-left::after{right:0;border-radius:0 6px 6px 0;
+      background:linear-gradient(to right,transparent,rgba(0,0,0,.55) 62%,rgba(0,0,0,.92));
+      box-shadow:inset -22px 0 30px -14px rgba(0,0,0,.95),inset -1px 0 0 rgba(255,217,160,.18)}
+    .page.left.side-right::after{left:0;border-radius:6px 0 0 6px;
+      background:linear-gradient(to left,transparent,rgba(0,0,0,.55) 62%,rgba(0,0,0,.92));
+      box-shadow:inset 22px 0 30px -14px rgba(0,0,0,.95),inset 1px 0 0 rgba(255,217,160,.18)}
+    .page.left.side-left textarea,.page.left.side-left .page-head,.page.left.side-left #cont-marker{margin-right:14px}
+    .page.left.side-right textarea,.page.left.side-right .page-head,.page.left.side-right #cont-marker{margin-left:14px}
     .page textarea{font-size:19px;line-height:26px;touch-action:pan-y}
     .page-head{height:auto;margin-bottom:14px}
     #title-input,#title-text{font-size:22px;height:26px;line-height:26px}
@@ -602,15 +616,15 @@
     #cont-marker{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;
       color:rgba(255,217,160,.75);margin-bottom:10px}
     #cont-marker[hidden]{display:none}
-    .controls{width:100%;gap:.6rem;margin-top:.7rem}
+    .controls{display:none!important} /* v153 swipe only, no date line */
     .controls button{height:46px;min-height:46px;white-space:nowrap;font-size:.92rem;padding:.5rem .65rem}
     #page-label{font-size:1rem;min-width:0}
     .done-btn{width:100%;height:54px;min-height:54px;flex:none;font-size:1.25rem;margin-top:0}
     /* page-flip: sheet swings around its left edge */
     .book.m-flip-fwd .page.left{animation:mflip-fwd .36s ease-in-out}
     .book.m-flip-back .page.left{animation:mflip-back .36s ease-in-out}
-    @keyframes mflip-fwd{0%{transform:rotateY(0)}45%{transform:rotateY(-72deg);opacity:.55}55%{transform:rotateY(72deg);opacity:.55}100%{transform:rotateY(0);opacity:1}}
-    @keyframes mflip-back{0%{transform:rotateY(0)}45%{transform:rotateY(72deg);opacity:.55}55%{transform:rotateY(-72deg);opacity:.55}100%{transform:rotateY(0);opacity:1}}
+    @keyframes mflip-fwd{0%{transform:translateX(-14px) rotateY(0)}45%{transform:translateX(10px) rotateY(-72deg);opacity:.55}55%{transform:translateX(-10px) rotateY(72deg);opacity:.55}100%{transform:translateX(0) rotateY(0);opacity:1}}
+    @keyframes mflip-back{0%{transform:translateX(14px) rotateY(0)}45%{transform:translateX(-10px) rotateY(72deg);opacity:.55}55%{transform:translateX(10px) rotateY(-72deg);opacity:.55}100%{transform:translateX(0) rotateY(0);opacity:1}}
   }
 </style>
   <script>
@@ -1224,6 +1238,8 @@
         : canEdit ? (mPage === 0 ? "Start writing..." : "...keep going")
         : (day.temp ? "No entry for this day yet." : "");
       renderHead();
+      pageLeftEl.classList.toggle("side-left", mPage % 2 === 0);
+      pageLeftEl.classList.toggle("side-right", mPage % 2 === 1);
       const marker = document.getElementById("cont-marker");
       marker.hidden = mPage === 0;
       marker.textContent = "continued \u00b7 page " + (mPage + 1);
