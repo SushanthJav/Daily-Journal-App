@@ -2924,6 +2924,83 @@
   body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   .edit-tip{display:none}
   body:has(.grid.editing){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  /* v189: uncram audit — info that only fits by squeezing is
+     hidden at that size and returns at bigger sizes where it
+     has room. Screenshot matrix: every widget x every size,
+     mobile + desktop. */
+  @media (max-width:620px){
+    /* books 1x2: quote squeezed under the bar (named example);
+       stats stay, quote returns at 2x1/2x2 */
+    .grid .w-books[data-size="1x2"] .qtext,
+    .grid .w-books[data-size="1x2"] .books-quote .by{display:none!important}
+    /* books 1x1: pill second line truncates */
+    .grid .w-books[data-size="1x1"] #reading-today-label{display:none!important}
+    /* journal 1x2: month graph + ticks crammed under stats */
+    .grid .w-journal[data-size="1x2"] .months{display:none!important}
+    /* workout 1x2: tiny per-day minutes + duplicate stat row */
+    .grid .w-workout[data-size="1x2"] .oval-min,
+    .grid .w-workout[data-size="1x2"] .workout-more{display:none!important}
+    /* activity 1x2/2x2: bottom stat grid repeats the rows above */
+    .grid .w-activity[data-size="1x2"] .activity-more .more-stats,
+    .grid .w-activity[data-size="2x2"] .activity-more .more-stats{display:none!important}
+    /* food 1x1: macro lines crammed under goal bar;
+       food 2x2: stat labels wrap into each other */
+    .grid .w-food[data-size="1x1"] .macro,
+    .grid .w-food[data-size="2x2"] .food-more .more-stats{display:none!important}
+    /* mood 1x2: week words squeezed under dots */
+    .grid .w-mood[data-size="1x2"] .mood-word{display:none!important}
+  }
+  @media (min-width:621px){
+    /* water 1-wide: week pills overlap ring/buttons;
+       water 2x2: 14-day bars crammed with stats + ring
+       (returns at 3x2) */
+    .grid .w-water[data-size^="1x"] .week,
+    .grid .w-water[data-size="2x2"] .last14{display:none!important}
+    /* books 2x1: stat row truncates under quote;
+       books 2x2: same row truncates, shelf stays */
+    .grid .w-books[data-size="2x1"] .books-more,
+    .grid .w-books[data-size="2x2"] .books-more .more-stats{display:none!important}
+    /* journal 1x1: orphan month bar, no labels fit;
+       journal 3x1: stat row overlaps the graph line */
+    .grid .w-journal[data-size="1x1"] .months,
+    .grid .w-journal[data-size="3x1"] .journal-more{display:none!important}
+    /* workout 2x1: 4-stat row + log squeezed under ovals */
+    .grid .w-workout[data-size="2x1"] .workout-more{display:none!important}
+    /* activity: in-widget dock is redundant quick links;
+       1x1 bottom stat trio labels cram */
+    .grid .w-activity .dock,
+    .grid .w-activity[data-size="1x1"] .wstats{display:none!important}
+    /* food 1x1: third macro bar; 1x2: stub week bars;
+       3x1: stat row + bars push add-meal to the edge */
+    .grid .w-food[data-size="1x1"] .macro-fat,
+    .grid .w-food[data-size="1x2"] .minibars,
+    .grid .w-food[data-size="3x1"] .food-more{display:none!important}
+    /* mood 1x1: stat labels wrap; 2x1: note input at edge */
+    .grid .w-mood[data-size="1x1"] .mood-more,
+    .grid .w-mood[data-size="2x1"] .mood-note{display:none!important}
+  }  /* v189b: distribution after uncramming */
+  @media (max-width:620px){
+    .grid .w-journal[data-size="1x2"] .journal-graph{display:none!important}
+    .grid .w-activity[data-size="1x2"] .card-inner,
+    .grid .w-activity[data-size="2x2"] .card-inner,
+    .grid .w-food[data-size="1x1"] .card-inner,
+    .grid .w-food[data-size="2x2"] .card-inner,
+    .grid .w-workout[data-size="1x2"] .card-inner{justify-content:space-between}
+  }
+  @media (min-width:621px){
+    /* water 2x2 stats overlap the ring; return at 3-wide */
+    .grid .w-water[data-size="2x2"] .water-more{display:none!important}
+    /* books quote + attribution stay together */
+    .grid .w-books[data-size="2x1"] .books-quote{justify-content:center;gap:14px}
+    .grid .w-books[data-size="2x2"] .books-quote{justify-content:flex-start}
+    .grid .w-books[data-size="2x2"] .books-more{margin-top:auto}
+    /* food 3x1 has room for fat once stats are gone */
+    .grid .w-food[data-size="3x1"] .macro-fat{display:block!important}
+  }  @media (max-width:620px){
+    .grid .w-activity[data-size="1x2"] .activity-more{display:none!important}
+    .grid .w-workout[data-size="1x2"] details{margin-top:auto}
+    .grid .w-food[data-size="2x2"] details{margin-top:0}
+  }
 </style>
 </head>
 <body>
