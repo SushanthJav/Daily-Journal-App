@@ -204,22 +204,53 @@
   button:hover{background:rgba(0,0,0,.62)}
   input{background:rgba(0,0,0,.5);border-color:transparent;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+
+  /* v151: iPhone Camera glass section slider — 3 labels visible,
+     scroll under fixed center lens, snap to nearest */
+  .cam{position:relative;width:min(440px,100%);height:56px;border-radius:999px;
+    background:#101012;box-shadow:0 14px 34px rgba(0,0,0,.45);
+    touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;cursor:grab;flex:none}
+  .cam:active{cursor:grabbing}
+  .cam-view{position:absolute;inset:0;border-radius:999px;overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .cam-track{position:absolute;inset:0;display:flex;will-change:transform}
+  .cam-track a{flex:0 0 33.3333%;display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.55);text-decoration:none;font-size:.98rem;font-weight:500;
+    white-space:nowrap;pointer-events:none;will-change:transform,opacity}
+  .cam-lens{position:absolute;top:5px;bottom:5px;left:calc(33.3333% + 5px);
+    width:calc(33.3333% - 10px);border-radius:999px;background:#000;z-index:2;
+    pointer-events:none;overflow:hidden;
+    transition:width .34s cubic-bezier(.22,1.4,.36,1),height .34s cubic-bezier(.22,1.4,.36,1),
+      top .34s cubic-bezier(.22,1.4,.36,1),left .34s cubic-bezier(.22,1.4,.36,1),background .2s ease}
+  .cam.held .cam-lens{top:-7px;height:calc(100% + 14px);bottom:auto;
+    left:calc(33.3333% - 7px);width:calc(33.3333% + 14px);
+    background:rgba(255,255,255,0);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 32px rgba(0,0,0,.3)}
+  .cam-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
+  .cam.held.lens-ok .cam-lens-layer{opacity:1;backdrop-filter:url(#lg-lens) blur(.3px) saturate(1.5)}
+  .logout-btn{background:none;border:0;box-shadow:none;color:var(--faint);font:inherit;
+    font-size:.88rem;cursor:pointer;padding:6px 2px;flex:none}
+  .logout-btn:hover{background:none;color:#fff}
+  @media (max-width:620px){
+    .cam{order:3;width:100%;height:58px}
+    .logout-btn{margin-left:auto}
+  }
+  @media (prefers-reduced-motion:reduce){.cam-lens{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span>{{ title }}</span><span class="when">{{ home.today_label }}</span></div>
-    <nav class="pills">
-      <a href="/">home</a>
-      <a class="{{ 'on' if kind=='water' }}" href="/water">water</a>
-      <a class="{{ 'on' if kind=='books' }}" href="/books">books</a>
-      <a href="/journal">journal</a>
-      <a class="{{ 'on' if kind=='body' }}" href="/body">workout</a>
-      <a class="{{ 'on' if kind=='food' }}" href="/food">food</a>
-      <a class="{{ 'on' if kind=='mood' }}" href="/mood">mood</a>
-      {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button type="submit" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0">log out</button></form>{% endif %}
-    </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+    <nav class="cam" aria-label="Sections" data-active="{{ {'water':1,'books':2,'body':4,'food':5,'mood':6}.get(kind,0) }}">
+      <div class="cam-view"><div class="cam-track">
+        <a href="/">home</a><a href="/water">water</a><a href="/books">books</a><a href="/journal">journal</a><a href="/body">workout</a><a href="/food">food</a><a href="/mood">mood</a>
+      </div></div>
+      <div class="cam-lens" aria-hidden="true"><div class="cam-lens-layer"></div></div>
+    </nav>
+    {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button class="logout-btn" type="submit">log out</button></form>{% endif %}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
   </header>
 
   <main class="card t-{{ kind }}">
@@ -351,6 +382,88 @@
   dock.addEventListener("pointerup",up);
   dock.addEventListener("pointercancel",function(){if(down)clearTimeout(down.hold);
     down=null;dock.classList.remove("held","dragging");fxClear();place(active);mark(active);});
+})();
+</script>
+
+<script>
+/* v151 camera section slider: drag/wheel scrolls labels under
+   fixed center lens; release snaps to nearest and navigates */
+(function(){
+  var cam=document.querySelector(".cam"); if(!cam) return;
+  var track=cam.querySelector(".cam-track"),
+      links=[].slice.call(track.querySelectorAll("a")),
+      active=parseInt(cam.dataset.active||"0",10), N=links.length, pos=active;
+  if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))cam.classList.add("lens-ok");
+  function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+  function render(){
+    var slot=cam.clientWidth/3;
+    track.style.transform="translateX("+((1-pos)*slot)+"px)";
+    links.forEach(function(a,i){
+      var d=Math.abs(i-pos), t=Math.max(0,1-d);
+      a.style.transform="scale("+(0.94+0.24*t*t)+")";
+      a.style.opacity=(0.38+0.62*t).toFixed(3);
+      a.style.color=t>0.6?"#fff":"rgba(255,255,255,.55)";
+      a.style.fontWeight=t>0.6?"600":"500";
+    });
+  }
+  var anim=null;
+  function snapTo(target,navigate){
+    target=Math.max(0,Math.min(N-1,Math.round(target)));
+    cancelAnimationFrame(anim);
+    var from=pos,start=performance.now(),dur=340;
+    (function step(now){
+      var k=Math.min(1,(now-start)/dur), e=1-Math.pow(1-k,3);
+      pos=from+(target-from)*e; render();
+      if(k<1) anim=requestAnimationFrame(step);
+      else if(navigate&&target!==active) setTimeout(function(){location.href=links[target].href;},140);
+    })(start);
+    return target;
+  }
+  render(); addEventListener("resize",render);
+  var down=null;
+  cam.addEventListener("pointerdown",function(e){
+    cam.setPointerCapture(e.pointerId); cancelAnimationFrame(anim);
+    down={x:e.clientX,pos:pos,near:Math.round(pos),moved:false};
+    cam.classList.add("held");
+  });
+  cam.addEventListener("pointermove",function(e){
+    if(!down) return;
+    var dx=e.clientX-down.x;
+    if(Math.abs(dx)>4) down.moved=true;
+    var slot=cam.clientWidth/3, raw=down.pos-dx/slot;
+    pos=raw<0?raw*0.35:(raw>N-1?(N-1)+(raw-(N-1))*0.35:raw);
+    render();
+    var near=Math.max(0,Math.min(N-1,Math.round(pos)));
+    if(near!==down.near){down.near=near;tick();}
+  });
+  function up(e){
+    if(!down) return;
+    var wasMoved=down.moved; down=null; cam.classList.remove("held");
+    if(wasMoved){tick();snapTo(pos,true);}
+    else{
+      var r=cam.getBoundingClientRect(), slot=r.width/3;
+      var idx=Math.round(pos+(e.clientX-r.left-r.width/2)/slot);
+      idx=Math.max(0,Math.min(N-1,idx));
+      if(idx!==active){tick();snapTo(idx,true);}
+    }
+  }
+  cam.addEventListener("pointerup",up);
+  cam.addEventListener("pointercancel",function(){down=null;cam.classList.remove("held");snapTo(active,false);});
+  var wheelTimer=null;
+  cam.addEventListener("wheel",function(e){
+    e.preventDefault(); cancelAnimationFrame(anim); cam.classList.add("held");
+    var slot=cam.clientWidth/3, raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
+    var before=Math.round(pos);
+    pos=Math.max(-0.35,Math.min(N-1+0.35,raw)); render();
+    if(Math.round(pos)!==before) tick();
+    clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(function(){cam.classList.remove("held");tick();snapTo(pos,true);},160);
+  },{passive:false});
+  cam.tabIndex=0;
+  cam.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"){tick();snapTo(Math.round(pos)+1,true);}
+    if(e.key==="ArrowLeft"){tick();snapTo(Math.round(pos)-1,true);}
+  });
 })();
 </script>
 </body>
