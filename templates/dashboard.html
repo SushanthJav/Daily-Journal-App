@@ -5017,7 +5017,7 @@
 
 
 <style>
-/* v223 phone slider hybrid: idle untouched = Claude v222 glass
+/* v224 phone slider hybrid (held rainbow weaker): idle untouched = Claude v222 glass
    (bend12 band16 fringe.22 spec.28 arcs, outer blur6/sat1.8/br1.12,
    inner blur1/sat1.15/br1.08); held/dragging = v221 look+behavior
    (bend8 sideways only, no specular outline, outer blur4/sat1.6/
@@ -5065,17 +5065,17 @@
  'vec2 oc=d<0.?n*cur(d)*12.*bend:(D<0.?m*cur(D)*12.*.7*bend:vec2(0.));',
  /* held v221 bend: sideways only, sampled p-o (hence negative) */
  'float y=min(abs(p.y),P.y);float toSide=P.x-P.y+sqrt(max(P.y*P.y-y*y,0.))-abs(p.x);',
- 'float e=clamp(1.-toSide/36.,0.,1.)*a;vec2 ov=vec2(-sign(p.x)*e*16.*bend,0.);',
- 'vec2 o=mix(oc,ov,tt);float fr=mix(.22,.85,tt); /* v223 held rainbow strong */',
+ 'float e=clamp(1.-toSide/20.,0.,1.)*a;vec2 ov=vec2(-sign(p.x)*e*e*10.*bend,0.);',
+ 'vec2 o=mix(oc,ov,tt);float fr=mix(.22,.35,tt); /* v224 held rainbow weaker, edge only */',
  'vec3 c=vec3(lab(p+o*(1.+fr)),lab(p+o),lab(p+o*(1.-fr)));',
  'float sideV=.75*(1.-smoothstep(B.x-28.,B.x-4.,abs(p.x)));',
  'c*=mix(mix(.62*tt*b,1.,a),mix(sideV,1.,a),tt);',
  'vec4 col=vec4(c,max(c.r,max(c.g,c.b)));',
  'float fa=a*.02*tt;col=col+vec4(fa)*(1.-col.a);', /* v221 held pill fill */
  /* v221 held outer-rim bend/fringe overlay */
- 'float orim=smoothstep(-14.,-1.5,D)*(1.-smoothstep(-1.5,.7,D));',
+ 'float orim=smoothstep(-8.,-1.5,D)*(1.-smoothstep(-1.5,.7,D));',
  'vec2 oo=m*orim*8.*.9*bend;',
- 'vec3 och=vec3(lab(p-oo*1.7),lab(p-oo),lab(p-oo*.3));',
+ 'vec3 och=vec3(lab(p-oo*1.35),lab(p-oo),lab(p-oo*.65));',
  'float oa=max(max(och.r,och.g),och.b)*orim*tt;',
  'col=vec4(mix(col.rgb,och,oa),max(col.a,oa));',
  /* Claude idle specular arcs, fade out held (v221: no outline) */
