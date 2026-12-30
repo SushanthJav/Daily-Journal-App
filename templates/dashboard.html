@@ -3134,6 +3134,30 @@
       backdrop-filter:url(#lg-chroma) blur(.4px) brightness(1.03)}
     .secnav.held.lens-ok .sec-lens{background:rgba(255,255,255,.03)}
   }
+
+  /* v194: desktop wide books/journal (his screenshots).
+     Books 2x1: v190 space-between split quote (top) from
+     attribution (bottom) with a void between — keep them
+     together, centered as one block, slightly larger.
+     Journal wide: graph gets real points + area (demo line
+     now recomputed in app.py, was a flat real-data line)
+     and sits lower so no dead band under it. */
+  @media (min-width:621px){
+    .grid .w-books[data-size="2x1"] .books-quote{
+      justify-content:center!important;gap:16px;
+      font-size:1.38rem;line-height:1.5}
+    .grid .w-books[data-size="2x1"] .books-quote .by{margin-top:0}
+    .grid .w-books[data-size="3x1"] .books-quote,
+    .grid .w-books[data-size="2x2"] .books-quote{
+      justify-content:center!important;gap:16px}
+    .grid .w-books[data-size="3x1"] .books-quote .by,
+    .grid .w-books[data-size="2x2"] .books-quote .by{margin-top:0}
+    .grid .w-journal[data-size="2x1"] .journal-graph{
+      display:block;height:150px;bottom:26px}
+    .grid .w-journal[data-size="2x1"] .months{display:none!important}
+    .grid .w-journal[data-size="3x1"] .journal-graph{
+      height:120px;bottom:40px}
+  }
 </style>
 </head>
 <body>
@@ -3283,6 +3307,7 @@
         <path d="{{ home.journal.year_graph_area }}" fill="rgba(255,179,64,.13)"/>
         <path d="M0 272 L1200 272" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="1" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/>
         <path d="{{ home.journal.year_graph_line }}" fill="none" stroke="rgba(255,190,90,.85)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+        {% for pt in home.journal.year_graph_points %}<circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="5" fill="#0b0b0d" stroke="rgba(255,190,90,.95)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>{% endfor %}
       </svg>
       <div class="journal-head">
         <div class="hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>

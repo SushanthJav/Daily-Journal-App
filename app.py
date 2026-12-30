@@ -986,6 +986,29 @@ def load_journal(journal_id):
     return journals, current, days, today_row
 
 
+def _year_graph(entries_by_month):
+    """SVG line/area/points for entries per month (viewBox 1200x300,
+    point i over tick i, baseline y=272, top y=28, scale floor 7)."""
+    graph_max = max(7, max(entries_by_month))
+    pts = [((i + 0.5) * 100, 272 - v / graph_max * 244)
+           for i, v in enumerate(entries_by_month)]
+    def _smooth(pts):
+        d = "M{:.1f} {:.1f}".format(*pts[0])
+        for i in range(len(pts) - 1):
+            p0 = pts[max(i - 1, 0)]; p1, p2 = pts[i], pts[i + 1]
+            p3 = pts[min(i + 2, len(pts) - 1)]
+            c1 = (p1[0] + (p2[0] - p0[0]) / 6,
+                  min(272, max(20, p1[1] + (p2[1] - p0[1]) / 6)))
+            c2 = (p2[0] - (p3[0] - p1[0]) / 6,
+                  min(272, max(20, p2[1] - (p3[1] - p1[1]) / 6)))
+            d += " C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}".format(
+                c1[0], c1[1], c2[0], c2[1], p2[0], p2[1])
+        return d
+    line = _smooth(pts)
+    area = line + " L{:.1f} 272 L{:.1f} 272 Z".format(pts[-1][0], pts[0][0])
+    return line, area, [{"x": round(x, 1), "y": round(y, 1)} for x, y in pts]
+
+
 def dashboard_stats():
     """The numbers behind the dashboard's journal cards.
 
@@ -1036,30 +1059,8 @@ def dashboard_stats():
     for r in rows:
         if r["entry_date"].startswith(year_prefix):
             entries_by_month[int(r["entry_date"][5:7]) - 1] += 1
-    graph_max = max(7, max(entries_by_month))
-    # viewBox 1200x300: point i sits over tick i's centre,
-    # baseline y=272, full height reaches y=28.
-    graph_pts = [((i + 0.5) * 100, 272 - v / graph_max * 244)
-                 for i, v in enumerate(entries_by_month)]
-    # Smooth Catmull-Rom curve through the points, y clamped so
-    # the curve never dips under the baseline or overshoots top.
-    def _smooth(pts):
-        d = "M{:.1f} {:.1f}".format(*pts[0])
-        for i in range(len(pts) - 1):
-            p0 = pts[max(i - 1, 0)]
-            p1, p2 = pts[i], pts[i + 1]
-            p3 = pts[min(i + 2, len(pts) - 1)]
-            c1 = (p1[0] + (p2[0] - p0[0]) / 6,
-                  min(272, max(20, p1[1] + (p2[1] - p0[1]) / 6)))
-            c2 = (p2[0] - (p3[0] - p1[0]) / 6,
-                  min(272, max(20, p2[1] - (p3[1] - p1[1]) / 6)))
-            d += " C{:.1f} {:.1f} {:.1f} {:.1f} {:.1f} {:.1f}".format(
-                c1[0], c1[1], c2[0], c2[1], p2[0], p2[1])
-        return d
-    year_graph_line = _smooth(graph_pts)
-    year_graph_area = (year_graph_line +
-                       " L{:.1f} 272 L{:.1f} 272 Z".format(
-                           graph_pts[-1][0], graph_pts[0][0]))
+    year_graph_line, year_graph_area, year_graph_points = \
+        _year_graph(entries_by_month)
     week_start = today - timedelta(days=today.weekday())  # Monday
     week_days = sum(1 for i in range(7)
                     if (week_start + timedelta(days=i)).isoformat() in writing_days)
@@ -1213,6 +1214,7 @@ def dashboard_stats():
         "entries_by_month": entries_by_month,
         "year_graph_line": year_graph_line,
         "year_graph_area": year_graph_area,
+        "year_graph_points": year_graph_points,
         "year": today.year,
         "today_preview": today_preview,
         "streak": streak,
@@ -1631,6 +1633,9 @@ def home_stats():
             last14=[i not in (3, 9) for i in range(14)],
             last30=[i not in (2, 8, 15, 22) for i in range(30)],
             entries_by_month=[6,8,10,9,12,11,13,12,14,15,16,24])
+        _l, _a, _p = _year_graph(j["entries_by_month"])
+        j.update(year_graph_line=_l, year_graph_area=_a,
+                 year_graph_points=_p)
         result["heat35"] = [i not in (4, 11, 19, 27) for i in range(35)]
     return result
 
