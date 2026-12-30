@@ -369,42 +369,37 @@
 }
 </style>
 <style>
-/* v206 desktop slider rainbow refraction BACK, properly:
-   v203/v204 toned the channel split to ~1px and put the lens
-   under the labels over a black bar, so the rainbow vanished.
-   Now, from the zips: CodePen displacement lens (edge-weighted
-   map, neutral center) with a REAL chromatic split again
-   (R/G/B scales 46/37/28 in #lg-chroma) + saturate, applied
-   on a rim-masked layer ABOVE the labels — center of the mask
-   is transparent so icon/text stay crisp, only the rim
-   refracts/bends whatever is behind it with rainbow fringe.
-   Liquid-toggle zip layered inset specular stack, tinted
-   chromatically at the rim (red left, cyan right, amber top,
-   violet bottom) so the rim reads rainbow even over black.
-   Idle: layer opacity 0, frosted pill, no fringe. Held:
-   crossfades in on the same .78s spring, swap heights and
-   slow expand unchanged. Phone unchanged. */
+/* v207 desktop slider TRUE refraction, no rainbow edge:
+   v206's chromatically tinted inset box-shadow painted a
+   constant rainbow inner border around the pill the whole
+   time it was held, regardless of what was behind it.
+   Deleted entirely — no tinted specular, no inner border.
+   What remains is only the location-based displacement:
+   a rim-masked backdrop layer above the labels (mask center
+   transparent, so the centered icon/text stay crisp) whose
+   edge-weighted map bends/fringes ONLY whatever actually
+   passes under the pill edge — a label/icon sliding through
+   the rim, or the background behind the overhang. Over plain
+   black there is no rainbow at all, because there is nothing
+   there to refract. Neutral brightness, no saturate boost.
+   Idle: layer opacity 0, frosted pill. Held: crossfades in
+   on the same .78s spring, swap heights / slow expand
+   unchanged. Phone unchanged. */
 @media (min-width:769px){
   .secnav.lens-ok::after{content:"";position:absolute;z-index:3;
     pointer-events:none;left:50%;top:8px;width:calc(var(--slot) - 12px);height:64px;
-    border-radius:32px;opacity:0;
+    border-radius:32px;opacity:0;box-shadow:none;
     transform:translateX(-50%) scale(1,1);
-    backdrop-filter:url(#lg-chroma) saturate(1.7) brightness(1.08);
+    backdrop-filter:url(#lg-chroma) brightness(1.02);
     -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,transparent 40%,#000 72%);
     mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,transparent 40%,#000 72%);
-    box-shadow:inset 3px 0 5px rgba(255,70,70,.65),
-      inset -3px 0 5px rgba(60,200,255,.65),
-      inset 0 3px 5px rgba(255,205,70,.50),
-      inset 0 -3px 5px rgba(140,90,255,.55),
-      inset 1px -1px 2px rgba(255,255,255,.35),
-      inset -8px 4px 10px -6px rgba(0,0,0,.25);
     transition:opacity var(--sec-dur) ease,
       transform var(--sec-dur) var(--sec-spring)}
   .secnav.held.lens-ok::after{opacity:1;
     transform:translateX(-50%) scale(1.28,1.25)}
-  /* under-label lens layer: stronger too, bends the bar/widgets */
+  /* under-label lens layer: neutral too, bends bar/widgets only */
   .secnav.held.lens-ok .sec-lens-layer{
-    backdrop-filter:url(#lg-chroma) saturate(1.55) brightness(1.06)}
+    backdrop-filter:url(#lg-chroma) brightness(1.02)}
 }
 @media (min-width:769px) and (prefers-reduced-motion:reduce){
   .secnav.lens-ok::after{transition:none}
