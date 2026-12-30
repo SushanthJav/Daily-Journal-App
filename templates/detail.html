@@ -391,8 +391,8 @@
     border-radius:32px;opacity:0;box-shadow:none;
     transform:translateX(-50%) scale(1,1);
     backdrop-filter:url(#lg-chroma) brightness(1.02);
-    -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,transparent 40%,#000 72%);
-    mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,transparent 40%,#000 72%);
+    /* v209 full-pill backdrop (no rim mask): replaces original
+       inside pill, neutral center crisp, rim refracted only */
     transition:opacity var(--sec-dur) ease,
       transform var(--sec-dur) var(--sec-spring)}
   .secnav.held.lens-ok::after{opacity:1;
@@ -412,6 +412,20 @@
    rim-only ramp; chromatic split 30/27/24, map amplitude 72 so rainbow fringe
    appears only where background/label actually crosses rim
    while sliding. Idle frosted, phone unchanged. */
+</style>
+
+<style>
+/* v209: no double label at pill edge. Full-pill ::after backdrop
+   replaces original inside pill (refracted only at rim, crisp
+   center). Original masked in bands just OUTSIDE both pill edges
+   while held, so displaced refracted copy cannot overlap regular
+   version; regular pops back beyond band / at center. Desktop
+   lens-ok held only; phone unchanged. */
+@media (min-width:769px){
+  .secnav.held.lens-ok .sec-view{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 96px),transparent calc(50% - 82px),transparent calc(50% - 64px),#000 calc(50% - 58px),#000 calc(50% + 58px),transparent calc(50% + 64px),transparent calc(50% + 82px),#000 calc(50% + 96px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 96px),transparent calc(50% - 82px),transparent calc(50% - 64px),#000 calc(50% - 58px),#000 calc(50% + 58px),transparent calc(50% + 64px),transparent calc(50% + 82px),#000 calc(50% + 96px),#000 100%)}
+}
 </style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
