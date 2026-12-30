@@ -464,8 +464,12 @@ def _gate_on():
 
 @app.context_processor
 def _inject_gate():
-    # Lets templates show the log-out button only when the gate is on.
-    return {"gate_on": _gate_on()}
+    # gate_on + saved settings (appearance class, name) for templates.
+    try:
+        settings = get_settings()
+    except Exception:
+        settings = dict(_SETTINGS_DEFAULTS)
+    return {"gate_on": _gate_on(), "settings": settings}
 
 
 @app.before_request
@@ -780,6 +784,11 @@ def _init_home_tables(conn):
     )
     # Reading is one current book, not one row per day: a single
     # row with id 1 that you update as you read.
+    # v195: one-row-per-key settings (name, goals, appearance, demo).
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS settings ("
+        "key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')"
+    )
     conn.execute(
         "CREATE TABLE IF NOT EXISTS reading_state ("
         "id INTEGER PRIMARY KEY, book TEXT NOT NULL DEFAULT '', "
@@ -1265,6 +1274,50 @@ def _clamp_int(value, low, high, default=0):
     return max(low, min(high, number))
 
 
+_SETTINGS_DEFAULTS = {
+    "name": "",
+    "water_goal_ml": 2500,
+    "kcal_goal": 2000,
+    "appearance": "glass",   # glass | plain
+    "demo_stats": "1",       # v164 temporary fake stats on/off
+}
+
+
+def get_settings():
+    """Saved settings merged over defaults (goals as ints)."""
+    out = dict(_SETTINGS_DEFAULTS)
+    with get_db() as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS settings ("
+            "key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')"
+        )
+        for r in conn.execute("SELECT key, value FROM settings").fetchall():
+            if r["key"] in out:
+                out[r["key"]] = r["value"]
+    out["water_goal_ml"] = _clamp_int(out["water_goal_ml"], 500, 6000, 2500)
+    out["kcal_goal"] = _clamp_int(out["kcal_goal"], 800, 6000, 2000)
+    if out["appearance"] not in ("glass", "plain"):
+        out["appearance"] = "glass"
+    out["demo_stats"] = "1" if str(out["demo_stats"]) == "1" else "0"
+    out["name"] = str(out["name"])[:40]
+    return out
+
+
+def save_settings(updates):
+    with get_db() as conn:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS settings ("
+            "key TEXT PRIMARY KEY, value TEXT NOT NULL DEFAULT '')"
+        )
+        for key, value in updates.items():
+            if key in _SETTINGS_DEFAULTS:
+                conn.execute(
+                    _ph("INSERT INTO settings (key, value) VALUES (?, ?) "
+                        "ON CONFLICT(key) DO UPDATE SET value = excluded.value"),
+                    (key, str(value)),
+                )
+
+
 def home_stats():
     """The numbers behind the homescreen widgets.
 
@@ -1329,8 +1382,10 @@ def home_stats():
             "books_done, quote, quote_by FROM reading_state WHERE id = 1"
         ).fetchone()
 
+    settings = get_settings()
     water_ml = water_rows.get(today_iso, 0)
-    water_goal = 2500
+    water_goal = settings["water_goal_ml"]
+    kcal_goal = settings["kcal_goal"]
     food = dict(food) if food else {"kcal": 0, "protein": 0, "carbs": 0, "fat": 0}
     body = (
         dict(body)
@@ -1441,6 +1496,8 @@ def home_stats():
                  if reading["pages_today"] and pages_left else 0)
 
     result = {
+        "name": settings["name"],
+        "settings": settings,
         "today_label": today.strftime("%A, %B ") + str(today.day),
         "month_num": today.month,
         "year": today.year,
@@ -1473,9 +1530,9 @@ def home_stats():
         },
         "food": {
             **food,
-            "goal": 2000,
-            "pct": min(100, round(100 * food["kcal"] / 2000)),
-            "remaining": max(0, 2000 - food["kcal"]),
+            "goal": kcal_goal,
+            "pct": min(100, round(100 * food["kcal"] / kcal_goal)),
+            "remaining": max(0, kcal_goal - food["kcal"]),
             "protein_pct": min(100, round(100 * food["protein"] / 110)),
             "carbs_pct": min(100, round(100 * food["carbs"] / 225)),
             "fat_pct": min(100, round(100 * food["fat"] / 70)),
@@ -1487,7 +1544,7 @@ def home_stats():
             "protein_left": max(0, 110 - food["protein"]),
             "last7": [{"label": d.strftime("%a")[0],
                        "kcal": food_rows.get(d.isoformat(), {}).get("kcal", 0),
-                       "pct": min(100, round(100 * food_rows.get(d.isoformat(), {}).get("kcal", 0) / 2000)),
+                       "pct": min(100, round(100 * food_rows.get(d.isoformat(), {}).get("kcal", 0) / kcal_goal)),
                        "today": d == today} for d in last7],
         },
         "reading": {**reading, "pct": reading_pct,
@@ -1572,7 +1629,7 @@ def home_stats():
     # realistic fake numbers on the home widgets WITHOUT touching
     # the database. Default ON; ?demo=0 shows real stats.
     # REMOVE: delete this block (and the demo pill in dashboard.html).
-    if request.args.get("demo", "1") != "0":
+    if request.args.get("demo", settings["demo_stats"]) != "0":
         result["demo"] = True
         wd = today.weekday()  # Mon=0; fill Mon..today, future stays 0
         def wk(vals):
@@ -1581,15 +1638,15 @@ def home_stats():
         if wd == 0: water_wk[0] = 1800
         else: water_wk[wd] = 1800
         for i, d in enumerate(result["water"]["week"]):
-            d["ml"] = water_wk[i]; d["pct"] = min(100, round(100*water_wk[i]/2500))
-        result["water"].update(ml=1800, liters=1.8, pct=72, glasses=7.2,
+            d["ml"] = water_wk[i]; d["pct"] = min(100, round(100*water_wk[i]/water_goal))
+        result["water"].update(ml=1800, liters=1.8, pct=min(100, round(100*1800/water_goal)), glasses=7.2,
             week_total_l=round(sum(water_wk)/1000,1),
             week_avg_l=round(sum(water_wk)/7/1000,2),
             best_day=result["water"]["week"][max(range(7), key=lambda i: water_wk[i])]["label"],
             best_l=round(max(water_wk)/1000,2), goal_streak=3)
         for i, d in enumerate(result["water"]["last14"]):
             ml = [2000,2400,1750,2500,2200,1900,2600,2100,1800,2450,2300,2000,2250,1800][i]
-            d["ml"] = ml; d["pct"] = min(100, round(100*ml/2500))
+            d["ml"] = ml; d["pct"] = min(100, round(100*ml/water_goal))
         body_wk = wk([45, 30, 60, 0, 50, 75, 20]); body_wk[wd] = 35
         for i, d in enumerate(result["body"]["week"]):
             m = body_wk[i]
@@ -1609,12 +1666,12 @@ def home_stats():
             quote="You do not rise to the level of your goals. You fall to the level of your systems.",
             quote_by="James Clear")
         result["food"].update(kcal=1450, protein=86, carbs=164, fat=48,
-            pct=73, remaining=550, protein_pct=78, carbs_pct=73, fat_pct=69,
+            pct=min(100, round(100*1450/kcal_goal)), remaining=max(0, kcal_goal-1450), protein_pct=78, carbs_pct=73, fat_pct=69,
             week_avg=1820, days_logged=6, protein_share=24, carbs_share=45,
             fat_share=31, protein_left=24)
         food_wk = wk([1900, 1450, 2050, 1750, 1980, 2200, 1680]); food_wk[wd] = 1450
         for i, d in enumerate(result["food"]["last7"]):
-            d["kcal"] = food_wk[i]; d["pct"] = min(100, round(100*food_wk[i]/2000))
+            d["kcal"] = food_wk[i]; d["pct"] = min(100, round(100*food_wk[i]/kcal_goal))
         mood_wk = wk([4, 5, 3, 4, 5, 4, 5]); mood_wk[wd] = 5
         names = {0:"",1:"heavy",2:"tired",3:"steady",4:"calm",5:"bright"}
         for i, d in enumerate(result["mood"]["week"]):
@@ -1661,7 +1718,7 @@ def home_water():
             _ph("SELECT ml FROM water_days WHERE day = ?"), (today,)
         ).fetchone()["ml"]
     return jsonify(
-        {"ml": ml, "liters": round(ml / 1000, 2), "pct": min(100, round(100 * ml / 2500))}
+        {"ml": ml, "liters": round(ml / 1000, 2), "pct": min(100, round(100 * ml / get_settings()["water_goal_ml"]))}
     )
 
 
@@ -1691,8 +1748,9 @@ def home_food():
             (today,),
         ).fetchone()
     out = dict(row)
-    out["pct"] = min(100, round(100 * out["kcal"] / 2000))
-    out["remaining"] = max(0, 2000 - out["kcal"])
+    kcal_goal = get_settings()["kcal_goal"]
+    out["pct"] = min(100, round(100 * out["kcal"] / kcal_goal))
+    out["remaining"] = max(0, kcal_goal - out["kcal"])
     out["protein_pct"] = min(100, round(100 * out["protein"] / 110))
     out["carbs_pct"] = min(100, round(100 * out["carbs"] / 225))
     out["fat_pct"] = min(100, round(100 * out["fat"] / 70))
@@ -1867,12 +1925,12 @@ def detail():
     pages = {
         "water": dict(
             title="water", label1="water", label2="", label3="· today",
-            hero=f"{home['water']['liters']}L of 2.5L",
-            sub="goal 2.5L · a glass is 250 ml",
+            hero=f"{home['water']['liters']}L of {home['water']['goal_ml'] / 1000:g}L",
+            sub=f"goal {home['water']['goal_ml'] / 1000:g}L · a glass is 250 ml",
             pct=home["water"]["pct"],
             stats=[(f"{home['water']['pct']}%", "of goal"),
                    (f"{home['water']['ml']} ml", "today")],
-            history=_history("water_days", "ml", 2500, lambda v: f"{v / 1000:.2f} L"),
+            history=_history("water_days", "ml", home["water"]["goal_ml"], lambda v: f"{v / 1000:.2f} L"),
             quote="", quote_by="",
         ),
         "books": dict(
@@ -1903,12 +1961,12 @@ def detail():
         "food": dict(
             title="food", label1="food", label2="", label3="· today",
             hero=f"{home['food']['kcal']:,} kcal",
-            sub=f"{home['food']['remaining']:,} remaining of 2,000",
+            sub=f"{home['food']['remaining']:,} remaining of {home['food']['goal']:,}",
             pct=home["food"]["pct"],
             stats=[(f"{home['food']['protein']}g", "protein"),
                    (f"{home['food']['carbs']}g", "carbs"),
                    (f"{home['food']['fat']}g", "fat")],
-            history=_history("food_days", "kcal", 2000, lambda v: f"{v:,} kcal"),
+            history=_history("food_days", "kcal", home["food"]["goal"], lambda v: f"{v:,} kcal"),
             quote="", quote_by="",
         ),
         "mood": dict(
@@ -1922,6 +1980,29 @@ def detail():
         ),
     }
     return render_template("detail.html", kind=kind, home=home, **pages[kind])
+
+
+@app.route("/settings", methods=["GET", "POST"])
+def settings_page():
+    """v195: personalize, goals, appearance, demo, account."""
+    if request.method == "POST":
+        form = request.form
+        try:
+            water_ml = int(round(float(form.get("water_goal_l", 2.5)) * 1000))
+        except (TypeError, ValueError):
+            water_ml = 2500
+        save_settings({
+            "name": str(form.get("name", "")).strip()[:40],
+            "water_goal_ml": _clamp_int(water_ml, 500, 6000, 2500),
+            "kcal_goal": _clamp_int(form.get("kcal_goal"), 800, 6000, 2000),
+            "appearance": form.get("appearance")
+            if form.get("appearance") in ("glass", "plain") else "glass",
+            "demo_stats": "1" if form.get("demo_stats") else "0",
+        })
+        return redirect(url_for("settings_page", saved=1))
+    return render_template(
+        "settings.html", saved=request.args.get("saved") == "1",
+        today_label=date.today().strftime("%A, %B ") + str(date.today().day))
 
 
 @app.route("/", methods=["GET"])

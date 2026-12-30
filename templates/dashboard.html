@@ -3159,8 +3159,14 @@
       height:120px;bottom:40px}
   }
 </style>
+<style>
+  /* v195: person/settings icon stays visible on phone; plain appearance */
+  @media (max-width:620px){.tools .iconbtn.settings-btn{display:inline-flex;width:40px;height:40px;flex:none}.demo-pill{display:none}}
+  body.appearance-plain{background:#000!important}
+  body.appearance-plain .card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#101012}
+</style>
 </head>
-<body>
+<body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
   <header>
     <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span class="when">{{ home.today_label }}</span></div>
@@ -3174,11 +3180,9 @@
     </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACQCAIAAABoASLGAAABdUlEQVR42u3bPaqEMBiG0U9x/+vMElIEtBN/IhE7k3OKwVsMA47PfdPMlNIaESVOSu21etH88+m9xw+9fDp9K7Xr5mP28pGrXtwfud3s+2Bki3+/jMwCYAFAACAAEAAIAAQAAoCeA8huAhYALABYABAAOAKBBQABgCMQWAAQAAgABAD/5kfxWACwACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAAfLFHcBCwACAAcgUAAIAAQAAgABAA9BpDdBCwACAAcgcACgAUACwACAEcgsAAgABAACAAEAL/lR/FYALAAIAAYywb4xmKnI3gCMwAAAABJRU5ErkJggg=="/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="16.5" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="15" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
     <div class="tools">
       <!-- v164 temporary demo-stats toggle: remove with the demo block in app.py -->
-      {% if home.demo %}<a href="/?demo=0" title="Fake stats on — tap for real" style="font-size:.66rem;color:#ffb340;border:1px solid rgba(255,179,64,.4);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">demo</a>{% else %}<a href="/?demo=1" title="Real stats — tap for demo" style="font-size:.66rem;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">real</a>{% endif %}
+      {% if home.demo %}<a class="demo-pill" href="/?demo=0" title="Fake stats on — tap for real" style="font-size:.66rem;color:#ffb340;border:1px solid rgba(255,179,64,.4);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">demo</a>{% else %}<a class="demo-pill" href="/?demo=1" title="Real stats — tap for demo" style="font-size:.66rem;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">real</a>{% endif %}
       <button id="customize" type="button"><svg class="wicon sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h3M12 17h7"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg> customize</button>
-      <a class="iconbtn" href="/mood" aria-label="Mood check-in"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></a>
-      <a class="iconbtn" href="/journal" aria-label="Open journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a>
-      {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button class="iconbtn" type="submit" style="border:0;cursor:pointer" aria-label="Log out" title="Log out"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg></button></form>{% endif %}
+      <a class="iconbtn settings-btn" href="/settings" aria-label="Settings" title="Settings"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a>
     </div>
   </header>
 
@@ -3228,7 +3232,7 @@
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.3 6 10.6a6 6 0 1 1-12 0C6 10.8 8.8 7.5 12 3.5z"/></svg></span><span>water</span><span class="dim">today</span></div>
       <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
       <div class="water-right">
-        <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of 2.5L</div>
+        <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of {{ (home.water.goal_ml/1000)|string|trim("0")|trim(".") }}L</div>
         <div class="week" aria-label="Water this week">
           {% for d in home.water.week %}
           <div class="col {{ 'today' if d.today }}"><div class="pill"><i {% if d.today %}id="water-today-fill" {% endif %}style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
@@ -3422,7 +3426,7 @@
       <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v4M10 3v4M8 3v9"/><path d="M17 3c-1.7 1.8-2.5 4.2-2.5 7 0 2 .8 3 2.5 3v8"/></svg></span><span>food</span><span class="dim">today</span></div>
       <div class="row food-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal today</span></div>
-        <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of 2,000</span></div>
+        <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of {{ "{:,}".format(home.food.goal) }}</span></div>
       </div>
       <div class="food-goal"><div class="bar"><i id="food-goal-bar" style="width:{{ home.food.pct }}%"></i></div><span id="food-goal-pct">{{ home.food.pct }}% of goal</span></div>
       <div class="macro"><div class="sub"><span>protein<span class="more-inline"> · {{ home.food.protein_share }}% of kcal</span></span><span><span id="food-protein">{{ home.food.protein }}</span>g</span></div>
@@ -3829,6 +3833,7 @@
     renderTray(); saveLayout();
   }
   loadLayout(); renderTray();
+  if (new URLSearchParams(location.search).get("customize") === "1") setTimeout(() => enterEdit(), 60);
 
   let editing = false, editSnapshot = null, suppressClickUntil = 0;
   const customize = $("customize");
@@ -4373,6 +4378,82 @@
     if(y<0) window.scrollTo(0,0);
     else if(y>m) window.scrollTo(0,m);
   },{passive:true});
+})();
+</script>
+
+<script>
+/* v195 boot graphics: bars/pills/minibars fill, journal graph
+   draws, dots/ovals pop — same ~1s ease-out + per-widget stagger
+   as the v125 number count-up. Reduced motion: nothing moves. */
+(function bootGraphics() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var DUR = 1000, STAGGER = 70, EASE = "cubic-bezier(.22,1,.36,1)";
+  var cards = [].slice.call(document.querySelectorAll("#grid .card"));
+  function delayOf(el) {
+    var card = el.closest(".card");
+    return Math.max(0, cards.indexOf(card)) * STAGGER;
+  }
+  function grow(el, prop, i) {
+    var final = el.style[prop];
+    if (!final || parseFloat(final) === 0) return;
+    el.animate(
+      [{ [prop]: "0%" }, { [prop]: final }],
+      { duration: DUR, delay: delayOf(el) + (i || 0) * 35,
+        easing: EASE, fill: "backwards" });
+  }
+  // horizontal bars: books/food/macro/month progress
+  document.querySelectorAll("#grid .bar i, #grid .months .line i")
+    .forEach(function (el) { grow(el, "width"); });
+  // vertical fills: water week pills (today's is paintWater's),
+  // water/food minibars
+  document.querySelectorAll("#grid .week .pill i:not(#water-today-fill)")
+    .forEach(function (el, i) { grow(el, "height", i); });
+  document.querySelectorAll("#grid .minibars .b i")
+    .forEach(function (el, i) { grow(el, "height", i); });
+  // book shelf spines rise
+  document.querySelectorAll("#grid .shelf i").forEach(function (el, i) {
+    el.style.transformOrigin = "bottom";
+    el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+      { duration: 700, delay: delayOf(el) + i * 60, easing: EASE,
+        fill: "backwards" });
+  });
+  // workout ovals + dots pop in, staggered left to right
+  document.querySelectorAll(
+    "#grid .ovals .oval, #grid .monthdots i, #grid .wdots i," +
+    "#grid .mood-dots .dot, #grid .heat i, #grid .ticks .tick i"
+  ).forEach(function (el, i) {
+    el.animate(
+      [{ transform: "scale(.2)", opacity: "0" },
+       { transform: "scale(1)", opacity: "1" }],
+      { duration: 550, delay: delayOf(el) + (i % 30) * 28,
+        easing: EASE, fill: "backwards" });
+  });
+  // journal year graph: line draws, area fades, points pop
+  document.querySelectorAll("#grid .journal-graph").forEach(function (svg) {
+    var paths = svg.querySelectorAll("path");
+    var area = paths[0], line = paths[paths.length - 1];
+    if (area) area.animate([{ opacity: "0" }, { opacity: "1" }],
+      { duration: DUR, delay: delayOf(svg) + 250, easing: "ease-out",
+        fill: "backwards" });
+    if (line && line.getTotalLength) {
+      try {
+        var len = line.getTotalLength();
+        line.style.strokeDasharray = len;
+        line.animate(
+          [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+          { duration: DUR, delay: delayOf(svg), easing: EASE,
+            fill: "backwards" }).onfinish = function () {
+              line.style.strokeDasharray = "none"; };
+      } catch (e) {}
+    }
+    svg.querySelectorAll("circle").forEach(function (c, i) {
+      c.style.transformOrigin = c.getAttribute("cx") + "px " +
+        c.getAttribute("cy") + "px";
+      c.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }],
+        { duration: 450, delay: delayOf(svg) + 120 + i * 70,
+          easing: EASE, fill: "backwards" });
+    });
+  });
 })();
 </script>
 </body>

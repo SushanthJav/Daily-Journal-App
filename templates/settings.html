@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="today">
+<title>today — settings</title>
+<style>
+  :root{--gap:22px;--soft:rgba(255,255,255,.72);--faint:rgba(255,255,255,.45)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{color:#fff;min-height:100vh;padding:0 var(--gap) calc(40px + env(safe-area-inset-bottom));
+    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(60% 45% at 85% 0%,rgba(125,122,255,.12),transparent 70%),
+      radial-gradient(50% 40% at 8% 96%,rgba(100,210,255,.08),transparent 70%),#000;
+    background-attachment:fixed}
+  body.appearance-plain{background:#000}
+  .wrap{max-width:680px;margin:0 auto}
+  header{display:flex;align-items:center;gap:12px;padding:calc(20px + env(safe-area-inset-top)) 4px 18px}
+  .home-link,.iconbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:44px;height:44px;border-radius:50%;color:#fff;text-decoration:none;
+    background:rgba(12,12,14,.62);backdrop-filter:blur(18px) saturate(1.4);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .wicon{width:22px;height:22px}
+  h1{font-size:1.5rem;font-weight:700}
+  .when{color:var(--faint);font-size:.95rem}
+  .spacer{flex:1}
+  .saved{background:rgba(48,209,88,.16);color:#9adbb0;border-radius:999px;
+    padding:8px 16px;margin-bottom:16px;display:inline-block;font-size:.92rem}
+  .card{border-radius:26px;padding:24px;margin-bottom:16px;
+    background:linear-gradient(160deg,rgba(30,30,34,.60),rgba(10,10,12,.68));
+    backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 44px rgba(0,0,0,.5)}
+  body.appearance-plain .card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#101012}
+  .card h2{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+  .card p{color:var(--soft);font-size:.92rem;line-height:1.45;margin-bottom:14px}
+  label{display:block;font-size:.88rem;color:var(--soft);margin:14px 0 6px}
+  input[type=text],input[type=number],select{width:100%;font:inherit;color:#fff;
+    background:rgba(0,0,0,.5);border:0;border-radius:14px;padding:13px 14px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08);min-height:48px}
+  input:focus,select:focus{outline:2px solid rgba(255,255,255,.55);outline-offset:1px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+  .row .t{font-weight:600}.row .d{color:var(--faint);font-size:.88rem;margin-top:2px}
+  .switch{position:relative;width:52px;height:32px;flex:none}
+  .switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+  .switch i{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.18);transition:background .2s}
+  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+    background:#fff;transition:transform .2s}
+  .switch input:checked + i{background:#30d158}
+  .switch input:checked + i::after{transform:translateX(20px)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:700;
+    color:#000;background:#fff;border:0;border-radius:999px;padding:14px 26px;cursor:pointer;
+    text-decoration:none;min-height:50px;width:100%}
+  .link-btn{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;
+    text-decoration:none;padding:14px 0;font-weight:600}
+  .link-btn span{color:var(--faint);font-weight:400}
+  .logout{width:100%;font:inherit;font-weight:700;color:#ff6961;background:rgba(255,69,58,.12);
+    border:0;border-radius:999px;padding:14px;cursor:pointer;min-height:50px}
+  .about{color:var(--faint);font-size:.88rem;text-align:center;padding:8px 0 24px;line-height:1.6}
+  @media (max-width:620px){:root{--gap:14px}.card{padding:20px}input{font-size:16px}}
+</style>
+</head>
+<body class="appearance-{{ settings.appearance }}">
+<div class="wrap">
+  <header>
+    <a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a>
+    <div><h1>settings</h1><div class="when">{{ today_label }}</div></div>
+    <div class="spacer"></div>
+    <span class="iconbtn" aria-hidden="true"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+  </header>
+
+  {% if saved %}<div class="saved">Saved ✓</div>{% endif %}
+
+  <form method="post" action="/settings">
+    <section class="card">
+      <h2>personalize</h2>
+      <p>{% if settings.name %}Hey {{ settings.name }} — {% endif %}your name and daily goals. Goals drive the water and food widgets, their pages, and percentages everywhere.</p>
+      <label for="name">name</label>
+      <input type="text" id="name" name="name" maxlength="40" placeholder="your name" value="{{ settings.name }}">
+      <label for="water_goal_l">water goal (liters per day)</label>
+      <input type="number" id="water_goal_l" name="water_goal_l" min="0.5" max="6" step="0.25"
+             value="{{ settings.water_goal_ml / 1000 }}">
+      <label for="kcal_goal">food goal (kcal per day)</label>
+      <input type="number" id="kcal_goal" name="kcal_goal" min="800" max="6000" step="50"
+             value="{{ settings.kcal_goal }}">
+    </section>
+
+    <section class="card">
+      <h2>appearance</h2>
+      <p>Liquid glass cards on black, or plain flat black with no blur.</p>
+      <label for="appearance">theme</label>
+      <select id="appearance" name="appearance">
+        <option value="glass" {% if settings.appearance == 'glass' %}selected{% endif %}>liquid glass</option>
+        <option value="plain" {% if settings.appearance == 'plain' %}selected{% endif %}>plain black</option>
+      </select>
+      <div class="row">
+        <div><div class="t">demo stats</div><div class="d">fake numbers on the widgets so you can see the look</div></div>
+        <span class="switch"><input type="checkbox" name="demo_stats" value="1"
+          {% if settings.demo_stats == '1' %}checked{% endif %} aria-label="Demo stats"><i></i></span>
+      </div>
+    </section>
+
+    <button class="btn" type="submit">save settings</button>
+  </form>
+
+  <section class="card" style="margin-top:16px">
+    <h2>widgets</h2>
+    <a class="link-btn" href="/?customize=1">customize widgets <span>›</span></a>
+    <a class="link-btn" href="/journal">journal <span>›</span></a>
+  </section>
+
+  <section class="card">
+    <h2>account</h2>
+    <p>{% if gate_on %}Password login is on. This device stays signed in for 30 days.{% else %}Password login is off — set JOURNAL_PASSWORD on the host to turn it on.{% endif %}</p>
+    {% if gate_on %}
+    <form method="post" action="/logout"><button class="logout" type="submit">log out</button></form>
+    {% endif %}
+  </section>
+
+  <div class="about">today — daily journal<br>your data lives in your own database</div>
+</div>
+<script>
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});
+</script>
+
+<script>
+/* v195 boot animation (settings): cards rise in staggered, goal
+   numbers count up. Touching a field cancels its count so typing
+   always wins. Reduced motion: static. */
+(function bootSettings() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".card, .btn").forEach(function (el, i) {
+    el.animate(
+      [{ opacity: "0", transform: "translateY(14px)" },
+       { opacity: "1", transform: "translateY(0)" }],
+      { duration: 650, delay: i * 80,
+        easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+  });
+  ["water_goal_l", "kcal_goal"].forEach(function (id) {
+    var input = document.getElementById(id);
+    if (!input) return;
+    var final = parseFloat(input.value);
+    if (!final) return;
+    var decimals = (String(input.value).split(".")[1] || "").length;
+    var cancelled = false;
+    input.addEventListener("focus", function () {
+      cancelled = true; input.value = final.toFixed(decimals);
+    }, { once: true });
+    var start = performance.now(), DUR = 1000;
+    input.value = (0).toFixed(decimals);
+    (function tick(t) {
+      if (cancelled) return;
+      var k = Math.min(1, Math.max(0, (t - start) / DUR));
+      input.value = (final * (1 - Math.pow(1 - k, 3))).toFixed(decimals);
+      if (k < 1) requestAnimationFrame(tick);
+      else input.value = final.toFixed(decimals);
+    })(start);
+  });
+})();
+</script>
+</body>
+</html>
