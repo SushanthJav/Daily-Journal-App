@@ -582,6 +582,32 @@
   .secnav .sec-lens{transition:none}
 }
 </style>
+
+<style>
+/* v215 phone WebGL glass slider (Claude design, user-verified):
+   labels drawn once into a canvas strip, fragment shader bends/
+   fringes them only at the pill edge, spring open/pos, idle hug,
+   held height swap. Phone only; desktop Chrome slider unchanged.
+   No WebGL -> class never added, v214 fallback slider runs. */
+@media (max-width:768px){
+  .secnav.webgl .sec-bg,.secnav.webgl .sec-view,.secnav.webgl .sec-lens{display:none!important}
+  .secnav .gs-bar,.secnav canvas.gs-canvas{display:none}
+  .secnav.webgl .gs-bar{display:block;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
+    background:rgba(255,255,255,.07);
+    -webkit-backdrop-filter:blur(18px) saturate(1.8) brightness(1.15);
+    backdrop-filter:blur(18px) saturate(1.8) brightness(1.15);
+    box-shadow:inset 0 .5px 0 rgba(255,255,255,.4),inset 0 -.5px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.10),0 8px 28px rgba(0,0,0,.35)}
+  .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
+    width:100%;height:100%;pointer-events:none;z-index:2}
+  .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
+  .secnav.webgl:focus-within{outline:2px solid #6af;outline-offset:2px;border-radius:42px}
+}
+@media (max-width:768px) and (prefers-contrast:more){
+  .secnav.webgl .gs-bar{background:#000;border:2px solid #fff;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
@@ -669,13 +695,206 @@
 </script>
   <nav class="mobile-dock secnav" aria-label="Sections" data-active="{{ {'water':1,'books':2,'body':4,'food':5,'mood':6}.get(kind,0) }}"><div class="sec-bg" aria-hidden="true"></div><div class="sec-view"><div class="sec-track"><a href="/" aria-label="home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg><span>home</span></a><a href="/water" aria-label="water"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.4 6 10.4a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/></svg><span>water</span></a><a href="/books" aria-label="books"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5V4.5"/><path d="M19 18v3H6.5A1.5 1.5 0 0 1 5 19.5"/></svg><span>books</span></a><a href="/journal" aria-label="journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span>journal</span></a><a href="/body" aria-label="workout"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span>workout</span></a><a href="/food" aria-label="food"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c.8-2 2.6-3.2 4.8-3-.2 2.2-1.6 3.8-3.8 4"/><path d="M12 8c-1.4-1.2-3.4-1.5-5-.4C4.8 9.1 5 13 6.6 16.4c1.2 2.6 2.7 4.1 4.2 4.1.8 0 1.2-.3 1.2-.3s.4.3 1.2.3c1.5 0 3-1.5 4.2-4.1C19 13 19.2 9.1 17 7.6c-1.6-1.1-3.6-.8-5 .4z"/></svg><span>food</span></a><a href="/mood" aria-label="mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.6h.01M15 9.6h.01"/></svg><span>mood</span></a></div></div><div class="sec-lens" aria-hidden="true"><div class="sec-lens-layer"></div></div></nav>
 
+
+<script>
+/* v215 phone WebGL glass slider: Claude's canvas-strip + shader
+   design adapted to app sections/dimensions. Runs only <=768px
+   with working WebGL; otherwise v214 fallback slider below runs.
+   Desktop (>768px) untouched. */
+(function(){
+  var nav=document.querySelector(".secnav"); if(!nav) return;
+  if(!matchMedia("(max-width:768px)").matches) return;
+  if(typeof Path2D==="undefined") return;
+  var links=[].slice.call(nav.querySelectorAll(".sec-track a"));
+  var active=parseInt(nav.dataset.active||"0",10), N=links.length;
+  var items=[
+    ['home','M3 11l9-8 9 8M6 10v10h12V10'],
+    ['water','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z'],
+    ['books','M4 5q4-1 8 1 4-2 8-1v14q-4-1-8 1-4-2-8-1zM12 6v14'],
+    ['journal','M6 3h12v18H6zM9 8h6M9 12h6'],
+    ['workout','M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4'],
+    ['food','M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 6-3 10h3'],
+    ['mood','M12 3a9 9 0 100 18 9 9 0 000-18M8 14q4 4 8 0M9 9v1M15 9v1']
+  ];
+  var W=Math.min(340,innerWidth-32), H=80, S=W/3;
+  var bar=document.createElement("div"); bar.className="gs-bar"; bar.setAttribute("aria-hidden","true");
+  var cv=document.createElement("canvas"); cv.className="gs-canvas"; cv.setAttribute("aria-hidden","true");
+  var input=document.createElement("input"); input.className="gs-input"; input.type="range";
+  input.min="0"; input.max=String(N-1); input.step="1"; input.value=String(active);
+  input.setAttribute("aria-label","Section"); input.setAttribute("aria-valuetext",items[active][0]);
+  var dpr=Math.min(3,Math.round(devicePixelRatio||1));
+  cv.width=W*dpr; cv.height=H*dpr;
+  var gl=null; try{gl=cv.getContext("webgl",{alpha:true,antialias:true});}catch(e){}
+  if(!gl) return; /* fallback slider runs */
+  var calm=matchMedia("(prefers-reduced-motion:reduce)");
+  var contrast=matchMedia("(prefers-contrast:more)");
+  var pos=active, vp=0, target=active, open=0, vo=0, want=0;
+  var drag=null, raf=0, last=0, timer=null, navTimer=null, U=null, prog=null;
+  function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+  var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  var FS=[
+  'precision highp float;',
+  'uniform sampler2D t; uniform vec2 sz; uniform vec3 ink;',
+  'uniform float dpr,pos,open,barW,bend,slot,wid,hei;',
+  'vec4 lab(vec2 q){return texture2D(t,vec2((q.x+slot*.5+pos*slot)/'+(N)+'.'+'/slot,q.y/hei+.5));}',
+  'void main(){',
+  '  vec2 p=gl_FragCoord.xy/dpr-vec2(wid*.5,hei*.5); p.y=-p.y;',
+  '  float r=min(sz.x,sz.y);',
+  '  vec2 q=abs(p)-sz+r, m=max(q,0.);',
+  '  float d=length(m)+min(max(q.x,q.y),0.)-r;',
+  '  vec2 n=sign(p)*(dot(m,m)>0.?normalize(m):vec2(0.,1.));',
+  '  float inside=1.-smoothstep(-.7,.7,d);',
+  '  float y=min(abs(p.y),r);',
+  '  float toSide=sz.x-r+sqrt(r*r-y*y)-abs(p.x);',
+  '  float e=clamp(1.-toSide/20.,0.,1.)*inside;',
+  '  vec2 o=vec2(sign(p.x)*e*e*bend,0.);',
+  '  vec4 R=lab(p-o*1.2), G=lab(p-o), B=lab(p-o*.8);',
+  '  float a=max(max(R.a,G.a),B.a);',
+  '  vec3 ch=vec3(R.a,G.a,B.a);',
+  '  vec4 c=vec4(ink*ch,a);',
+  '  float side=clamp(open,0.,1.)*.6*(1.-smoothstep(barW*.5-28.,barW*.5-4.,abs(p.x)));',
+  '  c*=mix(side,1.,inside);',
+  '  float fa=inside*mix(.14,.05,open);',
+  '  float rim=inside*smoothstep(-2.5,-.5,d);',
+  '  float l=dot(n,normalize(vec2(-.5,-.87)));',
+  '  float s=rim*(.08+.6*pow(max(l,0.),3.)+.3*pow(max(-l,0.),3.));',
+  '  vec4 col=c+vec4(ink*fa,fa)*(1.-c.a);',
+  '  gl_FragColor=col+vec4(s)*(1.-col.a);',
+  '}'].join('\n');
+  function paint(){
+    var c=document.createElement('canvas');
+    c.width=N*S*dpr; c.height=H*dpr;
+    var x=c.getContext('2d'); x.scale(dpr,dpr);
+    x.strokeStyle=x.fillStyle='rgb(255,255,255)';
+    x.lineCap=x.lineJoin='round'; x.lineWidth=1.8;
+    x.textAlign='center'; x.font='600 11px -apple-system,sans-serif';
+    items.forEach(function(it,i){
+      x.save(); x.translate(i*S+S/2-12,H/2-19); x.stroke(new Path2D(it[1])); x.restore();
+      x.fillText(it[0],i*S+S/2,H/2+18);
+    });
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  }
+  function setup(){
+    prog=gl.createProgram(); var ok=true;
+    [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]].forEach(function(pair){
+      var s=gl.createShader(pair[0]);
+      gl.shaderSource(s,pair[1]); gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(s)); ok=false;}
+      gl.attachShader(prog,s);
+    });
+    gl.linkProgram(prog);
+    if(!ok||!gl.getProgramParameter(prog,gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    var a=gl.getAttribLocation(prog,'a');
+    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+    U={};
+    ['dpr','sz','ink','pos','open','barW','bend','slot','wid','hei'].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+    paint(); return true;
+  }
+  if(!setup()) return; /* shader failed: v214 fallback runs */
+  nav.appendChild(bar); nav.appendChild(cv); nav.appendChild(input);
+  nav.classList.add("webgl"); nav.dataset.webgl="1";
+  function draw(){
+    var stretch=Math.min(.2,Math.abs(vp)*.045);
+    var barW=S+(W-S)*open;
+    bar.style.width=barW+'px';
+    bar.style.height=(80-12*open)+'px'; /* held bar = idle pill height */
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.dpr,dpr);
+    var half=(S-12)/2;
+    gl.uniform2f(U.sz,half*(1+.28*open)*(1+stretch),(34+6*open)*(1-stretch*.45)); /* held pill = idle bar height */
+    gl.uniform3f(U.ink,1,1,1);
+    gl.uniform1f(U.pos,pos); gl.uniform1f(U.open,open); gl.uniform1f(U.barW,barW);
+    gl.uniform1f(U.bend,contrast.matches?0:8);
+    gl.uniform1f(U.slot,S); gl.uniform1f(U.wid,W); gl.uniform1f(U.hei,H);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function frame(now){
+    var dt=Math.max(0,Math.min(.032,(now-last)/1000)); last=now;
+    if(drag) vp*=.88;
+    else { vp+=((target-pos)*210-vp*25)*dt; pos+=vp*dt; }
+    vo+=((want-open)*47-vo*10.3)*dt; open+=vo*dt; /* ~0.78s spring */
+    if(calm.matches){ if(!drag)pos=target; open=want; vp=vo=0; }
+    var busy=drag||Math.abs(target-pos)>.001||Math.abs(vp)>.01||
+             Math.abs(want-open)>.001||Math.abs(vo)>.01;
+    if(!busy){pos=target;open=want;vp=vo=0;}
+    nav.classList.toggle("held",open>.5||!!drag);
+    draw();
+    raf=busy?requestAnimationFrame(frame):0;
+  }
+  function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
+  function go(i){
+    i=Math.max(0,Math.min(N-1,i));
+    var changed=i!==target;
+    target=i; want=1;
+    clearTimeout(timer);
+    timer=setTimeout(function(){want=0;wake();},700);
+    input.value=String(i); input.setAttribute('aria-valuetext',items[i][0]);
+    if(changed&&i!==active){
+      clearTimeout(navTimer);
+      navTimer=setTimeout(function(){location.href=links[i].href;},560);
+    }
+    wake();
+  }
+  nav.addEventListener('pointerdown',function(e){
+    if(!e.isPrimary) return;
+    var r=nav.getBoundingClientRect();
+    if(open<.5&&Math.abs(e.clientX-(r.left+r.width/2))>S/2) return; /* idle hit = single section */
+    e.preventDefault();
+    try{nav.setPointerCapture(e.pointerId);}catch(err){}
+    clearTimeout(timer); clearTimeout(navTimer);
+    drag={x:e.clientX,pos:pos,t:e.timeStamp,moved:false,near:Math.round(pos)};
+    vp=0; want=1; wake();
+  });
+  nav.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x;
+    if(Math.abs(dx)>6) drag.moved=true;
+    var n=drag.pos-dx/S;
+    if(n<0)n*=.3;
+    if(n>N-1)n=N-1+(n-N+1)*.3;
+    vp=Math.max(-12,Math.min(12,(n-pos)/(Math.max(8,e.timeStamp-drag.t)/1000)));
+    pos=n; drag.t=e.timeStamp;
+    var near=Math.max(0,Math.min(N-1,Math.round(pos)));
+    if(near!==drag.near){drag.near=near;tick();}
+    wake();
+  });
+  function end(e){
+    if(!drag) return;
+    var d=drag; drag=null;
+    if(e.type==='pointerup'&&!d.moved){
+      var r=nav.getBoundingClientRect();
+      go(Math.round(d.pos)+Math.round((e.clientX-r.left-r.width/2)/S));
+    } else { tick(); go(Math.round(pos+(e.timeStamp-d.t<80?vp*.12:0))); }
+  }
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){nav.addEventListener(t,end);});
+  input.addEventListener('input',function(){go(+input.value);});
+  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});
+  cv.addEventListener('webglcontextrestored',function(){if(setup())draw();});
+  contrast.addEventListener&&contrast.addEventListener('change',draw);
+  var startW=innerWidth, rz=null;
+  addEventListener('resize',function(){
+    clearTimeout(rz);
+    rz=setTimeout(function(){if(Math.abs(innerWidth-startW)>40)location.reload();},250);
+  });
+  go(active); want=0; open=0; draw();
+})();
+</script>
 <script>
 /* v165 bottom section slider: drag/wheel scrolls sections under
    fixed center lens; release snaps to nearest and navigates.
    Tap a side section to jump. Haptic tick per crossing/snap
    (Android/Chrome; iOS Safari blocks web vibration). */
 (function(){
-  var nav=document.querySelector(".secnav"); if(!nav) return;
+  var nav=document.querySelector(".secnav"); if(!nav||nav.dataset.webgl) return; /* v215 WebGL phone slider active */
   var track=nav.querySelector(".sec-track"),
       links=[].slice.call(track.querySelectorAll("a")),
       active=parseInt(nav.dataset.active||"0",10), N=links.length, pos=active;
