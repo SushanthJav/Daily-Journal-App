@@ -415,16 +415,15 @@
 </style>
 
 <style>
-/* v209: no double label at pill edge. Full-pill ::after backdrop
-   replaces original inside pill (refracted only at rim, crisp
-   center). Original masked in bands just OUTSIDE both pill edges
-   while held, so displaced refracted copy cannot overlap regular
-   version; regular pops back beyond band / at center. Desktop
-   lens-ok held only; phone unchanged. */
+/* v210: label gap fix. v209 mask hid regular label until 96px
+   from center (~31px past held pill edge at ~65px), leaving giant
+   gap/shadow. Narrow band: transparent only 65-69px, regular fully
+   back by 74px (~9px past edge), refracted only at rim, no double.
+   Desktop lens-ok held only; phone unchanged. */
 @media (min-width:769px){
   .secnav.held.lens-ok .sec-view{
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 96px),transparent calc(50% - 82px),transparent calc(50% - 64px),#000 calc(50% - 58px),#000 calc(50% + 58px),transparent calc(50% + 64px),transparent calc(50% + 82px),#000 calc(50% + 96px),#000 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 96px),transparent calc(50% - 82px),transparent calc(50% - 64px),#000 calc(50% - 58px),#000 calc(50% + 58px),transparent calc(50% + 64px),transparent calc(50% + 82px),#000 calc(50% + 96px),#000 100%)}
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
 }
 </style>
 </head>
