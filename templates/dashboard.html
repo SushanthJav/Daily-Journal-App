@@ -3293,6 +3293,42 @@
   .grid .w-mood[data-size="2x2"] .mood-word{display:block!important;visibility:hidden}
 }
 </style>
+
+<style>
+/* v198 desktop slider: idle bar hugs the pill (single current
+   section only, like phone v183), bar HEIGHT never grows;
+   press-hold expands bar width to reveal neighbours while the
+   pill itself grows. Idle pill = frosted glass, NO red/blue
+   fringe (refraction layer fully off); liquid-glass refraction
+   crossfades in only while touched, seamless both ways.
+   Phone unchanged. */
+@media (min-width:769px){
+  .sec-bg{transform:scaleX(.3334)!important;border-radius:120px/40px!important;
+    transition:transform .42s cubic-bezier(.22,1.4,.36,1),border-radius .42s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-bg{transform:scaleX(1)!important;border-radius:40px!important}
+  .sec-view{clip-path:inset(0 33.333% 0 33.333% round 40px)!important;
+    transition:clip-path .42s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
+  /* idle pill: frosted glass UNDER the label (crisp icon/text,
+     no chromatic fringe), soft specular only */
+  .secnav .sec-lens{z-index:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    backdrop-filter:none;-webkit-backdrop-filter:none; /* frosted look, no nested-backdrop ghost/fringe */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); /* equal all around */
+    transition:transform .42s cubic-bezier(.22,1.4,.36,1),background .3s ease,box-shadow .3s ease}
+  .secnav.lens-ok .sec-lens{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .secnav.lens-ok .sec-lens-layer{opacity:0;transition:opacity .3s ease}
+  /* touched: pill grows, rises above labels, liquid refraction fades in */
+  .secnav.held .sec-lens{z-index:2;background:rgba(255,255,255,.03);
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
+  /* idle bar rim softened: v197 layered specular read as a
+     second bright outline around the hugging bar */
+  .sec-bg{border:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35)} /* v198 bar border: 1px equal all around, no uneven white bottom */
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
