@@ -1318,7 +1318,7 @@ def save_settings(updates):
                 )
 
 
-def home_stats():
+def home_stats(demo=None):
     """The numbers behind the homescreen widgets.
 
     Journal numbers reuse dashboard_stats() (real entries). The
@@ -1629,71 +1629,91 @@ def home_stats():
     # realistic fake numbers on the home widgets WITHOUT touching
     # the database. Default ON; ?demo=0 shows real stats.
     # REMOVE: delete this block (and the demo pill in dashboard.html).
-    if request.args.get("demo", settings["demo_stats"]) != "0":
+    # v200: demo overlay fills only widgets with NO real data
+    # today, so logging anything real immediately replaces that
+    # widget's fake numbers instead of being blocked by them.
+    demo_on = (request.args.get("demo", settings["demo_stats"]) != "0"
+               if demo is None else bool(demo))
+    if demo_on:
         result["demo"] = True
+        real = {
+            "water": result["water"]["ml"] > 0,
+            "body": bool(result["body"]["active_min"] or result["body"]["workout"]
+                         or result["body"]["steps"] or result["body"]["sleep_min"]),
+            "reading": bool(result["reading"]["book"] or result["reading"]["page"]),
+            "food": result["food"]["kcal"] > 0,
+            "mood": result["mood"]["score"] > 0,
+            "journal": bool(result["journal"]["today_written"]),
+        }
         wd = today.weekday()  # Mon=0; fill Mon..today, future stays 0
         def wk(vals):
             return [vals[i] if i <= wd else 0 for i in range(7)]
-        water_wk = wk([2250, 1800, 2500, 2000, 2400, 1600, 2100])
-        if wd == 0: water_wk[0] = 1800
-        else: water_wk[wd] = 1800
-        for i, d in enumerate(result["water"]["week"]):
-            d["ml"] = water_wk[i]; d["pct"] = min(100, round(100*water_wk[i]/water_goal))
-        result["water"].update(ml=1800, liters=1.8, pct=min(100, round(100*1800/water_goal)), glasses=7.2,
-            week_total_l=round(sum(water_wk)/1000,1),
-            week_avg_l=round(sum(water_wk)/7/1000,2),
-            best_day=result["water"]["week"][max(range(7), key=lambda i: water_wk[i])]["label"],
-            best_l=round(max(water_wk)/1000,2), goal_streak=3)
-        for i, d in enumerate(result["water"]["last14"]):
-            ml = [2000,2400,1750,2500,2200,1900,2600,2100,1800,2450,2300,2000,2250,1800][i]
-            d["ml"] = ml; d["pct"] = min(100, round(100*ml/water_goal))
-        body_wk = wk([45, 30, 60, 0, 50, 75, 20]); body_wk[wd] = 35
-        for i, d in enumerate(result["body"]["week"]):
-            m = body_wk[i]
-            d.update(active_min=m, pct=min(100, round(100*m/60)),
-                     level=min(5, (m+11)//12) if m else 0, on=bool(m))
-        result["body"].update(active_min=35, workout="arms + core",
-            sleep_min=452, sleep_label="7h 32m", steps=8432,
-            week_total=sum(body_wk), week_avg=round(sum(body_wk)/7),
-            active_days_week=sum(1 for m in body_wk if m),
-            best_day=result["body"]["week"][max(range(7), key=lambda i: body_wk[i])]["label"],
-            best_min=max(body_wk), month_active_days=18,
-            last30_active=[i % 7 not in (3,) and i not in (2, 11, 23) for i in range(30)])
-        result["body_streak"] = 6
-        result["reading"].update(book="Atomic Habits", author="James Clear",
-            page=134, total_pages=320, pages_today=18, books_done=3,
-            pct=42, pages_left=186, pace_days=10,
-            quote="You do not rise to the level of your goals. You fall to the level of your systems.",
-            quote_by="James Clear")
-        result["food"].update(kcal=1450, protein=86, carbs=164, fat=48,
-            pct=min(100, round(100*1450/kcal_goal)), remaining=max(0, kcal_goal-1450), protein_pct=78, carbs_pct=73, fat_pct=69,
-            week_avg=1820, days_logged=6, protein_share=24, carbs_share=45,
-            fat_share=31, protein_left=24)
-        food_wk = wk([1900, 1450, 2050, 1750, 1980, 2200, 1680]); food_wk[wd] = 1450
-        for i, d in enumerate(result["food"]["last7"]):
-            d["kcal"] = food_wk[i]; d["pct"] = min(100, round(100*food_wk[i]/kcal_goal))
-        mood_wk = wk([4, 5, 3, 4, 5, 4, 5]); mood_wk[wd] = 5
-        names = {0:"",1:"heavy",2:"tired",3:"steady",4:"calm",5:"bright"}
-        for i, d in enumerate(result["mood"]["week"]):
-            d["score"] = mood_wk[i]; d["word"] = names[mood_wk[i]]
-        result["mood"].update(score=5, note="good day, got a lot done",
-            common="calm", checkins_week=sum(1 for x in mood_wk if x),
-            checkins_30=24,
-            recent_notes=[{"date": today.strftime("%b %-d") if os.name != "nt" else today.strftime("%b %d"),
-                           "note": "good day, got a lot done", "word": "bright"}])
-        j = result["journal"]
-        j.update(streak=12, longest_streak=21, month_days=24, month_pct=77,
-            words_month=8420, week_days=6, words_today=214, entries_week=6,
-            words_week=1380, total_words=24860, total_entries=96,
-            avg_words=259, writing_days_total=88, today_written=True,
-            week_pattern=[i <= wd for i in range(7)],
-            last14=[i not in (3, 9) for i in range(14)],
-            last30=[i not in (2, 8, 15, 22) for i in range(30)],
-            entries_by_month=[6,8,10,9,12,11,13,12,14,15,16,24])
-        _l, _a, _p = _year_graph(j["entries_by_month"])
-        j.update(year_graph_line=_l, year_graph_area=_a,
-                 year_graph_points=_p)
-        result["heat35"] = [i not in (4, 11, 19, 27) for i in range(35)]
+        water_wk = wk([2250, 1800, 2500, 2000, 2400, 1600, 2100]) if not real["water"] else None
+        if water_wk is not None:
+            if wd == 0: water_wk[0] = 1800
+            else: water_wk[wd] = 1800
+            for i, d in enumerate(result["water"]["week"]):
+                d["ml"] = water_wk[i]; d["pct"] = min(100, round(100*water_wk[i]/water_goal))
+            result["water"].update(ml=1800, liters=1.8, pct=min(100, round(100*1800/water_goal)), glasses=7.2,
+                week_total_l=round(sum(water_wk)/1000,1),
+                week_avg_l=round(sum(water_wk)/7/1000,2),
+                best_day=result["water"]["week"][max(range(7), key=lambda i: water_wk[i])]["label"],
+                best_l=round(max(water_wk)/1000,2), goal_streak=3)
+            for i, d in enumerate(result["water"]["last14"]):
+                ml = [2000,2400,1750,2500,2200,1900,2600,2100,1800,2450,2300,2000,2250,1800][i]
+                d["ml"] = ml; d["pct"] = min(100, round(100*ml/water_goal))
+        if not real["body"]:
+            body_wk = wk([45, 30, 60, 0, 50, 75, 20]); body_wk[wd] = 35
+            for i, d in enumerate(result["body"]["week"]):
+                m = body_wk[i]
+                d.update(active_min=m, pct=min(100, round(100*m/60)),
+                         level=min(5, (m+11)//12) if m else 0, on=bool(m))
+            result["body"].update(active_min=35, workout="arms + core",
+                sleep_min=452, sleep_label="7h 32m", steps=8432,
+                week_total=sum(body_wk), week_avg=round(sum(body_wk)/7),
+                active_days_week=sum(1 for m in body_wk if m),
+                best_day=result["body"]["week"][max(range(7), key=lambda i: body_wk[i])]["label"],
+                best_min=max(body_wk), month_active_days=18,
+                last30_active=[i % 7 not in (3,) and i not in (2, 11, 23) for i in range(30)])
+            result["body_streak"] = 6
+        if not real["reading"]:
+            result["reading"].update(book="Atomic Habits", author="James Clear",
+                page=134, total_pages=320, pages_today=18, books_done=3,
+                pct=42, pages_left=186, pace_days=10,
+                quote="You do not rise to the level of your goals. You fall to the level of your systems.",
+                quote_by="James Clear")
+        if not real["food"]:
+            result["food"].update(kcal=1450, protein=86, carbs=164, fat=48,
+                pct=min(100, round(100*1450/kcal_goal)), remaining=max(0, kcal_goal-1450), protein_pct=78, carbs_pct=73, fat_pct=69,
+                week_avg=1820, days_logged=6, protein_share=24, carbs_share=45,
+                fat_share=31, protein_left=24)
+            food_wk = wk([1900, 1450, 2050, 1750, 1980, 2200, 1680]); food_wk[wd] = 1450
+            for i, d in enumerate(result["food"]["last7"]):
+                d["kcal"] = food_wk[i]; d["pct"] = min(100, round(100*food_wk[i]/kcal_goal))
+        if not real["mood"]:
+            mood_wk = wk([4, 5, 3, 4, 5, 4, 5]); mood_wk[wd] = 5
+            names = {0:"",1:"heavy",2:"tired",3:"steady",4:"calm",5:"bright"}
+            for i, d in enumerate(result["mood"]["week"]):
+                d["score"] = mood_wk[i]; d["word"] = names[mood_wk[i]]
+            result["mood"].update(score=5, note="good day, got a lot done",
+                common="calm", checkins_week=sum(1 for x in mood_wk if x),
+                checkins_30=24,
+                recent_notes=[{"date": today.strftime("%b %-d") if os.name != "nt" else today.strftime("%b %d"),
+                               "note": "good day, got a lot done", "word": "bright"}])
+        if not real["journal"]:
+            j = result["journal"]
+            j.update(streak=12, longest_streak=21, month_days=24, month_pct=77,
+                words_month=8420, week_days=6, words_today=214, entries_week=6,
+                words_week=1380, total_words=24860, total_entries=96,
+                avg_words=259, writing_days_total=88, today_written=True,
+                week_pattern=[i <= wd for i in range(7)],
+                last14=[i not in (3, 9) for i in range(14)],
+                last30=[i not in (2, 8, 15, 22) for i in range(30)],
+                entries_by_month=[6,8,10,9,12,11,13,12,14,15,16,24])
+            _l, _a, _p = _year_graph(j["entries_by_month"])
+            j.update(year_graph_line=_l, year_graph_area=_a,
+                     year_graph_points=_p)
+            result["heat35"] = [i not in (4, 11, 19, 27) for i in range(35)]
     return result
 
 
@@ -1718,7 +1738,8 @@ def home_water():
             _ph("SELECT ml FROM water_days WHERE day = ?"), (today,)
         ).fetchone()["ml"]
     return jsonify(
-        {"ml": ml, "liters": round(ml / 1000, 2), "pct": min(100, round(100 * ml / get_settings()["water_goal_ml"]))}
+        {"ml": ml, "liters": round(ml / 1000, 2), "pct": min(100, round(100 * ml / get_settings()["water_goal_ml"])),
+         "home": home_stats(demo=False)}
     )
 
 
@@ -1754,6 +1775,7 @@ def home_food():
     out["protein_pct"] = min(100, round(100 * out["protein"] / 110))
     out["carbs_pct"] = min(100, round(100 * out["carbs"] / 225))
     out["fat_pct"] = min(100, round(100 * out["fat"] / 70))
+    out["home"] = home_stats(demo=False)
     return jsonify(out)
 
 
@@ -1813,6 +1835,7 @@ def home_reading():
             "pages_today": pages_today,
             "books_done": books_done,
             "pct": pct,
+            "home": home_stats(demo=False),
         }
     )
 
@@ -1861,6 +1884,7 @@ def home_body():
             "steps": steps,
             "active_min": active,
             "workout": workout,
+            "home": home_stats(demo=False),
         }
     )
 
@@ -1886,7 +1910,7 @@ def home_mood():
             ),
             (today, score, note),
         )
-    return jsonify({"score": score, "note": note})
+    return jsonify({"score": score, "note": note, "home": home_stats(demo=False)})
 
 
 

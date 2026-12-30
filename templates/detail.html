@@ -388,7 +388,7 @@
   async function post(url, body) {
     await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(body)});
-    location.reload();
+    location.href = location.pathname + "?demo=0";  // v200: real numbers after logging, demo overlay must not block them
   }
   document.querySelectorAll("[data-post]").forEach((b) =>
     b.addEventListener("click", () => post(b.dataset.post, JSON.parse(b.dataset.body))));
