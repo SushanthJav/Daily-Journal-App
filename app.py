@@ -682,7 +682,7 @@ def add_security_headers(response):
     """Pages are never cached, and every reply carries the basic
     browser safety headers (the Dec 21 VibeDoctor fix, bundled in)."""
     if response.mimetype == "text/html":
-        response.headers["Cache-Control"] = "no-store"
+        response.headers["Cache-Control"] = "no-cache, no-store"  # v222: Home Screen app never holds a stale page
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
