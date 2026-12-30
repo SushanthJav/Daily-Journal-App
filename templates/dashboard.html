@@ -3245,6 +3245,54 @@
       min-height:40px;padding:8px 4px}
   }
 </style>
+
+<style>
+/* v197 desktop slider: bar FIXED size (never grows/shrinks with pill),
+   pill grows inside it without top/bottom edge cut-off, stronger
+   liquid glass using zip technique (layered multi-directional inset
+   specular shadows on pill+bar). Phone unchanged. */
+@media (min-width:769px){
+  .mobile-dock.secnav{overflow:visible}
+  .sec-bg{transform:none!important;border-radius:40px!important;transition:none;
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.35),inset 0 -1px 2px rgba(255,255,255,.35),inset -1px -1px 2px rgba(255,255,255,.35),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.18),0 18px 44px rgba(0,0,0,.35)}
+  .secnav.held .sec-bg{transform:none!important;border-radius:40px!important}
+  .sec-view{clip-path:inset(0 0 0 0 round 40px)!important;transition:none}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
+  .sec-lens{top:8px;bottom:8px;border-radius:32px;overflow:visible}
+  .sec-lens-layer{border-radius:32px;overflow:hidden}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.10)}
+  .secnav.lens-ok .sec-lens{
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.55),inset 0 -1px 2px rgba(255,255,255,.55),inset -1px -1px 2px rgba(255,255,255,.55),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.28),inset -1px 1px 6px rgba(0,0,0,.28),inset -2px -1px 2px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.30)}
+  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.08) saturate(1.35)}
+}
+</style>
+
+<style>
+/* v197 mood wide: rounder (full-pill) feeling pills, day dots/letters
+   on one baseline (fixed dot/day/word rows reserved in every column,
+   so a mood word under one day no longer pushes its dot up/down),
+   title/dots/stats in equal-height bands, each centered in its band. */
+.grid .w-mood[data-size="2x1"] .mood-btns button,
+.grid .w-mood[data-size="2x2"] .mood-btns button{border-radius:999px}
+.grid .w-mood[data-size="2x1"] .card-inner{grid-template-rows:repeat(3,minmax(0,1fr))}
+.grid .w-mood[data-size="2x2"] .card-inner{grid-template-rows:repeat(5,minmax(0,1fr))}
+.grid .w-mood[data-size="2x2"] .card-inner:not(:has(.more-tall)){grid-template-rows:repeat(4,minmax(0,1fr))}
+.grid .w-mood[data-size="2x1"] .label,.grid .w-mood[data-size="2x2"] .label,
+.grid .w-mood[data-size="2x1"] .more.mood-more,.grid .w-mood[data-size="2x2"] .more.mood-more,
+.grid .w-mood[data-size="2x2"] .mood-note{align-self:center}
+.grid .w-mood[data-size="2x1"] .mood-dots,.grid .w-mood[data-size="2x2"] .mood-dots{align-self:center;align-items:start}
+.grid .w-mood[data-size="2x1"] .mood-dots .col,.grid .w-mood[data-size="2x2"] .mood-dots .col{
+  display:grid;grid-template-rows:14px 16px 14px;gap:5px;align-items:center;justify-items:center}
+.grid .w-mood[data-size="2x1"] .mood-dots .dot,.grid .w-mood[data-size="2x2"] .mood-dots .dot{
+  width:12px;height:12px;margin:0;transform:none!important}
+.grid .w-mood[data-size="2x1"] .mood-dots .day,.grid .w-mood[data-size="2x2"] .mood-dots .day{line-height:16px}
+.grid .w-mood[data-size="2x1"] .mood-word,.grid .w-mood[data-size="2x2"] .mood-word{
+  display:block;height:14px;line-height:14px;overflow:hidden}
+@media (max-width:620px){
+  .grid .w-mood[data-size="2x2"] .card-inner{grid-template-rows:repeat(3,minmax(0,1fr))}
+  .grid .w-mood[data-size="2x2"] .mood-word{display:block!important;visibility:hidden}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
@@ -3257,7 +3305,7 @@
       <a href="/journal">journal</a>
       <a href="/body">workout</a>
       <a href="/food">food</a>
-    </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACQCAIAAABoASLGAAABdUlEQVR42u3bPaqEMBiG0U9x/+vMElIEtBN/IhE7k3OKwVsMA47PfdPMlNIaESVOSu21etH88+m9xw+9fDp9K7Xr5mP28pGrXtwfud3s+2Bki3+/jMwCYAFAACAAEAAIAAQAAoCeA8huAhYALABYABAAOAKBBQABgCMQWAAQAAgABAD/5kfxWACwACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAAfLFHcBCwACAAcgUAAIAAQAAgABAA9BpDdBCwACAAcgcACgAUACwACAEcgsAAgABAACAAEAL/lR/FYALAAIAAYywb4xmKnI3gCMwAAAABJRU5ErkJggg=="/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="16.5" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="15" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
+    </nav><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACQCAIAAABoASLGAAABdUlEQVR42u3bPaqEMBiG0U9x/+vMElIEtBN/IhE7k3OKwVsMA47PfdPMlNIaESVOSu21etH88+m9xw+9fDp9K7Xr5mP28pGrXtwfud3s+2Bki3+/jMwCYAFAACAAEAAIAAQAAoCeA8huAhYALABYABAAOAKBBQABgCMQWAAQAAgABAD/5kfxWACwACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAAfLFHcBCwACAAcgUAAIAAQAAgABAA9BpDdBCwACAAcgcACgAUACwACAEcgsAAgABAACAAEAL/lR/FYALAAIAAYywb4xmKnI3gCMwAAAABJRU5ErkJggg=="/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="26" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="22" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
     <div class="tools">
       <!-- v164 temporary demo-stats toggle: remove with the demo block in app.py -->
       {% if home.demo %}<a class="demo-pill" href="/?demo=0" title="Fake stats on — tap for real" style="font-size:.66rem;color:#ffb340;border:1px solid rgba(255,179,64,.4);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">demo</a>{% else %}<a class="demo-pill" href="/?demo=1" title="Real stats — tap for demo" style="font-size:.66rem;color:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 7px;text-decoration:none;white-space:nowrap">real</a>{% endif %}
