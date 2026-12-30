@@ -4387,7 +4387,8 @@
    as the v125 number count-up. Reduced motion: nothing moves. */
 (function bootGraphics() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var DUR = 1000, STAGGER = 70, EASE = "cubic-bezier(.22,1,.36,1)";
+  var DUR = 1000, STAGGER = 70, EASE = "cubic-bezier(.22,1,.36,1)",
+      SPRING = "cubic-bezier(.34,1.56,.64,1)"; /* motion.dev-style spring, vanilla */
   var cards = [].slice.call(document.querySelectorAll("#grid .card"));
   function delayOf(el) {
     var card = el.closest(".card");
@@ -4414,7 +4415,7 @@
   document.querySelectorAll("#grid .shelf i").forEach(function (el, i) {
     el.style.transformOrigin = "bottom";
     el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
-      { duration: 700, delay: delayOf(el) + i * 60, easing: EASE,
+      { duration: 700, delay: delayOf(el) + i * 60, easing: SPRING,
         fill: "backwards" });
   });
   // workout ovals + dots pop in, staggered left to right
@@ -4426,7 +4427,7 @@
       [{ transform: "scale(.2)", opacity: "0" },
        { transform: "scale(1)", opacity: "1" }],
       { duration: 550, delay: delayOf(el) + (i % 30) * 28,
-        easing: EASE, fill: "backwards" });
+        easing: SPRING, fill: "backwards" });
   });
   // journal year graph: line draws, area fades, points pop
   document.querySelectorAll("#grid .journal-graph").forEach(function (svg) {
@@ -4451,7 +4452,7 @@
         c.getAttribute("cy") + "px";
       c.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }],
         { duration: 450, delay: delayOf(svg) + 120 + i * 70,
-          easing: EASE, fill: "backwards" });
+          easing: SPRING, fill: "backwards" });
     });
   });
 })();
