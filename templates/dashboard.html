@@ -5110,10 +5110,15 @@
     gl.drawArrays(gl.TRIANGLES,0,3);
   }
   function frame(now){
-    var dt=Math.max(0,Math.min(.032,(now-last)/1000)); last=now;
-    if(drag) vp*=.88;
-    else { vp+=((target-pos)*210-vp*25)*dt; pos+=vp*dt; }
-    vo+=((want-open)*47-vo*10.3)*dt; open+=vo*dt; /* ~0.78s spring */
+    var dt=Math.max(0,Math.min(.1,(now-last)/1000)); last=now;
+    /* v216: substep so spring runs in real time even if
+       frames drop (no slow-motion 3s hang), ~0.78s settle */
+    var steps=Math.max(1,Math.ceil(dt/.016)), h=dt/steps;
+    for(var s=0;s<steps;s++){
+      if(drag) vp*=Math.pow(.88,h*60);
+      else { vp+=((target-pos)*210-vp*25)*h; pos+=vp*h; }
+      vo+=((want-open)*47-vo*10.3)*h; open+=vo*h;
+    }
     if(calm.matches){ if(!drag)pos=target; open=want; vp=vo=0; }
     var busy=drag||Math.abs(target-pos)>.001||Math.abs(vp)>.01||
              Math.abs(want-open)>.001||Math.abs(vo)>.01;
@@ -5126,9 +5131,13 @@
   function go(i){
     i=Math.max(0,Math.min(N-1,i));
     var changed=i!==target;
-    target=i; want=1;
+    target=i;
     clearTimeout(timer);
-    timer=setTimeout(function(){want=0;wake();},700);
+    /* v216: release with no section change springs back
+       immediately (want=0 now, slow spring does the rest);
+       only stay expanded while navigating to a new section. */
+    want=(i!==active)?1:0;
+    if(!want&&vo>0)vo=0; /* v216: reverse immediately, no expanding hang */
     input.value=String(i); input.setAttribute('aria-valuetext',items[i][0]);
     if(changed&&i!==active){
       clearTimeout(navTimer);
