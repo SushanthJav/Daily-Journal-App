@@ -3358,6 +3358,46 @@
 @media (max-width:620px){.graph-label{display:none}
   .w-journal[data-size="2x2"] .graph-label-m,.w-journal[data-size="1x2"] .graph-label-m{display:block}}
 </style>
+<style>
+/* v201 overlap audit: graph gets its own reserved band below
+   the head/stats at every size; nothing crosses it. */
+.w-water .water-ring{overflow:visible}
+#water-ring{filter:none}
+@media (min-width:621px){
+  .grid .w-journal[data-size="2x1"] .journal-head .label,
+  .grid .w-journal[data-size="3x1"] .journal-head .label{margin-top:4px!important}
+  .grid .w-journal[data-size="2x1"] #journal-sub,
+  .grid .w-journal[data-size="3x1"] #journal-sub{margin-top:6px!important}
+  .grid .w-journal[data-size="2x1"] .journal-graph{height:min(52px,7.5cqw)!important;bottom:min(122px,17.5cqw)!important}
+  .grid .w-journal[data-size="3x1"] .journal-graph{height:min(52px,4.9cqw)!important;bottom:min(122px,11.6cqw)!important}
+  .grid .w-journal[data-size="1x2"] .journal-graph{height:min(80px,18cqw)!important;bottom:min(98px,27cqw)!important}
+  .grid .w-journal[data-size="2x2"] .journal-graph{height:min(104px,13cqw)!important;bottom:min(104px,14cqw)!important}
+  .grid .w-journal[data-size="3x2"] .journal-graph{height:min(116px,10cqw)!important;bottom:min(108px,10.3cqw)!important}
+  /* water ring stays behind week letters/stats on tall faces */
+  .grid .w-water[data-size="2x2"] .week,.grid .w-water[data-size="3x2"] .week,
+  .grid .w-water[data-size="3x2"] .water-more{position:relative;z-index:2}
+  /* food wide at shorter desktop: label band clears numbers */
+  .grid .w-food[data-size="2x1"] .label{line-height:1.05}
+  .grid .w-food[data-size="2x1"] .food-stats{margin-top:8px}
+}
+@media (min-width:621px) and (max-height:820px){
+  .grid .w-journal[data-size="2x1"] .hero,.grid .w-journal[data-size="3x1"] .hero{font-size:2.6rem}
+  .grid .w-journal[data-size="2x1"] #journal-sub,.grid .w-journal[data-size="3x1"] #journal-sub{font-size:.85rem;white-space:nowrap}
+}
+@media (max-width:620px){
+  /* journal 2x2: head column narrows clear of preview,
+     graph band sits between stats and month ticks */
+  .grid .w-journal[data-size="2x2"] .journal-head .hero,
+  .grid .w-journal[data-size="2x2"] .journal-head .label{max-width:52%}
+  .grid .w-journal[data-size="2x2"] .journal-graph{height:38px!important;bottom:82px!important}
+  .grid .w-journal[data-size="2x2"] .more-stats{margin-bottom:44px}
+  /* books 1x1: icon row gets its full height, no sub overlap */
+  .grid .w-books[data-size="1x1"] .label{min-height:24px;align-items:center}
+  /* journal 1x1 small phones: streak wraps inside the card */
+  .grid .w-journal[data-size="1x1"] .hero{font-size:2.2rem}
+  .grid .w-journal[data-size="1x1"] #journal-sub{font-size:.82rem;line-height:1.35}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
