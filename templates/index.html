@@ -802,6 +802,36 @@
     box-shadow:inset 1px -1px 2px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.28),inset -1px -1px 2px rgba(255,255,255,.28),inset 1px 1px 2px rgba(0,0,0,.30),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -1px 1px 6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.30)}
 }
 </style>
+<style>
+/* v204 desktop slider: buttery idle<->held + crisp icons.
+   Icons were blurry because the held lens sat ABOVE the labels
+   (z2) with backdrop blur(.6px)+displacement over them. Lens
+   now always sits UNDER the labels (bg z0, lens z1, view z2)
+   and the blur is gone — displacement map is neutral in the
+   center, so only the rim refracts the background behind the
+   pill; icon/text paint on top, untouched.
+   Jumpiness was mismatched motion: bounce linear() on the
+   held pill vs spring on bar/clip, .3s opacity vs .42s
+   geometry, instant z-index flip, gradient->flat background
+   swap. Now ONE spring + duration drives bar, clip, pill,
+   shadow and refraction crossfade, both directions. */
+@media (min-width:769px){
+  .mobile-dock.secnav{--sec-spring:cubic-bezier(.3,1.28,.36,1);--sec-dur:.52s}
+  .sec-bg{transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
+  .sec-view{z-index:2;transition:clip-path var(--sec-dur) var(--sec-spring)}
+  .secnav .sec-lens,.secnav.lens-ok .sec-lens,.secnav.held .sec-lens,.secnav.held.lens-ok .sec-lens{z-index:1;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-lens{transition-timing-function:var(--sec-spring)}
+  .secnav.lens-ok .sec-lens-layer{opacity:0;
+    backdrop-filter:url(#lg-chroma) brightness(1.02);
+    transition:opacity var(--sec-dur) ease}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
   <a id="home-link" href="/" title="Back to the dashboard home" aria-label="Home">
