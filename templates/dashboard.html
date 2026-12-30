@@ -3503,6 +3503,42 @@
     mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
 }
 </style>
+<style>
+/* v211 phone slider = desktop style: idle bar hugs single
+   current section, frosted pill, equal thin ring, no fringe.
+   Held: heights swap (bar 80->68 = idle pill height, pill
+   68->80 = idle bar height, overhangs 6px top/bottom), slow
+   .78s gentle expand revealing neighbours. Safari cannot do
+   SVG backdrop displacement, so held pill is a clear-glass
+   approximation: transparent center, specular rim only at
+   the edge, labels single/crisp on top (no displaced copy,
+   so no double label and no masked gap). Desktop unchanged. */
+@media (max-width:768px){
+  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s;overflow:visible}
+  .sec-bg{transform:scaleX(.3334);border-radius:120px/40px;border:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35);
+    transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.85);border-radius:34px/40px}
+  .sec-view{z-index:2;clip-path:inset(0 33.333% 0 33.333% round 40px);
+    transition:clip-path var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-view{clip-path:inset(6px 0 6px 0 round 34px)}
+  .secnav .sec-lens{z-index:1;top:6px;bottom:6px;border-radius:34px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.1765);
+    background:rgba(255,255,255,.03);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.30)}
+  .sec-lens-layer{opacity:0;border-radius:34px;background:transparent;
+    box-shadow:inset 0 12px 18px -14px rgba(255,255,255,.55),inset 0 -12px 18px -14px rgba(255,255,255,.35),inset 12px 0 18px -14px rgba(255,255,255,.40),inset -12px 0 18px -14px rgba(255,255,255,.40);
+    transition:opacity var(--sec-dur) ease}
+  .secnav.held .sec-lens-layer{opacity:1}
+}
+@media (max-width:768px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.sec-lens-layer{transition:none}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
