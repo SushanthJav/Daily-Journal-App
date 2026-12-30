@@ -3671,10 +3671,10 @@
   .secnav .gs-bar,.secnav canvas.gs-canvas{display:none}
   .secnav.webgl .gs-bar{display:block;position:absolute;left:50%;top:50%;
     transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
-    background:rgba(255,255,255,.015);
+    background:transparent; /* v220 no constant tint: colour only from backdrop behind */
     -webkit-backdrop-filter:blur(4px) saturate(1.6) brightness(1.1);
     backdrop-filter:blur(4px) saturate(1.6) brightness(1.1);
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.22),inset 1px 0 1px rgba(255,255,255,.28),inset -1px 0 1px rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.35)}
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.32),inset 0 -1px 1px rgba(255,255,255,.32),inset 1px 0 1px rgba(255,255,255,.32),inset -1px 0 1px rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.12),0 8px 28px rgba(0,0,0,.35)}
   /* v219 entire slider liquid glass: outer bar AND inner pill
      both clear (no frosted grey fill), backdrop saturate/
      brightness reacts to widgets behind, specular rim all
@@ -3682,14 +3682,14 @@
   .secnav .gs-pill{display:none}
   .secnav.webgl .gs-pill{display:block;position:absolute;left:50%;top:50%;
     transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
-    background:rgba(255,255,255,.02);
+    background:transparent;
     -webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.12);
     backdrop-filter:blur(2px) saturate(1.7) brightness(1.12);
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 1px rgba(255,255,255,.3),inset 1px 0 1px rgba(255,255,255,.4),inset -1px 0 1px rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.22)}
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 1px rgba(255,255,255,.42),inset 1px 0 1px rgba(255,255,255,.42),inset -1px 0 1px rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.16),0 6px 18px rgba(0,0,0,.22)}
   .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
     width:100%;height:100%;pointer-events:none;z-index:2}
   .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
-  .secnav.webgl:focus-within{outline:2px solid #6af;outline-offset:2px;border-radius:42px}
+  .secnav.webgl:focus-within{outline:2px solid #fff;outline-offset:2px;border-radius:42px}
 }
 @media (max-width:768px) and (prefers-contrast:more){
   .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff;
@@ -5078,7 +5078,7 @@
   '  float fa=inside*mix(.05,.02,open);',
   '  float rim=inside*smoothstep(-8.,-.5,d);',
   '  float l=dot(n,normalize(vec2(-.5,-.87)));',
-  '  vec3 s=rim*vec3(.03+.30*pow(max(l,0.),3.),.03+.27*pow(abs(l),3.),.03+.30*pow(max(-l,0.),3.));',
+  '  float s=rim*(.04+.22*pow(abs(l),3.));', /* v220 neutral specular: same all channels, no blue top/yellow bottom; tint only from backdrop, fringe only label crossing */
   '  vec4 col=c+vec4(ink*fa,fa)*(1.-c.a);',
   /* v218 outer pill rim: same liquid-glass bend/fringe as inner
      pill, on outer bar outline, always (idle too). Labels bent
@@ -5096,9 +5096,9 @@
   '  float oa=max(max(OR.a,OG.a),OB.a)*orim;',
   '  col=vec4(mix(col.rgb,och,oa),max(col.a,oa));',
   '  float l2=dot(n2,normalize(vec2(-.5,-.87)));',
-  '  vec3 spec=vec3(.04+.11*pow(max(l2,0.),3.),.04+.10*pow(abs(l2),3.),.04+.11*pow(max(-l2,0.),3.));',
-  '  col+=vec4(spec*orim,orim*.35)*(1.-col.a);',
-  '  gl_FragColor=col+vec4(s,max(s.r,max(s.g,s.b)))*(1.-col.a);',
+  '  float spec=.04+.09*pow(abs(l2),3.);',
+  '  col+=vec4(vec3(spec*orim),orim*.35)*(1.-col.a);',
+  '  gl_FragColor=col+vec4(vec3(s),s)*(1.-col.a);',
   '}'].join('\n');
   function paint(){
     var c=document.createElement('canvas');
