@@ -3416,7 +3416,7 @@
 }
 </style>
 <style>
-/* v204 desktop slider: buttery idle<->held + crisp icons.
+/* v205 desktop slider slower expand (.78s gentle spring, was .52s); v204: buttery idle<->held + crisp icons.
    Icons were blurry because the held lens sat ABOVE the labels
    (z2) with backdrop blur(.6px)+displacement over them. Lens
    now always sits UNDER the labels (bg z0, lens z1, view z2)
@@ -3429,7 +3429,7 @@
    swap. Now ONE spring + duration drives bar, clip, pill,
    shadow and refraction crossfade, both directions. */
 @media (min-width:769px){
-  .mobile-dock.secnav{--sec-spring:cubic-bezier(.3,1.28,.36,1);--sec-dur:.52s}
+  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s}
   .sec-bg{transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
   .sec-view{z-index:2;transition:clip-path var(--sec-dur) var(--sec-spring)}
   .secnav .sec-lens,.secnav.lens-ok .sec-lens,.secnav.held .sec-lens,.secnav.held.lens-ok .sec-lens{z-index:1;
