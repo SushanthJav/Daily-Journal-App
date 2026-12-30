@@ -216,25 +216,25 @@
     body{padding-bottom:var(--gap)}
   }
 
-  /* v192 desktop liquid glass: actual SVG displacement with
-     chromatic (rainbow) refraction in Chrome — R/G/B channels
-     displaced at different scales (#lg-chroma). Safari/phone
-     keep the clear-glass fallback; phone untouched. */
+  /* v193 desktop liquid glass, real refraction: edge-weighted
+     displacement map (neutral center, rim ramp; feImage sized in
+     px to the lens — % sizing samples outside the map in Chrome
+     backdrop-filter and shifts everything uniformly) bends whatever is
+     behind the lens; R/G/B scales 18/16.5/15 give a subtle ~1.2px
+     chromatic split at the rim only, zero in the middle. No
+     rainbow shadows, no saturate boost. Lens sits above the track
+     on desktop so labels bend as they slide under it. Chrome only
+     (lens-ok excludes Apple vendor); phone unchanged. */
   @media (min-width:769px){
+    .secnav.lens-ok .sec-lens{z-index:2;background:rgba(255,255,255,.04);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+        inset 0 -1px 0 rgba(255,255,255,.10),
+        inset 1px 0 0 rgba(255,255,255,.14),
+        inset -1px 0 0 rgba(255,255,255,.14),
+        0 10px 28px rgba(0,0,0,.30)}
     .secnav.lens-ok .sec-lens-layer{opacity:1;
-      backdrop-filter:url(#lg-chroma) blur(.5px) saturate(1.7) brightness(1.06)}
-    .secnav.lens-ok .sec-lens{
-      box-shadow:inset 2px 0 6px -2px rgba(255,45,120,.45),
-        inset -2px 0 6px -2px rgba(0,205,255,.45),
-        inset 0 2px 6px -2px rgba(255,220,90,.35),
-        inset 0 -2px 6px -2px rgba(140,90,255,.35),
-        inset 0 1px 0 rgba(255,255,255,.35)}
-    .secnav.held.lens-ok .sec-lens{
-      box-shadow:inset 3px 0 9px -2px rgba(255,45,120,.6),
-        inset -3px 0 9px -2px rgba(0,205,255,.6),
-        inset 0 3px 9px -2px rgba(255,220,90,.45),
-        inset 0 -3px 9px -2px rgba(140,90,255,.45),
-        inset 0 1px 0 rgba(255,255,255,.4)}
+      backdrop-filter:url(#lg-chroma) blur(.4px) brightness(1.03)}
+    .secnav.held.lens-ok .sec-lens{background:rgba(255,255,255,.03)}
   }
 </style>
 </head>
@@ -242,7 +242,7 @@
 <div class="wrap">
   <header>
     <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span>{{ title }}</span><span class="when">{{ home.today_label }}</span></div>
-    {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button class="logout-btn" type="submit">log out</button></form>{% endif %}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="32" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="25" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
+    {% if gate_on %}<form method="post" action="/logout" style="display:contents"><button class="logout-btn" type="submit">log out</button></form>{% endif %}<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAACQCAIAAABoASLGAAABdUlEQVR42u3bPaqEMBiG0U9x/+vMElIEtBN/IhE7k3OKwVsMA47PfdPMlNIaESVOSu21etH88+m9xw+9fDp9K7Xr5mP28pGrXtwfud3s+2Bki3+/jMwCYAFAACAAEAAIAAQAAoCeA8huAhYALABYABAAOAKBBQABgCMQWAAQAAgABAD/5kfxWACwACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAAEAAIAAQAAgABgABAACAABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAACAAGAAEAAIAAQAAgABAAfLFHcBCwACAAcgUAAIAAQAAgABAA9BpDdBCwACAAcgcACgAUACwACAEcgsAAgABAACAAEAL/lR/FYALAAIAAYywb4xmKnI3gCMwAAAABJRU5ErkJggg=="/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="16.5" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="15" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
   </header>
 
   <main class="card t-{{ kind }}">
