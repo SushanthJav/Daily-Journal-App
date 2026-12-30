@@ -3345,6 +3345,27 @@
   .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.25)}
 }
 </style>
+
+<style>
+/* v202 desktop slider: held pill had a blue strip along its
+   bottom rim (chromatic B channel + saturate boost sampling
+   the page ambience below the overhanging pill). Neutralize:
+   no saturate boost, and a black fade over the lens layer's
+   bottom edge so the rim reads black, not blue. Desktop
+   held only; phone unchanged. */
+@media (min-width:769px){
+  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.04)}
+  /* zip technique (liquid toggle): layered inset specular
+     shadow stack on the held pill + bounce linear() easing,
+     neutral white/black only so no blue rim */
+  .secnav.held .sec-lens{transition-timing-function:linear(0 0%,.6091 3.69%,1.0259 7.24%,1.1733 9.05%,1.283 10.92%,1.3562 12.87%,1.3948 14.95%,1.4014 16.03%,1.3731 19.64%,1.3202 22.27%,1.1394 29.39%,1.0582 33.17%,.9943 37.45%,.9734 39.64%,.9593 41.92%,.9505 45.08%,.9924 63.02%,1.0046 71.2%,1 100%);
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.28),inset -1px -1px 2px rgba(255,255,255,.28),inset 1px 1px 2px rgba(0,0,0,.30),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -1px 1px 6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.30)}
+  .secnav.held.lens-ok .sec-lens-layer::after{content:"";position:absolute;
+    left:0;right:0;bottom:0;height:16px;pointer-events:none;
+    border-radius:0 0 32px 32px;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.88) 58%,#000)}
+}
+</style>
 <style>
 /* v200 journal graph caption: entries per month, Jan-Dec ticks below */
 .graph-label{position:absolute;left:var(--pad);bottom:calc(var(--pad) - 4px);z-index:2;
