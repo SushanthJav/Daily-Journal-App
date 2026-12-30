@@ -598,6 +598,16 @@
     -webkit-backdrop-filter:blur(18px) saturate(1.8) brightness(1.15);
     backdrop-filter:blur(18px) saturate(1.8) brightness(1.15);
     box-shadow:inset 0 .5px 0 rgba(255,255,255,.4),inset 0 -.5px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.10),0 8px 28px rgba(0,0,0,.35)}
+  /* v218 outer rim glass ring: backdrop saturate/brightness
+     concentrated in outer 7px ring so widgets behind refract/
+     glow through rim; center fill unchanged frosted. */
+  .secnav.webgl .gs-bar::after{content:"";position:absolute;inset:0;border-radius:99px;
+    padding:7px;pointer-events:none;
+    -webkit-backdrop-filter:blur(3px) saturate(1.9) brightness(1.22);
+    backdrop-filter:blur(3px) saturate(1.9) brightness(1.22);
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+    mask-composite:exclude}
   .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
     width:100%;height:100%;pointer-events:none;z-index:2}
   .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
@@ -759,6 +769,24 @@
   '  float l=dot(n,normalize(vec2(-.5,-.87)));',
   '  float s=rim*(.08+.6*pow(max(l,0.),3.)+.3*pow(max(-l,0.),3.));',
   '  vec4 col=c+vec4(ink*fa,fa)*(1.-c.a);',
+  /* v218 outer pill rim: same liquid-glass bend/fringe as inner
+     pill, on outer bar outline, always (idle too). Labels bent
+     + R/G/B split in rim band; directional chromatic specular
+     so rim reacts to light/background; inner pill unchanged. */
+  '  vec2 osz=vec2(barW*.5,(hei-12.*open)*.5);',
+  '  float r2=min(osz.x,osz.y);',
+  '  vec2 q2=abs(p)-osz+r2, m2=max(q2,0.);',
+  '  float d2=length(m2)+min(max(q2.x,q2.y),0.)-r2;',
+  '  vec2 n2=sign(p)*(dot(m2,m2)>0.?normalize(m2):vec2(0.,1.));',
+  '  float orim=smoothstep(-7.,-1.5,d2)*(1.-smoothstep(-1.5,.7,d2));',
+  '  vec2 oo=n2*orim*bend*.9;',
+  '  vec4 OR=lab(p-oo*1.25), OG=lab(p-oo), OB=lab(p-oo*.75);',
+  '  vec3 och=vec3(OR.a,OG.a,OB.a);',
+  '  float oa=max(max(OR.a,OG.a),OB.a)*orim;',
+  '  col=vec4(mix(col.rgb,och,oa),max(col.a,oa));',
+  '  float l2=dot(n2,normalize(vec2(-.5,-.87)));',
+  '  vec3 spec=vec3(.06+.16*pow(max(l2,0.),3.),.06+.15*pow(abs(l2),3.),.06+.16*pow(max(-l2,0.),3.));',
+  '  col+=vec4(spec*orim,orim*.30)*(1.-col.a);',
   '  gl_FragColor=col+vec4(s)*(1.-col.a);',
   '}'].join('\n');
   function paint(){
