@@ -926,6 +926,50 @@
   .sec-bg,.sec-view,.secnav .sec-lens,.sec-lens-layer{transition:none}
 }
 </style>
+
+<style>
+/* v212 phone refraction/reflection like laptop, as close as
+   Safari allows. Try the real SVG displacement backdrop on
+   iOS too (JS feature-detects backdrop-filter:url(...) and
+   adds lens-ok on phone even for Apple vendor; desktop
+   Safari unchanged). If WebKit renders it, ::after is the
+   desktop lens: full-pill backdrop, neutral center crisp,
+   rim bends/fringes only what passes the edge, and the
+   original label is masked in the narrow 65-69px band
+   (back by 74px) so there is no double home/water.
+   Fallback (no lens-ok): aligned rim layer above labels —
+   saturate/brightness reflection masked to the rim only,
+   plus chromatic inset fringe whose strength is --fringe,
+   set in JS from how far between sections the drag is
+   (0 centered, peak mid-crossing), so rainbow appears only
+   where a label passes the edge, never a constant border.
+   Specular rim stays neutral white in the lens layer. */
+@media (max-width:768px){
+  .secnav::after{content:"";position:absolute;z-index:3;pointer-events:none;
+    left:50%;top:6px;width:calc(var(--slot) - 12px);height:68px;border-radius:34px;
+    opacity:0;transform:translateX(-50%) scale(1,1);
+    -webkit-backdrop-filter:saturate(200%) brightness(1.12);
+    backdrop-filter:saturate(200%) brightness(1.12);
+    -webkit-mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
+    mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
+    box-shadow:inset calc(var(--fringe,0)*16px) 0 18px -12px rgba(255,45,85,calc(var(--fringe,0)*.60)),
+      inset calc(var(--fringe,0)*-16px) 0 18px -12px rgba(0,210,255,calc(var(--fringe,0)*.60)),
+      inset 0 calc(var(--fringe,0)*12px) 16px -12px rgba(255,190,60,calc(var(--fringe,0)*.45)),
+      inset 0 calc(var(--fringe,0)*-12px) 16px -12px rgba(150,90,255,calc(var(--fringe,0)*.45));
+    transition:opacity var(--sec-dur) ease,transform var(--sec-dur) var(--sec-spring)}
+  .secnav.held::after{opacity:1;transform:translateX(-50%) scale(1.28,1.1765)}
+  .secnav.lens-ok::after{-webkit-mask-image:none;mask-image:none;box-shadow:none;
+    -webkit-backdrop-filter:url(#lg-chroma) brightness(1.02);
+    backdrop-filter:url(#lg-chroma) brightness(1.02)}
+  .secnav.held.lens-ok .sec-view{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
+  .secnav.held .sec-lens{background:rgba(255,255,255,.02)}
+}
+@media (max-width:768px) and (prefers-reduced-motion:reduce){
+  .secnav::after{transition:none}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
   <a id="home-link" href="/" title="Back to the dashboard home" aria-label="Home">
@@ -2549,11 +2593,12 @@
   var track=nav.querySelector(".sec-track"),
       links=[].slice.call(track.querySelectorAll("a")),
       active=parseInt(nav.dataset.active||"0",10), N=links.length, pos=active;
-  if(window.CSS&&CSS.supports&&CSS.supports("backdrop-filter","url(#lg-lens)")&&!/Apple/.test(navigator.vendor||""))nav.classList.add("lens-ok");
+  if(window.CSS&&CSS.supports&&(CSS.supports("backdrop-filter","url(#lg-chroma)")||CSS.supports("-webkit-backdrop-filter","url(#lg-chroma)"))&&(!/Apple/.test(navigator.vendor||"")||innerWidth<=768))nav.classList.add("lens-ok"); /* v212: try SVG lens on iPhone too; desktop Safari unchanged */
   function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
   function slotPx(){return Math.min(340,innerWidth-32)/3;}
   function render(){
     track.style.transform="translateX(calc("+(-pos)+" * var(--slot)))";
+    nav.style.setProperty("--fringe",Math.sin(Math.PI*Math.min(1,Math.abs(pos-Math.round(pos)) )).toFixed(3)); /* v212 fringe only mid-crossing */
     links.forEach(function(a,i){
       var d=Math.abs(i-pos), t=Math.max(0,1-d);
       a.style.opacity=(0.55+0.45*t).toFixed(3);
