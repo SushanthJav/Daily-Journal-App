@@ -769,6 +769,22 @@
   .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
 }
 </style>
+
+<style>
+/* v199 desktop slider swap heights: idle untouched (bar 80px,
+   pill 64px inset 8/8). Held: bar height becomes the idle
+   pill height (80*.8=64px, centered) and pill height becomes
+   the idle bar height (64*1.25=80px), so the pill overhangs
+   the shrunken bar 8px top/bottom. Width still expands to
+   reveal neighbours; frosted idle, liquid touched, seamless
+   spring both ways. Phone unchanged. */
+@media (min-width:769px){
+  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.8)!important;
+    border-radius:32px/40px!important} /* rendered 32/32 = 64px bar semicircle */
+  .secnav.held .sec-view{clip-path:inset(8px 0 8px 0 round 32px)!important}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.25)}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
   <a id="home-link" href="/" title="Back to the dashboard home" aria-label="Home">
