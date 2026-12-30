@@ -3685,6 +3685,23 @@
     -webkit-backdrop-filter:none;backdrop-filter:none}
 }
 </style>
+<style>
+/* v217 mood feeling pills: v196 concentric calc(var(--radius) -
+   var(--pad)) computes to 0 on phone (cqw inside the subtracted
+   var), leaving square 90-degree corners on 1x1/1x2. Full-pill
+   radius instead: capped by pill height, so on 1x1 it renders
+   ~15px = widget radius 37px - pad 22px, same curve family.
+   Equal 6px gaps; 1x1 pills fill the leftover height evenly. */
+.grid .w-mood .mood-btns button{border-radius:999px}
+@media (max-width:620px){
+  .grid .w-mood[data-size="1x1"] .mood-btns,
+  .grid .w-mood[data-size="1x2"] .mood-btns{gap:6px}
+  .grid .w-mood[data-size="1x1"] .mood-btns{
+    flex:1;grid-template-rows:repeat(3,minmax(0,1fr));width:100%}
+  .grid .w-mood[data-size="1x1"] .mood-btns button{
+    min-height:0;height:100%}
+}
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
