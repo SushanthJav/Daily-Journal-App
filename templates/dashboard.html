@@ -3165,6 +3165,86 @@
   body.appearance-plain{background:#000!important}
   body.appearance-plain .card{backdrop-filter:none;-webkit-backdrop-filter:none;background:#101012}
 </style>
+<style>
+  /* v196: mood wide — feeling pills were a crammed row across
+     the middle/bottom. Wide faces now put them in a side
+     column (right), label/dots/stats(/notes) in the left
+     column distributed over the full height. Pill corner
+     radius is concentric with the widget corner:
+     radius - padding, same curve family, no uneven inset.
+     Phone 2x1 keeps the 5-across row (a side column there
+     would make 23px tap targets); it gets the same
+     concentric radius + equal gaps. */
+  .grid .w-mood .mood-btns button{
+    border-radius:calc(var(--radius) - var(--pad))}
+  .grid .w-mood[data-size="2x1"] .card-inner,
+  .grid .w-mood[data-size="2x2"] .card-inner{
+    display:grid!important;justify-content:normal!important;
+    grid-template-columns:minmax(0,1fr) 168px;
+    column-gap:16px;row-gap:16px}
+  .grid .w-mood[data-size="2x1"] .card-inner{
+    grid-template-areas:"label pills" "dots pills" "stats pills";
+    grid-template-rows:auto minmax(0,1fr) auto}
+  .grid .w-mood[data-size="2x2"] .card-inner{
+    grid-template-areas:"label pills" "dots pills" "stats pills"
+      "tall pills" "note pills";
+    grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto}
+  .grid .w-mood[data-size="2x2"] .more.mood-more,
+  .grid .w-mood[data-size="2x2"] .more-tall.mood-more{
+    align-self:center}
+  .grid .w-mood[data-size="2x2"] .card-inner:not(:has(.more-tall)){
+    grid-template-areas:"label pills" "dots pills" "stats pills"
+      "note pills";
+    grid-template-rows:auto minmax(0,1fr) auto auto}
+  .grid .w-mood .label{grid-area:label}
+  .grid .w-mood .empty-line{grid-area:label;align-self:end;
+    justify-self:end;text-align:right;margin:0}
+  .grid .w-mood .mood-dots{grid-area:dots;align-self:center;
+    width:100%;margin:0}
+  .grid .w-mood .more.mood-more{grid-area:stats}
+  @media (min-width:621px){
+    .grid .w-mood[data-size="2x2"] .more.mood-more{display:block!important}
+  }
+  .grid .w-mood .more-tall.mood-more{grid-area:tall}
+  .grid .w-mood .mood-note{grid-area:note;max-width:none}
+  .grid .w-mood[data-size="2x1"] .mood-btns,
+  .grid .w-mood[data-size="2x2"] .mood-btns{
+    grid-area:pills;display:flex;flex-direction:column;
+    gap:16px;margin:0;min-height:0}
+  .grid .w-mood[data-size="2x1"] .mood-btns button,
+  .grid .w-mood[data-size="2x2"] .mood-btns button{
+    flex:1 1 0;min-height:0;width:100%;padding:8px 12px}
+  @media (max-width:620px){
+    /* phone 2x2: narrower side column, stats stack compactly
+       in the left column, note hidden (tap card -> /mood) */
+    .grid .w-mood[data-size="2x2"] .card-inner{
+      grid-template-columns:minmax(0,1fr) 118px;
+      column-gap:12px;row-gap:12px;
+      grid-template-areas:"label pills" "dots pills" "stats pills";
+      grid-template-rows:auto minmax(0,1fr) auto}
+    .grid .w-mood[data-size="2x2"] .mood-btns{gap:12px}
+    .grid .w-mood[data-size="2x2"] .mood-btns button{
+      padding:6px 8px;font-size:.9rem}
+    .grid .w-mood[data-size="2x2"] .more.mood-more{display:block!important}
+    .grid .w-mood[data-size="2x2"] .more-stats{
+      grid-template-columns:1fr;gap:8px;padding-top:10px}
+    .grid .w-mood[data-size="2x2"] .mstat{
+      display:flex;align-items:baseline;gap:8px}
+    .grid .w-mood[data-size="2x2"] .mstat b{font-size:1rem}
+    .grid .w-mood[data-size="2x2"] .mstat span{font-size:.72rem}
+    .grid .w-mood[data-size="2x2"] .more-tall.mood-more,
+    .grid .w-mood[data-size="2x2"] .mood-note,
+    .grid .w-mood[data-size="2x2"] .mood-word{display:none!important}
+    /* phone 2x1: row stays, equal gaps all round */
+    .grid .w-mood[data-size="2x1"] .card-inner{
+      display:flex!important;flex-direction:column}
+    .grid .w-mood[data-size="2x1"] .mood-btns{
+      display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+      gap:6px;height:auto}
+    .grid .w-mood[data-size="2x1"] .mood-btns button{
+      min-height:40px;padding:8px 4px}
+  }
+</style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
 <div class="wrap">
