@@ -17,6 +17,10 @@
 <meta name="application-name" content="today">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="author" content="today">
+<meta name="subject" content="Personal journaling and wellness homescreen">
+<meta name="format-detection" content="telephone=no">
 <link rel="canonical" href="https://sushanthjav.github.io/Daily-Journal-App/body">
 <link rel="alternate" type="text/plain" href="/Daily-Journal-App/llms.txt" title="About today for language models">
 <meta property="og:type" content="website">
@@ -36,609 +40,33 @@
 <meta name="twitter:image" content="https://sushanthjav.github.io/Daily-Journal-App/icons/icon.svg">
 <meta name="twitter:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"today","alternateName":"today — daily journal","description":"today is a personal homescreen (public demo with fake data) for journaling, water, books, workout, food, activity and mood.","url":"https://sushanthjav.github.io/Daily-Journal-App/body","applicationCategory":"HealthApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Daily journal","Water tracking","Reading tracking","Workout and activity tracking","Food tracking","Mood tracking"]}</script>
-<style>.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style>
+<link rel="stylesheet" href="/Daily-Journal-App/static/tokens.css?v=243">
+<link rel="stylesheet" href="/Daily-Journal-App/static/detail.css?v=243">
 
-<style>
-  :root{--gap:22px;--pad:30px;--radius:26px;--soft:rgba(255,255,255,.72);--faint:rgba(255,255,255,.45)}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#050607;color:#fff;min-height:100vh;padding:0 var(--gap) var(--gap);
-    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-  .wrap{max-width:980px;margin:0 auto}
-  header{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);
-    padding:20px 4px 18px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:var(--gap);flex-wrap:wrap}
-  .brand{font-size:1.35rem;font-weight:700}.brand .chev{color:var(--faint);font-weight:400;margin:0 8px}
-  .brand .when{color:var(--faint);font-weight:400;margin-left:10px;font-size:1rem}
-  .pills{display:flex;gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
-    border-radius:999px;padding:5px;flex-wrap:wrap}
-  .pills a{color:var(--soft);text-decoration:none;font-size:.95rem;padding:8px 18px;border-radius:999px}
-  .pills a.on{background:rgba(255,255,255,.14);color:#fff}
-  .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:hidden;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 55px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.5);
-    backdrop-filter:blur(14px)}
-  .t-water{background:radial-gradient(90% 120% at 8% 0%,rgba(140,210,255,.5),transparent 55%),radial-gradient(80% 110% at 100% 105%,rgba(70,220,220,.45),transparent 60%),linear-gradient(155deg,rgba(24,72,150,.92),rgba(16,92,168,.88) 48%,rgba(18,140,160,.9))}
-  .t-books{background:radial-gradient(65% 90% at 16% 12%,rgba(165,225,180,.55),transparent 58%),radial-gradient(60% 85% at 96% 102%,rgba(45,190,105,.55),transparent 60%),linear-gradient(150deg,rgba(10,26,18,.96),rgba(4,10,7,.98))}
-  .t-body{background:radial-gradient(85% 80% at 30% 0%,rgba(255,170,90,.55),transparent 58%),radial-gradient(90% 110% at 100% 110%,rgba(70,200,220,.4),transparent 60%),linear-gradient(165deg,rgba(52,64,110,.92),rgba(24,58,120,.92) 60%,rgba(20,80,130,.92))}
-  .t-food{background:radial-gradient(85% 110% at 90% 0%,rgba(255,190,110,.6),transparent 55%),radial-gradient(75% 105% at 0% 112%,rgba(190,50,30,.6),transparent 62%),linear-gradient(155deg,rgba(222,110,40,.92),rgba(196,70,34,.92) 60%,rgba(150,42,28,.94))}
-  .t-mood{background:radial-gradient(80% 120% at 12% 0%,rgba(190,160,255,.55),transparent 56%),radial-gradient(75% 110% at 100% 112%,rgba(120,80,220,.55),transparent 60%),linear-gradient(150deg,rgba(58,46,120,.94),rgba(44,34,96,.94) 60%,rgba(34,26,78,.96))}
-  .label{font-size:1.35rem;font-weight:500;line-height:1.22}.label span{display:block}
-  .label .dim{color:rgba(255,255,255,.55)}
-  .hero{font-size:3.6rem;font-weight:500;letter-spacing:-.03em;line-height:1;margin-top:18px}
-  .sub{color:var(--soft);margin-top:12px}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-top:28px}
-  .stat b{display:block;font-size:1.8rem;font-weight:600}.stat span{color:var(--soft);font-size:.92rem}
-  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:22px}
-  .bar i{display:block;height:100%;background:#fff;border-radius:99px}
-  h2{font-size:1.1rem;font-weight:600;margin:34px 0 16px}
-  .hist{display:flex;flex-direction:column;gap:10px}
-  .hrow{display:grid;grid-template-columns:92px 1fr 110px;gap:16px;align-items:center;font-size:.95rem}
-  .hrow .track{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
-  .hrow .track i{display:block;height:100%;background:rgba(255,255,255,.9);border-radius:99px}
-  .hrow .val{text-align:right;color:var(--soft)}
-  .controls{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  button{font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.16);
-    border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 19px}
-  button:hover{background:rgba(255,255,255,.28)}
-  input{font:inherit;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.3);
-    border-radius:12px;padding:10px 12px;min-width:0}
-  input::placeholder{color:var(--faint)}
-  .quote{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:1.15rem;line-height:1.5;margin-top:22px}
-  .quote .by{color:var(--faint);margin-top:10px}
-  /* v101: water page bars use the same watery glowing cyan */
-  .t-water .bar i,.t-water .hist .track i{background:linear-gradient(90deg,#5fc9f5,#9fe3ff,#e8fbff);box-shadow:0 0 14px rgba(125,215,255,.8)}
-  @media (max-width:620px){:root{--pad:22px}.hero{font-size:2.7rem}.hrow{grid-template-columns:76px 1fr 86px}}
 
-  /* v103: same dark surface + accent as the homescreen */
-  :root{--gap:16px;--pad:24px;--radius:24px;--soft:rgba(235,235,245,.6);--faint:rgba(235,235,245,.38)}
-  body{background:#000;color:#f5f5f7}
-  .card{background:#1c1c1e!important;border:1px solid rgba(255,255,255,.08);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.45);backdrop-filter:none}
-  .t-water{--accent:#64d2ff}.t-books{--accent:#30d158}.t-body{--accent:#7d7aff}
-  .t-food{--accent:#ff9f0a}.t-mood{--accent:#bf5af2}
-  .label{font-size:1rem;font-weight:600}
-  .label span{display:inline}
-  .label .dim{color:var(--faint);font-weight:500}
-  .hero{font-weight:600;letter-spacing:-.035em}
-  .bar,.hrow .track{background:rgba(255,255,255,.12)}
-  .bar i,.hrow .track i{background:var(--accent);box-shadow:none!important}
-  .stat span,.hrow .val{color:var(--faint)}
-  button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.10)}
-  button:hover{background:rgba(255,255,255,.16)}
-  input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
-  .quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--soft)}
-  .pills{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
-  .pills a.on{background:rgba(255,255,255,.16)}
-  header{border-bottom-color:rgba(255,255,255,.08)}
-  :focus-visible{outline:2px solid var(--accent,#fff);outline-offset:2px}
-  /* v106b: top-right accent shade wash, same as homescreen widgets */
-  .t-water{--shade:rgba(100,210,255,.15)}.t-books{--shade:rgba(48,209,88,.15)}
-  .t-body{--shade:rgba(125,122,255,.15)}.t-food{--shade:rgba(255,159,10,.15)}
-  .t-mood{--shade:rgba(191,90,242,.15)}
-  .card{background:radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(28,28,30,0) 55%),#1c1c1e!important}
-  .t-books .quote{color:#9adbb0}
 
-  /* v111: home icon top-left replaces "today > home" */
-  .brand{display:flex;align-items:center;gap:12px}
-  .brand .when{margin-left:0}
-  .home-link{display:inline-flex;align-items:center;justify-content:center;flex:none;
-    width:40px;height:40px;margin:-6px 0 -6px -8px;border-radius:12px;color:#fff;
-    text-decoration:none;transition:background .18s ease,transform .18s ease}
-  .home-link:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
-  .home-link:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
-  .home-link .wicon{width:24px;height:24px}
-  @media (max-width:620px){.brand .when{display:inline;margin-left:0}}
 
-  .mobile-dock{display:none}
-  @media (max-width:620px){
-    :root{--gap:12px;--pad:20px;--radius:28px}
-    body{padding:0 12px calc(104px + env(safe-area-inset-bottom))}
-    header{flex-wrap:wrap;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 2px 12px;margin-bottom:12px}
-    .brand{font-size:1.1rem}
-    .brand .when{font-size:.88rem}
-    .pills{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .pills::-webkit-scrollbar{display:none}
-    .pills a{flex:none;padding:10px 16px;min-height:40px;display:flex;align-items:center}
-    .hero{font-size:2.4rem}
-    .stats{grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-    .stat b{font-size:1.45rem}
-    .controls{flex-direction:column;align-items:stretch}
-    .controls input,.controls button{width:100%;min-height:48px;font-size:16px}
-    .controls button{font-size:1rem}
-    .hrow{grid-template-columns:64px 1fr 76px;gap:10px;font-size:.88rem}
-    .hrow .val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mobile-dock{display:flex;gap:10px;align-items:center;justify-content:center;
-      position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;pointer-events:none}
-    .mobile-dock a{pointer-events:auto;display:flex;align-items:center;justify-content:center;
-      height:58px;min-width:58px;border-radius:999px;color:var(--soft);text-decoration:none;
-      background:rgba(28,28,30,.82);border:1px solid rgba(255,255,255,.12);
-      backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-      box-shadow:0 14px 34px rgba(0,0,0,.5)}
-    .mobile-dock a.home{width:128px;color:#fff;background:rgba(58,58,62,.88)}
-    .mobile-dock a .wicon{width:25px;height:25px}
-  }
 
-  /* v165: ONE bottom section slider everywhere (home/water/
-     books/journal/workout/food/mood) — 3 visible, labels scroll
-     under fixed center lens, snap nearest. Clear glass bar, subtle idle
-     pill, held clear glass grows past bar; Chrome SVG lens,
-     Safari clear specular (no grey). Replaces 3-tab dock +
-     detail-page header slider. */
-  body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
-  .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
-    transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
-    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*3);height:80px;padding:0;box-sizing:border-box; /* v173 idle height = held height */
-    border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
-    background:transparent;border:none;overflow:visible;
-    touch-action:none;-webkit-user-select:none;user-select:none;
-    -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
-  .secnav:active{cursor:grabbing}
-  /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
-  .sec-bg{position:absolute;inset:0;border-radius:120px/40px; /* v184 idle outline radius = section pill 34+6 inset; 120*.3334=40 rendered, no scaleX squash */z-index:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(28,28,30,.45),rgba(16,16,18,.42));backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%); /* v178 a little less frosted bar */
-    box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.3334) /* v183 idle single section */;will-change:transform;
-    transition:transform .38s cubic-bezier(.22,1.4,.36,1),border-radius .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-bg{transform:scaleX(1);border-radius:40px}
-  .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
-    clip-path:inset(0 33.333% 0 33.333% round 40px) /* v184 clip matches outline */ /* v183 only current section */;transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)}
-  .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
-  .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
-    white-space:nowrap;pointer-events:none;background:transparent;border:none;box-shadow:none;
-    backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:0;
-    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
-  .sec-track a .wicon{width:23px;height:23px}
-  .sec-lens{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);
-    width:calc(var(--slot) - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0; /* v175 clear pill, opaque bar */
-    pointer-events:none;overflow:hidden;
-    transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
-  /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border:none} /* v175 held clear glass */
-  .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
-  .secnav.held.lens-ok .sec-lens-layer{opacity:1} /* v175 refraction back */
-  @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
 
-  /* v150: liquid glass card matching the black dock —
-     pure black page, faint accent ambience, dark glass
-     sheet (black alpha, no grey wash, no border outline),
-     specular top edge, accent shade top-right subtle. */
-  body{background:
-    radial-gradient(60% 45% at 85% 0%,var(--shade,rgba(255,255,255,.06)),transparent 70%),
-    radial-gradient(50% 40% at 8% 96%,rgba(125,122,255,.08),transparent 70%),
-    #000;background-attachment:fixed}
-  header{border-bottom-color:transparent}
-  .card{
-    background:
-      radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(0,0,0,0) 55%),
-      linear-gradient(160deg,rgba(30,30,34,.60),rgba(10,10,12,.68))!important;
-    border:1px solid transparent;
-    backdrop-filter:blur(22px) saturate(1.5);
-    -webkit-backdrop-filter:blur(22px) saturate(1.5);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
-      inset 0 -1px 0 rgba(255,255,255,.04),
-      0 18px 44px rgba(0,0,0,.5)}
-  .pills{background:rgba(12,12,14,.62);border-color:transparent;
-    backdrop-filter:blur(18px) saturate(1.4);
-    -webkit-backdrop-filter:blur(18px) saturate(1.4);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-  .pills a.on{background:rgba(0,0,0,.85);color:#fff}
-  button{background:rgba(0,0,0,.45);border-color:transparent;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
-  button:hover{background:rgba(0,0,0,.62)}
-  input{background:rgba(0,0,0,.5);border-color:transparent;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
 
-  .logout-btn{background:none;border:0;box-shadow:none;color:var(--faint);font:inherit;
-    font-size:.88rem;cursor:pointer;padding:6px 2px;flex:none}
-  .logout-btn:hover{background:none;color:#fff}
-  @media (max-width:620px){
-    .logout-btn{margin-left:auto}
-  }
 
-  /* v192: desktop only — glass section slider moves from bottom
-     to top center of the header. Phone (<=768px) unchanged. */
-  @media (min-width:769px){
-    header{min-height:108px;padding:14px 4px}
-    .mobile-dock.secnav{top:14px;bottom:auto}
-    body{padding-bottom:var(--gap)}
-  }
 
-  /* v193 desktop liquid glass, real refraction: edge-weighted
-     displacement map (neutral center, rim ramp; feImage sized in
-     px to the lens — % sizing samples outside the map in Chrome
-     backdrop-filter and shifts everything uniformly) bends whatever is
-     behind the lens; R/G/B scales 18/16.5/15 give a subtle ~1.2px
-     chromatic split at the rim only, zero in the middle. No
-     rainbow shadows, no saturate boost. Lens sits above the track
-     on desktop so labels bend as they slide under it. Chrome only
-     (lens-ok excludes Apple vendor); phone unchanged. */
-  @media (min-width:769px){
-    .secnav.lens-ok .sec-lens{z-index:2;background:rgba(255,255,255,.04);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
-        inset 0 -1px 0 rgba(255,255,255,.10),
-        inset 1px 0 0 rgba(255,255,255,.14),
-        inset -1px 0 0 rgba(255,255,255,.14),
-        0 10px 28px rgba(0,0,0,.30)}
-    .secnav.lens-ok .sec-lens-layer{opacity:1;
-      backdrop-filter:url(#lg-chroma) blur(.4px) brightness(1.03)}
-    .secnav.held.lens-ok .sec-lens{background:rgba(255,255,255,.03)}
-  }
-</style>
-<style>
-  /* v195: person/settings icon in header (logout lives in settings) */
-  .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
-    border-radius:50%;color:#fff;text-decoration:none;background:rgba(12,12,14,.62);
-    backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-  .iconbtn .wicon{width:22px;height:22px}
-  @media (max-width:620px){.iconbtn{width:40px;height:40px;margin-left:auto}}
-  body.appearance-plain{background:#000!important}
-  body.appearance-plain .card{backdrop-filter:none;-webkit-backdrop-filter:none}
-</style>
 
-<style>
-/* v197 desktop slider: bar FIXED size (never grows/shrinks with pill),
-   pill grows inside it without top/bottom edge cut-off, stronger
-   liquid glass using zip technique (layered multi-directional inset
-   specular shadows on pill+bar). Phone unchanged. */
-@media (min-width:769px){
-  .mobile-dock.secnav{overflow:visible}
-  .sec-bg{transform:none!important;border-radius:40px!important;transition:none;
-    box-shadow:inset 1px -1px 2px rgba(255,255,255,.35),inset 0 -1px 2px rgba(255,255,255,.35),inset -1px -1px 2px rgba(255,255,255,.35),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.18),0 18px 44px rgba(0,0,0,.35)}
-  .secnav.held .sec-bg{transform:none!important;border-radius:40px!important}
-  .sec-view{clip-path:inset(0 0 0 0 round 40px)!important;transition:none}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
-  .sec-lens{top:8px;bottom:8px;border-radius:32px;overflow:visible}
-  .sec-lens-layer{border-radius:32px;overflow:hidden}
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.10)}
-  .secnav.lens-ok .sec-lens{
-    box-shadow:inset 1px -1px 2px rgba(255,255,255,.55),inset 0 -1px 2px rgba(255,255,255,.55),inset -1px -1px 2px rgba(255,255,255,.55),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.28),inset -1px 1px 6px rgba(0,0,0,.28),inset -2px -1px 2px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.30)}
-  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.08) saturate(1.35)}
-}
-</style>
 
-<style>
-/* v198 desktop slider: idle bar hugs the pill (single current
-   section only, like phone v183), bar HEIGHT never grows;
-   press-hold expands bar width to reveal neighbours while the
-   pill itself grows. Idle pill = frosted glass, NO red/blue
-   fringe (refraction layer fully off); liquid-glass refraction
-   crossfades in only while touched, seamless both ways.
-   Phone unchanged. */
-@media (min-width:769px){
-  .sec-bg{transform:scaleX(.3334)!important;border-radius:120px/40px!important;
-    transition:transform .42s cubic-bezier(.22,1.4,.36,1),border-radius .42s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-bg{transform:scaleX(1)!important;border-radius:40px!important}
-  .sec-view{clip-path:inset(0 33.333% 0 33.333% round 40px)!important;
-    transition:clip-path .42s cubic-bezier(.22,1.4,.36,1)}
-  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
-  /* idle pill: frosted glass UNDER the label (crisp icon/text,
-     no chromatic fringe), soft specular only */
-  .secnav .sec-lens{z-index:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
-    backdrop-filter:none;-webkit-backdrop-filter:none; /* frosted look, no nested-backdrop ghost/fringe */
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); /* equal all around */
-    transition:transform .42s cubic-bezier(.22,1.4,.36,1),background .3s ease,box-shadow .3s ease}
-  .secnav.lens-ok .sec-lens{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
-  .secnav.lens-ok .sec-lens-layer{opacity:0;transition:opacity .3s ease}
-  /* touched: pill grows, rises above labels, liquid refraction fades in */
-  .secnav.held .sec-lens{z-index:2;background:rgba(255,255,255,.03);
-    backdrop-filter:none;-webkit-backdrop-filter:none}
-  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
-  /* idle bar rim softened: v197 layered specular read as a
-     second bright outline around the hugging bar */
-  .sec-bg{border:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35)} /* v198 bar border: 1px equal all around, no uneven white bottom */
-}
-@media (min-width:769px) and (prefers-reduced-motion:reduce){
-  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
-}
-</style>
 
-<style>
-/* v199 desktop slider swap heights: idle untouched (bar 80px,
-   pill 64px inset 8/8). Held: bar height becomes the idle
-   pill height (80*.8=64px, centered) and pill height becomes
-   the idle bar height (64*1.25=80px), so the pill overhangs
-   the shrunken bar 8px top/bottom. Width still expands to
-   reveal neighbours; frosted idle, liquid touched, seamless
-   spring both ways. Phone unchanged. */
-@media (min-width:769px){
-  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.8)!important;
-    border-radius:32px/40px!important} /* rendered 32/32 = 64px bar semicircle */
-  .secnav.held .sec-view{clip-path:inset(8px 0 8px 0 round 32px)!important}
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.25)}
-}
-</style>
 
-<style>
-/* v203 desktop slider: rim color comes from actual
-   refraction of what is behind the pill (v202 black fade
-   removed). Blue strip was the 30/26/22 channel split
-   (8px R-to-B at the rim); scales now 25/24/23 so the
-   fringe is ~1px and neutral, no saturate boost. Desktop
-   held only; phone unchanged. */
-@media (min-width:769px){
-  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.02)}
-  /* zip technique (liquid toggle): layered inset specular
-     shadow stack on the held pill + bounce linear() easing,
-     neutral white/black only so no blue rim */
-  .secnav.held .sec-lens{transition-timing-function:linear(0 0%,.6091 3.69%,1.0259 7.24%,1.1733 9.05%,1.283 10.92%,1.3562 12.87%,1.3948 14.95%,1.4014 16.03%,1.3731 19.64%,1.3202 22.27%,1.1394 29.39%,1.0582 33.17%,.9943 37.45%,.9734 39.64%,.9593 41.92%,.9505 45.08%,.9924 63.02%,1.0046 71.2%,1 100%);
-    box-shadow:inset 1px -1px 2px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.28),inset -1px -1px 2px rgba(255,255,255,.28),inset 1px 1px 2px rgba(0,0,0,.30),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -1px 1px 6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.30)}
-}
-</style>
-<style>
-/* v205 desktop slider slower expand (.78s gentle spring, was .52s); v204: buttery idle<->held + crisp icons.
-   Icons were blurry because the held lens sat ABOVE the labels
-   (z2) with backdrop blur(.6px)+displacement over them. Lens
-   now always sits UNDER the labels (bg z0, lens z1, view z2)
-   and the blur is gone — displacement map is neutral in the
-   center, so only the rim refracts the background behind the
-   pill; icon/text paint on top, untouched.
-   Jumpiness was mismatched motion: bounce linear() on the
-   held pill vs spring on bar/clip, .3s opacity vs .42s
-   geometry, instant z-index flip, gradient->flat background
-   swap. Now ONE spring + duration drives bar, clip, pill,
-   shadow and refraction crossfade, both directions. */
-@media (min-width:769px){
-  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s}
-  .sec-bg{transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
-  .sec-view{z-index:2;transition:clip-path var(--sec-dur) var(--sec-spring)}
-  .secnav .sec-lens,.secnav.lens-ok .sec-lens,.secnav.held .sec-lens,.secnav.held.lens-ok .sec-lens{z-index:1;
-    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
-    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring)}
-  .secnav.held .sec-lens{transition-timing-function:var(--sec-spring)}
-  .secnav.lens-ok .sec-lens-layer{opacity:0;
-    backdrop-filter:url(#lg-chroma) brightness(1.02);
-    transition:opacity var(--sec-dur) ease}
-  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
-}
-@media (min-width:769px) and (prefers-reduced-motion:reduce){
-  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
-}
-</style>
-<style>
-/* v207 desktop slider TRUE refraction, no rainbow edge:
-   v206's chromatically tinted inset box-shadow painted a
-   constant rainbow inner border around the pill the whole
-   time it was held, regardless of what was behind it.
-   Deleted entirely — no tinted specular, no inner border.
-   What remains is only the location-based displacement:
-   a rim-masked backdrop layer above the labels (mask center
-   transparent, so the centered icon/text stay crisp) whose
-   edge-weighted map bends/fringes ONLY whatever actually
-   passes under the pill edge — a label/icon sliding through
-   the rim, or the background behind the overhang. Over plain
-   black there is no rainbow at all, because there is nothing
-   there to refract. Neutral brightness, no saturate boost.
-   Idle: layer opacity 0, frosted pill. Held: crossfades in
-   on the same .78s spring, swap heights / slow expand
-   unchanged. Phone unchanged. */
-@media (min-width:769px){
-  .secnav.lens-ok::after{content:"";position:absolute;z-index:3;
-    pointer-events:none;left:50%;top:8px;width:calc(var(--slot) - 12px);height:64px;
-    border-radius:32px;opacity:0;box-shadow:none;
-    transform:translateX(-50%) scale(1,1);
-    backdrop-filter:url(#lg-chroma) brightness(1.02);
-    /* v209 full-pill backdrop (no rim mask): replaces original
-       inside pill, neutral center crisp, rim refracted only */
-    transition:opacity var(--sec-dur) ease,
-      transform var(--sec-dur) var(--sec-spring)}
-  .secnav.held.lens-ok::after{opacity:1;
-    transform:translateX(-50%) scale(1.28,1.25)}
-  /* under-label lens layer: neutral too, bends bar/widgets only */
-  .secnav.held.lens-ok .sec-lens-layer{
-    backdrop-filter:url(#lg-chroma) brightness(1.02)}
-}
-@media (min-width:769px) and (prefers-reduced-motion:reduce){
-  .secnav.lens-ok::after{transition:none}
-}
-</style>
-<style>
-/* v208 red dot gone: displacement map regenerated at exact
-   pill size 101x68 (was 256x144 sampled 1:1, so pill read
-   map corner extreme -> red ghost at top). Neutral center,
-   rim-only ramp; chromatic split 30/27/24, map amplitude 72 so rainbow fringe
-   appears only where background/label actually crosses rim
-   while sliding. Idle frosted, phone unchanged. */
-</style>
 
-<style>
-/* v210: label gap fix. v209 mask hid regular label until 96px
-   from center (~31px past held pill edge at ~65px), leaving giant
-   gap/shadow. Narrow band: transparent only 65-69px, regular fully
-   back by 74px (~9px past edge), refracted only at rim, no double.
-   Desktop lens-ok held only; phone unchanged. */
-@media (min-width:769px){
-  .secnav.held.lens-ok .sec-view{
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
-}
-</style>
-<style>
-/* v211 phone slider = desktop style: idle bar hugs single
-   current section, frosted pill, equal thin ring, no fringe.
-   Held: heights swap (bar 80->68 = idle pill height, pill
-   68->80 = idle bar height, overhangs 6px top/bottom), slow
-   .78s gentle expand revealing neighbours. Safari cannot do
-   SVG backdrop displacement, so held pill is a clear-glass
-   approximation: transparent center, specular rim only at
-   the edge, labels single/crisp on top (no displaced copy,
-   so no double label and no masked gap). Desktop unchanged. */
-@media (max-width:768px){
-  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s;overflow:visible}
-  .sec-bg{transform:scaleX(.3334);border-radius:120px/40px;border:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35);
-    transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
-  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.85);border-radius:34px/40px}
-  .sec-view{z-index:2;clip-path:inset(0 33.333% 0 33.333% round 40px);
-    transition:clip-path var(--sec-dur) var(--sec-spring)}
-  .secnav.held .sec-view{clip-path:inset(6px 0 6px 0 round 34px)}
-  .secnav .sec-lens{z-index:1;top:6px;bottom:6px;border-radius:34px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
-    backdrop-filter:none;-webkit-backdrop-filter:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
-    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease}
-  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.1765);
-    background:rgba(255,255,255,.03);
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.30)}
-  .sec-lens-layer{opacity:0;border-radius:34px;background:transparent;
-    box-shadow:inset 0 12px 18px -14px rgba(255,255,255,.55),inset 0 -12px 18px -14px rgba(255,255,255,.35),inset 12px 0 18px -14px rgba(255,255,255,.40),inset -12px 0 18px -14px rgba(255,255,255,.40);
-    transition:opacity var(--sec-dur) ease}
-  .secnav.held .sec-lens-layer{opacity:1}
-}
-@media (max-width:768px) and (prefers-reduced-motion:reduce){
-  .sec-bg,.sec-view,.secnav .sec-lens,.sec-lens-layer{transition:none}
-}
-</style>
 
-<style>
-/* v212 phone refraction/reflection like laptop, as close as
-   Safari allows. Try the real SVG displacement backdrop on
-   iOS too (JS feature-detects backdrop-filter:url(...) and
-   adds lens-ok on phone even for Apple vendor; desktop
-   Safari unchanged). If WebKit renders it, ::after is the
-   desktop lens: full-pill backdrop, neutral center crisp,
-   rim bends/fringes only what passes the edge, and the
-   original label is masked in the narrow 65-69px band
-   (back by 74px) so there is no double home/water.
-   Fallback (no lens-ok): aligned rim layer above labels —
-   saturate/brightness reflection masked to the rim only,
-   plus chromatic inset fringe whose strength is --fringe,
-   set in JS from how far between sections the drag is
-   (0 centered, peak mid-crossing), so rainbow appears only
-   where a label passes the edge, never a constant border.
-   Specular rim stays neutral white in the lens layer. */
-@media (max-width:768px){
-  .secnav::after{content:"";position:absolute;z-index:3;pointer-events:none;
-    left:50%;top:6px;width:calc(var(--slot) - 12px);height:68px;border-radius:34px;
-    opacity:0;transform:translateX(-50%) scale(1,1);
-    -webkit-backdrop-filter:saturate(200%) brightness(1.12);
-    backdrop-filter:saturate(200%) brightness(1.12);
-    -webkit-mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
-    mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
-    box-shadow:inset calc(var(--fringe,0)*16px) 0 18px -12px rgba(255,45,85,calc(var(--fringe,0)*.60)),
-      inset calc(var(--fringe,0)*-16px) 0 18px -12px rgba(0,210,255,calc(var(--fringe,0)*.60)),
-      inset 0 calc(var(--fringe,0)*12px) 16px -12px rgba(255,190,60,calc(var(--fringe,0)*.45)),
-      inset 0 calc(var(--fringe,0)*-12px) 16px -12px rgba(150,90,255,calc(var(--fringe,0)*.45));
-    transition:opacity var(--sec-dur) ease,transform var(--sec-dur) var(--sec-spring)}
-  .secnav.held::after{opacity:1;transform:translateX(-50%) scale(1.28,1.1765)}
-  .secnav.lens-ok::after{-webkit-mask-image:none;mask-image:none;box-shadow:none;
-    -webkit-backdrop-filter:url(#lg-chroma) brightness(1.02);
-    backdrop-filter:url(#lg-chroma) brightness(1.02)}
-  .secnav.held.lens-ok .sec-view{
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
-  .secnav.held .sec-lens{background:rgba(255,255,255,.02)}
-}
-@media (max-width:768px) and (prefers-reduced-motion:reduce){
-  .secnav::after{transition:none}
-}
-</style>
 
-<style>
-/* v213 phone pre-rendered refraction: iOS Safari does not do
-   SVG backdrop-filter, but it DOES do SVG element filters.
-   So the refraction is precomputed on a duplicate label track
-   clipped to the pill: feDisplacementMap (element filter,
-   #lg-prerender) + R/G/B channel split bends/fringes labels
-   only at the pill edge, neutral center stays crisp. Original
-   labels are masked inside the pill band, so no double label;
-   regular label pops out immediately past the edge. A blurred
-   duplicate behind approximates background reflection.
-   Idle: refract box scaled to idle pill, inner counter-scaled
-   so label size never changes; held grows to held pill on the
-   same .78s spring. Desktop unchanged. */
-.sec-refract{display:none}
-@media (max-width:768px){
-  .secnav::after{display:none!important} /* v212 backdrop attempt off */
-  .secnav .sec-lens-layer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-  .secnav .sec-view{
-    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - var(--slot)*.64 + 3px),transparent calc(50% - var(--slot)*.64 + 8px),transparent calc(50% + var(--slot)*.64 - 8px),#000 calc(50% + var(--slot)*.64 - 3px),#000 100%);
-    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - var(--slot)*.64 + 3px),transparent calc(50% - var(--slot)*.64 + 8px),transparent calc(50% + var(--slot)*.64 - 8px),#000 calc(50% + var(--slot)*.64 - 3px),#000 100%)}
-  .sec-refract{display:block;position:absolute;z-index:3;pointer-events:none;
-    left:50%;top:0;width:calc((var(--slot) - 12px)*1.28);height:80px;
-    border-radius:40px;overflow:hidden;
-    transform:translateX(-50%) scale(.78,.85);
-    transition:transform var(--sec-dur) var(--sec-spring)}
-  .secnav.held .sec-refract{transform:translateX(-50%) scale(1,1)}
-  .sec-refract-fx,.sec-refract-glow{position:absolute;inset:0;
-    transform:scale(1.282,1.1765);
-    transition:transform var(--sec-dur) var(--sec-spring)}
-  .secnav.held .sec-refract-fx,.secnav.held .sec-refract-glow{transform:scale(1,1)}
-  .sec-refract-fx{filter:url(#lg-prerender)}
-  .sec-refract-glow{filter:blur(7px) saturate(220%) brightness(1.25);opacity:.12}
-  .sec-refract .sec-track{top:0;bottom:0}
-}
-@media (max-width:768px) and (prefers-reduced-motion:reduce){
-  .sec-refract,.sec-refract-fx,.sec-refract-glow{transition:none}
-}
-</style>
 
-<style>
-/* v214 phone liquid glass per spec: no pre-rendered duplicate
-   track (that doubled labels on iPhone), no nested blur.
-   Track is plain translucent; the pill/thumb is the ONE glass
-   layer: backdrop blur(22px) saturate(200%) brightness(1.15),
-   rim highlights inset, spring stretch while dragging.
-   Labels are a single track above the pill, crisp. Idle hug,
-   held height swap and slow .78s expand unchanged. Shell
-   already has viewport-fit=cover + apple-mobile-web-app meta;
-   bar clears home indicator via safe-area-inset-bottom. */
-@media (max-width:768px){
-  .mobile-dock.secnav{bottom:calc(14px + env(safe-area-inset-bottom))}
-}
-@media (min-width:0px){ /* v236: phone fallback slider also on desktop (top) */
-  .mobile-dock.secnav{touch-action:none;-webkit-tap-highlight-color:transparent}
-  .sec-refract{display:none!important}
-  .secnav::after{display:none!important}
-  .sec-bg{backdrop-filter:none;-webkit-backdrop-filter:none;
-    background:transparent;box-shadow:none} /* v239 fallback: clear, no grey */
-  .secnav .sec-view{z-index:2;-webkit-mask-image:none;mask-image:none}
-  .secnav .sec-lens{z-index:1;overflow:hidden;
-    background:transparent;
-    -webkit-backdrop-filter:none;backdrop-filter:none;
-    border:none;box-shadow:none; /* v239 fallback: clear, no frost */
-    will-change:transform;
-    transition:transform var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease,box-shadow var(--sec-dur) ease}
-  .secnav.held .sec-lens{background:transparent} /* v239 */
-  .secnav.held.is-dragging .sec-lens{transform:translateX(-50%) scale(1.34,1.22)}
-  .sec-lens-layer{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
-    box-shadow:none} /* v221 fallback lens layer: no white rim */
-}
-@media (prefers-reduced-motion:reduce){
-  .secnav .sec-lens{transition:none}
-}
-</style>
 
-<style>
-/* v215 WebGL glass slider (Claude design, user-verified); v236 same on desktop top:
-   labels drawn once into a canvas strip, fragment shader bends/
-   fringes them only at the pill edge, spring open/pos, idle hug,
-   held height swap. No WebGL -> class never added, v214 fallback slider runs. */
-@media (min-width:0px){
-  .secnav.webgl .sec-bg,.secnav.webgl .sec-view,.secnav.webgl .sec-lens{display:none!important}
-  .secnav .gs-bar,.secnav canvas.gs-canvas{display:none}
-  .secnav.webgl .gs-bar{display:block;position:absolute;left:50%;top:50%;
-    transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
-    background:transparent; /* v220 no constant tint: colour only from backdrop behind */
-    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on outer pill; glass = backdrop tint + shader fringe only */
-  /* v219 entire slider liquid glass: outer bar AND inner pill
-     both clear (no frosted grey fill), backdrop saturate/
-     brightness reacts to widgets behind, specular rim all
-     around; shader bends/fringes labels at both edges. */
-  .secnav .gs-pill{display:none}
-  .secnav.webgl .gs-pill{display:block;position:absolute;left:50%;top:50%;
-    transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
-    background:transparent;
-    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on inner pill */
-  .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
-    width:100%;height:100%;pointer-events:none;z-index:2}
-  .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
-  .secnav.webgl:focus-within{outline:2px solid #fff;outline-offset:2px;border-radius:42px}
-}
-@media (prefers-contrast:more){
-  .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff;
-    -webkit-backdrop-filter:none;backdrop-filter:none}
-}
-</style>
+
+
+
+
+
+
+
 </head>
 <body class="appearance-glass">
 <script>
@@ -667,11 +95,11 @@ window.__DEMO_JOURNAL__ = {"id": 1, "name": "default", "days": [{"date": "2027-0
   document.addEventListener("submit", function(e){ e.preventDefault(); }, true);
 })();
 </script>
-<div aria-label="Demo notice" style="position:fixed;left:12px;bottom:12px;z-index:9999;pointer-events:none;background:rgba(20,20,24,.72);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font:12px -apple-system,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(8px)">demo · fake data · read-only</div>
+<div class="demo-badge" aria-label="Demo notice">demo · fake data · read-only</div>
 
 <div class="wrap">
   <header>
-    <div class="brand"><a class="home-link" href="/Daily-Journal-App/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><h1 id="page-title" style="font:inherit;display:inline">workout</h1><span class="when">Thursday, December 31</span></div>
+    <div class="brand"><a class="home-link" href="/Daily-Journal-App/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><h1 id="page-title">workout</h1><time class="when" datetime="2026-12-31">Thursday, December 31</time></div>
     <a class="iconbtn settings-btn" href="/Daily-Journal-App/settings/" aria-label="Settings" title="Settings"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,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"/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="27" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
   </header>
 
@@ -786,39 +214,7 @@ window.__DEMO_JOURNAL__ = {"id": 1, "name": "default", "days": [{"date": "2027-0
   <nav class="mobile-dock secnav" aria-label="Sections" data-active="4"><div class="sec-bg" aria-hidden="true"></div><div class="sec-view"><div class="sec-track"><a href="/Daily-Journal-App/" aria-label="home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg><span>home</span></a><a href="/Daily-Journal-App/water/" aria-label="water"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.4 6 10.4a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/></svg><span>water</span></a><a href="/Daily-Journal-App/books/" aria-label="books"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5V4.5"/><path d="M19 18v3H6.5A1.5 1.5 0 0 1 5 19.5"/></svg><span>books</span></a><a href="/Daily-Journal-App/journal/" aria-label="journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span>journal</span></a><a href="/Daily-Journal-App/body/" aria-label="workout"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span>workout</span></a><a href="/Daily-Journal-App/food/" aria-label="food"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c.8-2 2.6-3.2 4.8-3-.2 2.2-1.6 3.8-3.8 4"/><path d="M12 8c-1.4-1.2-3.4-1.5-5-.4C4.8 9.1 5 13 6.6 16.4c1.2 2.6 2.7 4.1 4.2 4.1.8 0 1.2-.3 1.2-.3s.4.3 1.2.3c1.5 0 3-1.5 4.2-4.1C19 13 19.2 9.1 17 7.6c-1.6-1.1-3.6-.8-5 .4z"/></svg><span>food</span></a><a href="/Daily-Journal-App/mood/" aria-label="mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.6h.01M15 9.6h.01"/></svg><span>mood</span></a></div></div><div class="sec-lens" aria-hidden="true"><div class="sec-lens-layer"></div></div></nav>
 
 
-<style>
-/* v224 phone slider hybrid (held rainbow weaker): idle untouched = Claude v222 glass
-   (bend12 band16 fringe.22 spec.28 arcs, outer blur6/sat1.8/br1.12,
-   inner blur1/sat1.15/br1.08); held/dragging = v221 look+behavior
-   (bend8 sideways only, no specular outline, outer blur4/sat1.6/
-   br1.1, inner blur2/sat1.7/br1.12, side labels .75, pill fill .02,
-   outer-rim overlay, haptic tick, v221 release/cancel/snap).
-   Blend t=clamp(open) rides the existing spring, so the glass
-   morphs smoothly idle<->held with no pop. v236: desktop top slider identical. */
-@media (min-width:0px){
- .secnav.webgl{background:none!important;border:0!important;box-shadow:none!important;filter:none!important;
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask:none!important;mask:none!important;opacity:1;
-  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
- .secnav.webgl::before,.secnav.webgl::after{display:none!important}
- .secnav.webgl .gs-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
- .secnav.webgl .gs-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
- .secnav.webgl canvas.gs-canvas{inset:auto;left:0;top:50%;width:100%;height:92px;margin-top:-46px}
- .secnav canvas.gs-idle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none} /* v229 idle lens */
- .secnav .sec-bg,.secnav .sec-lens,.secnav .sec-lens-layer{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important;border:0!important} /* v239 no frost in any slider layer */
-}
-@media (min-width:769px){ /* v241 desktop touched on pure black: subtle white outline bar+pill, fades out over widgets/colour */
- .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{transition:box-shadow .35s ease}
- .secnav.webgl.black-held .gs-bar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);z-index:2} /* above lens, below labels */
- .secnav.webgl.black-held .gs-pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);visibility:visible!important;z-index:2}
-}
-@media (min-width:769px) and (prefers-reduced-motion:reduce){ /* v240 fallback: exact phone .78s extend/grow on desktop */
- .sec-bg,.sec-view,.secnav .sec-lens{transition-duration:.78s!important;transition-timing-function:cubic-bezier(.32,1.08,.24,1)!important}
-}
-@media (prefers-contrast:more){
- .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
- .secnav canvas.gs-idle{display:none}
-}
-</style>
+
 <script>
 /* v229 IDLE-ONLY lens. iOS Safari cannot displace a live backdrop, so this repaints what is
    behind the pill (boxes, gradients, text, SVG) into a small canvas and bends THAT copy in a
@@ -1310,7 +706,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
 })();
 </script>
 
-<style>.card{font-variant-numeric:tabular-nums}.bar i,.hrow .track i{transition:width 1.4s cubic-bezier(.25,.46,.45,.94)}</style>
+
 <!-- v236: desktop dg idle glass removed; desktop uses exact iPhone WebGL slider above -->
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/Daily-Journal-App/sw.js").catch(function(){});});}</script>
 
@@ -1388,5 +784,15 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   })(performance.now());
 })();
 </script>
+<noscript><div class="noscript-note"><h2>today — personal homescreen</h2>
+<p>today is a private personal homescreen for daily journaling and wellness
+tracking: water intake, books and reading progress, workouts and activity,
+food and calories, and mood, each with its own widget and detail page.
+This public demo uses fake data only and needs JavaScript for its widgets,
+liquid-glass section slider and count-up animations. Sections:
+<a href="/Daily-Journal-App/">home</a>, <a href="/Daily-Journal-App/water/">water</a>,
+<a href="/Daily-Journal-App/books/">books</a>, <a href="/Daily-Journal-App/journal/">journal</a>,
+<a href="/Daily-Journal-App/body/">workout</a>, <a href="/Daily-Journal-App/food/">food</a> and
+<a href="/Daily-Journal-App/mood/">mood</a>.</p></div></noscript>
 </body>
 </html>
