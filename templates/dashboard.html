@@ -11,7 +11,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="today">
-<title>today</title>
+<title>today — personal homescreen</title>
+<meta name="description" content="today is a private personal homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta name="keywords" content="personal journal, daily journal, habit tracker, water tracker, reading tracker, workout tracker, food tracker, mood tracker, mental health">
+<meta name="application-name" content="today">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="{{ request.url_root }}">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="About today for language models">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="today">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="today — personal homescreen">
+<meta property="og:description" content="today is a private personal homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta property="og:url" content="{{ request.url_root }}">
+<meta property="og:image" content="{{ request.url_root }}icons/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="today — personal homescreen">
+<meta name="twitter:description" content="today is a private personal homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta name="twitter:image" content="{{ request.url_root }}icons/icon-512.png">
+<meta name="twitter:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"today","alternateName":"today — daily journal","description":"today is a private personal homescreen for journaling, water, books, workout, food, activity and mood.","url":"{{ request.url_root }}","applicationCategory":"HealthApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Daily journal","Water tracking","Reading tracking","Workout and activity tracking","Food tracking","Mood tracking"]}</script>
+<style>.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style>
+
 <style>
   /* v92: homescreen matched to Sushanth's reference image —
      near-black page, glassy translucent gradient cards with soft
@@ -3720,8 +3746,8 @@
 <div class="wrap">
   <header>
     <div class="brand"><a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><span class="when">{{ home.today_label }}</span></div>
-    <nav class="pills">
-      <a class="on" href="/">home</a>
+    <nav class="pills" aria-label="Sections">
+      <a class="on" href="/" aria-current="page">home</a>
       <a href="/water">water</a>
       <a href="/books">books</a>
       <a href="/journal">journal</a>
@@ -3737,14 +3763,15 @@
   </header>
 
   <div class="tray" id="tray">
-    <div class="tray-head"><h3>widgets — drag or tap to add</h3>
+    <div class="tray-head"><h2>widgets — drag or tap to add</h2>
       <span class="tray-btns"><button id="default-btn" type="button">reset layout</button>
       <button id="cancel-btn" type="button">Cancel</button></span></div>
     <div class="chips" id="chips"></div>
   </div>
-  <main class="grid" id="grid">
+  <main class="grid" id="grid" aria-labelledby="page-title">
+    <h1 class="sr-only" id="page-title">today — your personal homescreen</h1>
     <!-- WATER -->
-    <section class="card s2x1 w-water" id="water" data-card="water" data-href="/water" data-name="Water" data-size="2x1">
+    <section class="card s2x1 w-water" id="water" data-card="water" data-href="/water" data-name="Water" data-size="2x1" aria-labelledby="water-heading">
       <svg class="water-ring" viewBox="0 0 360 360" aria-hidden="true">
         <defs>
           <!-- watery fill: pale foam at the bright leading cap,
@@ -3779,11 +3806,11 @@
           stroke-dashoffset="{{ 930 - (930 * home.water.pct // 100) }}"
           transform="rotate(112 180 180)"/>
       </svg>
-      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.3 6 10.6a6 6 0 1 1-12 0C6 10.8 8.8 7.5 12 3.5z"/></svg></span><span>water</span><span class="dim">today</span></div>
+      <h2 class="label has-icon" id="water-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.3 6 10.6a6 6 0 1 1-12 0C6 10.8 8.8 7.5 12 3.5z"/></svg></span><span>water</span><span class="dim">today</span></h2>
       <div class="water-pct" id="water-pct">{{ home.water.pct }}%</div>
       <div class="water-right">
         <div class="water-amount"><span id="water-liters">{{ home.water.liters }}</span>L of {{ (home.water.goal_ml/1000)|string|trim("0")|trim(".") }}L</div>
-        <div class="week" id="water-week" aria-label="Water this week">
+        <div class="week" id="water-week" aria-label="Water this week" role="img">
           {% for d in home.water.week %}
           <div class="col {{ 'today' if d.today }}"><div class="pill"><i {% if d.today %}id="water-today-fill" {% endif %}style="height:{{ d.pct }}%"></i></div><div class="day">{{ d.label }}</div></div>
           {% endfor %}
@@ -3797,23 +3824,23 @@
           </div>
         </div>
         <div class="more-tall water-more">
-          <div class="last14" id="water-last14" aria-label="Water last 14 days">
+          <div class="last14" id="water-last14" aria-label="Water last 14 days" role="img">
             {% for d in home.water.last14 %}<div class="b {{ 'today' if d.today }}" title="{{ d.ml }} ml"><i style="height:{{ [d.pct,4]|max }}%"></i><span>{{ d.label }}</span></div>{% endfor %}
           </div>
         </div>
         <div class="water-btns">
-          <button class="round" id="water-minus" aria-label="Remove a glass">−</button>
-          <button id="water-plus">+ one glass</button>
+          <button type="button" class="round" id="water-minus" aria-label="Remove a glass">−</button>
+          <button type="button" id="water-plus">+ one glass</button>
         </div>
       </div>
     </section>
 
     <!-- BOOKS -->
-    <section class="card s2x1 w-books" id="books" data-card="books" data-href="/books" data-name="Books" data-size="2x1">
+    <section class="card s2x1 w-books" id="books" data-card="books" data-href="/books" data-name="Books" data-size="2x1" aria-labelledby="books-heading">
       <div class="row">
         <div class="books-left">
           <div class="hero" id="books-fraction">{{ home.reading.books_done }}<span class="of">/{{ [7, home.reading.books_done]|max }}</span></div>
-          <div class="label has-icon" style="margin-top:10px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></div>
+          <h2 class="label has-icon" style="margin-top:10px" id="books-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 19.5A1.5 1.5 0 0 1 6.5 18H19v3H6.5A1.5 1.5 0 0 1 5 19.5z"/></svg></span><span>books</span><span class="dim">read</span></h2>
           <div class="sub books-progress"><span id="reading-page-label">{% if home.reading.pct %}{{ home.reading.pct }}% read{% if home.reading.total_pages %} · {{ home.reading.total_pages - home.reading.page }} pages left{% endif %}{% else %}start reading{% endif %}</span></div>
           <div class="bar"><i id="reading-bar" style="width:{{ home.reading.pct }}%;background:#69e58f"></i></div>
           <div class="preview" id="book-pill" data-entry="/books#controls" role="button" tabindex="0" aria-label="Add or update your book" title="Add or update your book">
@@ -3846,11 +3873,11 @@
       <details id="book-details">
         <summary id="book-summary" data-entry="/books#controls" aria-hidden="true">{% if home.reading.book %}update book{% else %}add a book{% endif %} ›</summary>
         <div class="fields">
-          <input class="grow" id="book-title" placeholder="book title" value="{{ home.reading.book }}">
-          <input class="grow" id="book-author" placeholder="Author" value="{{ home.reading.author }}">
-          <input id="book-page" type="number" min="0" placeholder="Page" value="{{ home.reading.page or '' }}">
-          <input id="book-total" type="number" min="0" placeholder="Total pages" value="{{ home.reading.total_pages or '' }}">
-          <button id="book-save">Save</button>
+          <input class="grow" id="book-title" aria-label="Book title" placeholder="book title" value="{{ home.reading.book }}">
+          <input class="grow" id="book-author" aria-label="Book author" placeholder="Author" value="{{ home.reading.author }}">
+          <input id="book-page" aria-label="Current page" type="number" min="0" placeholder="Page" value="{{ home.reading.page or '' }}">
+          <input id="book-total" aria-label="Total pages" type="number" min="0" placeholder="Total pages" value="{{ home.reading.total_pages or '' }}">
+          <button type="button" id="book-save">Save</button>
         </div>
       </details>
     </section>
@@ -3865,7 +3892,7 @@
       </svg>
       <div class="journal-head">
         <div class="hero" id="journal-hero">{{ home.journal.month_days }}<span class="of">/{{ home.journal.days_in_month }}</span></div>
-        <div class="label has-icon" style="margin-top:12px"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></span><span>journal</span><span class="dim">this month</span></div>
+        <h2 class="label has-icon" style="margin-top:12px" id="journal-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg></span><span>journal</span><span class="dim">this month</span></h2>
         <p class="sub" id="journal-sub" style="margin-top:16px">{{ home.journal.streak }} day streak · {{ "{:,}".format(home.journal.total_words) }} words{% if home.journal.today_written %} · written today{% endif %}</p>
         <div class="journal-preview" id="journal-preview">
           {% if home.journal.latest_entry %}
@@ -3903,9 +3930,9 @@
     </a>
 
     <!-- WORKOUT -->
-    <section class="card w-workout" id="workout" data-card="workout" data-href="/body" data-name="Workout" data-size="1x1">
-      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span>workout</span><span class="dim">this week</span></div>
-      <div class="ovals" id="workout-ovals" aria-label="Workout this week">
+    <section class="card w-workout" id="workout" data-card="workout" data-href="/body" data-name="Workout" data-size="1x1" aria-labelledby="workout-heading">
+      <h2 class="label has-icon" id="workout-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg></span><span>workout</span><span class="dim">this week</span></h2>
+      <div class="ovals" id="workout-ovals" aria-label="Workout this week" role="img">
         {% for d in home.body.week %}
         <div class="col {{ 'today' if d.today }}">
           <div class="oval lvl{{ d.level }}" title="{{ d.active_min }} active min"></div>
@@ -3930,24 +3957,24 @@
       <details>
         <summary id="body-summary" data-entry="/body#controls">{% if home.body.active_min or home.body.workout or home.body.steps or home.body.sleep_min %}Log today{% else %}log today{% endif %} ›</summary>
         <div class="fields">
-          <input id="body-sleep-hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
-          <input id="body-steps-in" type="number" min="0" placeholder="Steps">
-          <input class="grow" id="body-workout" placeholder="workout (arms day…)" value="{{ home.body.workout }}">
-          <input id="body-active-in" type="number" min="0" placeholder="Active min">
-          <button id="body-save">Save</button>
+          <input id="body-sleep-hours" aria-label="Sleep hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
+          <input id="body-steps-in" aria-label="Steps" type="number" min="0" placeholder="Steps">
+          <input class="grow" id="body-workout" aria-label="Workout" placeholder="workout (arms day…)" value="{{ home.body.workout }}">
+          <input id="body-active-in" aria-label="Active minutes" type="number" min="0" placeholder="Active min">
+          <button type="button" id="body-save">Save</button>
         </div>
       </details>
     </section>
 
     <!-- ACTIVITY -->
-    <section class="card w-activity" id="activity" data-card="activity" data-href="/body" data-name="Activity" data-size="1x1">
-      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>activity</span><span class="dim">today</span></div>
+    <section class="card w-activity" id="activity" data-card="activity" data-href="/body" data-name="Activity" data-size="1x1" aria-labelledby="activity-heading">
+      <h2 class="label has-icon" id="activity-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 6a4.6 4.6 0 0 1 8 3.8c0 5.7-8 10.7-8 10.7z"/></svg></span><span>activity</span><span class="dim">today</span></h2>
       <div class="row activity-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="activity-streak">{{ home.journal.streak }}</b><span>day streak</span></div>
         <div class="bigstat"><b id="activity-active">{{ home.body.active_min }} min</b><span>active time</span></div>
       </div>
       <div class="activity-week">
-        <div class="wdots" id="activity-wdots" aria-label="Active days this week">{% for d in home.body.week %}<div class="col{{ ' today' if d.today }}"><i class="{{ 'on' if d.on }}"></i><span>{{ d.label }}</span></div>{% endfor %}</div>
+        <div class="wdots" id="activity-wdots" aria-label="Active days this week" role="img">{% for d in home.body.week %}<div class="col{{ ' today' if d.today }}"><i class="{{ 'on' if d.on }}"></i><span>{{ d.label }}</span></div>{% endfor %}</div>
         <div class="wstats">
           <div><b id="activity-week-total">{{ home.body.week_total }} min</b><span>active this week</span></div>
           <div><b id="activity-journal-days">{{ home.journal.week_days }}/7</b><span>journal days</span></div>
@@ -3957,7 +3984,7 @@
       <div class="more-tall activity-more">
         <div class="monthblock">
           <p class="sub month-label">active days · last 30 days <span class="today-key">○ today</span></p>
-          <div class="monthdots" id="activity-monthdots" aria-label="Active days, last 30 days, today is the ringed dot">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}{{ ' today' if loop.last }}"{{ ' title="today"' if loop.last }}></i>{% endfor %}</div>
+          <div class="monthdots" id="activity-monthdots" aria-label="Active days, last 30 days, today is the ringed dot" role="img">{% for on in home.body.last30_active %}<i class="{{ 'on' if on }}{{ ' today' if loop.last }}"{{ ' title="today"' if loop.last }}></i>{% endfor %}</div>
         </div>
         <div class="more-stats cols2">
           <div class="mstat"><b id="activity-month-days">{{ home.body.month_active_days }}</b><span>active days this month</span></div>
@@ -3974,8 +4001,8 @@
     </section>
 
     <!-- FOOD -->
-    <section class="card s2x1 w-food" id="food" data-card="food" data-href="/food" data-name="Food" data-size="2x1">
-      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v4M10 3v4M8 3v9"/><path d="M17 3c-1.7 1.8-2.5 4.2-2.5 7 0 2 .8 3 2.5 3v8"/></svg></span><span>food</span><span class="dim">today</span></div>
+    <section class="card s2x1 w-food" id="food" data-card="food" data-href="/food" data-name="Food" data-size="2x1" aria-labelledby="food-heading">
+      <h2 class="label has-icon" id="food-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v7a2 2 0 0 0 2 2v9"/><path d="M6 3v4M10 3v4M8 3v9"/><path d="M17 3c-1.7 1.8-2.5 4.2-2.5 7 0 2 .8 3 2.5 3v8"/></svg></span><span>food</span><span class="dim">today</span></h2>
       <div class="row food-stats" style="align-items:flex-end">
         <div class="bigstat"><b id="food-kcal" style="font-size:2.6rem">{{ "{:,}".format(home.food.kcal) }}</b><span>kcal today</span></div>
         <div class="bigstat" style="text-align:right"><b id="food-remaining" style="font-size:2.6rem">{{ "{:,}".format(home.food.remaining) }}</b><span>remaining of {{ "{:,}".format(home.food.goal) }}</span></div>
@@ -3994,32 +4021,32 @@
           <div class="mstat"><b id="food-protein-left">{{ home.food.protein_left }}g</b><span>protein to goal</span></div>
           <div class="mstat"><b id="food-pct-stat">{{ home.food.pct }}%</b><span>of today's goal</span></div>
         </div>
-        <div class="minibars" id="food-last7" aria-label="Kcal last 7 days">
+        <div class="minibars" id="food-last7" aria-label="Kcal last 7 days" role="img">
           {% for d in home.food.last7 %}<div class="b {{ 'today' if d.today }}" title="{{ d.kcal }} kcal"><i style="height:{{ [d.pct,4]|max }}%"></i><span>{{ d.label }}</span></div>{% endfor %}
         </div>
       </div>
       <details>
         <summary id="food-summary" data-entry="/food#controls">{% if home.food.kcal == 0 %}+ log a meal{% else %}+ Add a meal{% endif %}</summary>
         <div class="fields">
-          <input id="food-kcal-in" type="number" min="0" placeholder="kcal">
-          <input id="food-protein-in" type="number" min="0" placeholder="P g">
-          <input id="food-carbs-in" type="number" min="0" placeholder="C g">
-          <input id="food-fat-in" type="number" min="0" placeholder="F g">
-          <button id="food-add">Add</button>
+          <input id="food-kcal-in" aria-label="Calories" type="number" min="0" placeholder="kcal">
+          <input id="food-protein-in" aria-label="Protein in grams" type="number" min="0" placeholder="P g">
+          <input id="food-carbs-in" aria-label="Carbohydrates in grams" type="number" min="0" placeholder="C g">
+          <input id="food-fat-in" aria-label="Fat in grams" type="number" min="0" placeholder="F g">
+          <button type="button" id="food-add">Add</button>
         </div>
       </details>
     </section>
 
     <!-- MOOD -->
-    <section class="card s2x1 w-mood" id="mood" data-card="mood" data-href="/mood" data-name="Mood" data-size="2x1">
-      <div class="label has-icon"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span>mood</span><span class="dim">today</span></div>
+    <section class="card s2x1 w-mood" id="mood" data-card="mood" data-href="/mood" data-name="Mood" data-size="2x1" aria-labelledby="mood-heading">
+      <h2 class="label has-icon" id="mood-heading"><span class="label-icon"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span><span>mood</span><span class="dim">today</span></h2>
       {% if home.mood.score == 0 %}<p class="sub empty-line" id="mood-empty">how is today feeling?</p>{% endif %}
       <div class="mood-btns" id="mood-btns">
         {% for score, word in [(1,"heavy"),(2,"tired"),(3,"steady"),(4,"calm"),(5,"bright")] %}
-        <button data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
+        <button type="button" data-score="{{ score }}" class="{{ 'picked' if home.mood.score == score }}">{{ word }}</button>
         {% endfor %}
       </div>
-      <div class="mood-dots" id="mood-dots" aria-label="Mood this week">
+      <div class="mood-dots" id="mood-dots" aria-label="Mood this week" role="img">
         {% for d in home.mood.week %}
         <div class="col {{ 'today' if d.today }}">
           <div class="dot {{ 'lit' if d.score }}" style="transform:translateY({{ (5 - d.score) * 3 if d.score else 12 }}px)"></div>

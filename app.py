@@ -456,7 +456,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(days=30),
 )
 
-_PUBLIC_ENDPOINTS = {"login", "robots_txt", "static", "manifest",
+_PUBLIC_ENDPOINTS = {"login", "robots_txt", "llms_txt", "static", "manifest",
                      "service_worker", "pwa_icon", "apple_touch_icon"}
 
 # Simple in-memory throttle: 5 wrong tries from one address locks the
@@ -585,7 +585,45 @@ def logout():
 @app.route("/robots.txt")
 def robots_txt():
     """Tell search engines: this is a private journal, do not index it."""
-    return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+    body = (
+        "User-agent: *\n"
+        "Disallow: /\n"
+        "\n"
+        "# today is a private, password-protected personal journal.\n"
+        "# A short public description for language models is at /llms.txt\n"
+    )
+    return Response(body, mimetype="text/plain")
+
+
+@app.route("/llms.txt")
+def llms_txt():
+    """Public, content-free summary for language models and crawlers.
+
+    The app itself is private and password-protected; this file only
+    describes what it is, never any journal or health data.
+    """
+    body = (
+        "# today\n"
+        "\n"
+        "> today is a private personal homescreen for daily journaling "
+        "and everyday wellbeing: water, books, workout, activity, "
+        "food and mood, each as its own widget.\n"
+        "\n"
+        "The application is password-protected and intended for one "
+        "person. There is no public content to index, quote or "
+        "summarize beyond this description.\n"
+        "\n"
+        "## Pages\n"
+        "\n"
+        "- [Sign in](/login): password sign-in for the private app.\n"
+        "- [Home](/): personal homescreen with journal, water, books, "
+        "workout, activity, food and mood widgets (sign-in required).\n"
+        "- [Journal](/journal): daily journal entries "
+        "(sign-in required).\n"
+        "- [Settings](/settings): name, goals and appearance "
+        "(sign-in required).\n"
+    )
+    return Response(body, mimetype="text/plain")
 
 
 # --- v185: PWA (installable home-screen app) ---------------------------

@@ -12,6 +12,32 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="today">
 <title>today — settings</title>
+<meta name="description" content="Personalize today, a private homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta name="keywords" content="personal journal, daily journal, habit tracker, water tracker, reading tracker, workout tracker, food tracker, mood tracker, mental health">
+<meta name="application-name" content="today">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="{{ request.url_root }}settings">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="About today for language models">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="today">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="today — settings">
+<meta property="og:description" content="Personalize today, a private homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta property="og:url" content="{{ request.url_root }}settings">
+<meta property="og:image" content="{{ request.url_root }}icons/icon-512.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="today — settings">
+<meta name="twitter:description" content="Personalize today, a private homescreen for journaling, water, books, workout, food, activity and mood.">
+<meta name="twitter:image" content="{{ request.url_root }}icons/icon-512.png">
+<meta name="twitter:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"today","alternateName":"today — daily journal","description":"Personalize today, a private homescreen for journaling, water, books, workout, food, activity and mood.","url":"{{ request.url_root }}settings","applicationCategory":"HealthApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Daily journal","Water tracking","Reading tracking","Workout and activity tracking","Food tracking","Mood tracking"]}</script>
+<style>.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style>
+
 <style>
   :root{--gap:22px;--soft:rgba(255,255,255,.72);--faint:rgba(255,255,255,.45)}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -67,19 +93,19 @@
 </style>
 </head>
 <body class="appearance-{{ settings.appearance }}">
-<div class="wrap">
+<main class="wrap" aria-labelledby="page-title">
   <header>
     <a class="home-link" href="/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a>
-    <div><h1>settings</h1><div class="when">{{ today_label }}</div></div>
+    <div><h1 id="page-title">settings</h1><div class="when">{{ today_label }}</div></div>
     <div class="spacer"></div>
-    <span class="iconbtn" aria-hidden="true"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
+    <span class="iconbtn" aria-hidden="true"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></span>
   </header>
 
-  {% if saved %}<div class="saved">Saved ✓</div>{% endif %}
+  {% if saved %}<p class="saved" role="status">Saved ✓</p>{% endif %}
 
   <form method="post" action="/settings">
-    <section class="card">
-      <h2>personalize</h2>
+    <section class="card" aria-labelledby="personalize-heading">
+      <h2 id="personalize-heading">personalize</h2>
       <p>{% if settings.name %}Hey {{ settings.name }} — {% endif %}your name and daily goals. Goals drive the water and food widgets, their pages, and percentages everywhere.</p>
       <label for="name">name</label>
       <input type="text" id="name" name="name" maxlength="40" placeholder="your name" value="{{ settings.name }}">
@@ -91,8 +117,8 @@
              value="{{ settings.kcal_goal }}">
     </section>
 
-    <section class="card">
-      <h2>appearance</h2>
+    <section class="card" aria-labelledby="appearance-heading">
+      <h2 id="appearance-heading">appearance</h2>
       <p>Liquid glass cards on black, or plain flat black with no blur.</p>
       <label for="appearance">theme</label>
       <select id="appearance" name="appearance">
@@ -109,22 +135,22 @@
     <button class="btn" type="submit">save settings</button>
   </form>
 
-  <section class="card" style="margin-top:16px">
-    <h2>widgets</h2>
+  <section class="card" style="margin-top:16px" aria-labelledby="widgets-heading">
+    <h2 id="widgets-heading">widgets</h2>
     <a class="link-btn" href="/?customize=1">customize widgets <span>›</span></a>
     <a class="link-btn" href="/journal">journal <span>›</span></a>
   </section>
 
-  <section class="card">
-    <h2>account</h2>
+  <section class="card" aria-labelledby="account-heading">
+    <h2 id="account-heading">account</h2>
     <p>{% if gate_on %}Password login is on. This device stays signed in for 30 days.{% else %}Password login is off — set JOURNAL_PASSWORD on the host to turn it on.{% endif %}</p>
     {% if gate_on %}
     <form method="post" action="/logout"><button class="logout" type="submit">log out</button></form>
     {% endif %}
   </section>
 
-  <div class="about">today — daily journal<br>your data lives in your own database</div>
-</div>
+  <footer class="about">today — daily journal<br>your data lives in your own database</footer>
+</main>
 <script>
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function(){});
 </script>
