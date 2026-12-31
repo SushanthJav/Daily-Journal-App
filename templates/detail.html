@@ -737,7 +737,7 @@
    rim-only shader. Centre stays real backdrop. Held: hidden and never drawn. */
 window.GS_IDLE={barBlur:0,barSat:2,barBright:1.16,contrast:1.05,
  mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:.6,speed:28};
-window.gsIdleLens=function(nav,before,S){
+window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0 (no specular); phone omits -> GS_IDLE.spec */
  var G=window.GS_IDLE,PAD=28,W=Math.ceil(S)+PAD*2,H=80+PAD*2,dpr=Math.min(3,devicePixelRatio||1);
  var out=document.createElement('canvas'),src=document.createElement('canvas'),x=src.getContext('2d');
  out.className='gs-idle';out.setAttribute('aria-hidden','true');
@@ -920,7 +920,7 @@ window.gsIdleLens=function(nav,before,S){
    gl.viewport(0,0,out.width,out.height);
    gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);
    gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);
-   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);
+   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,specOverride===undefined?G.spec:specOverride);
    gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);
    gl.drawArrays(gl.TRIANGLES,0,3);
   }catch(e){dead=true;out.style.display='none';if(window.console)console.warn('idle lens off:',e);}
@@ -1200,7 +1200,9 @@ window.gsIdleLens=function(nav,before,S){
 <style>
 @property --dg-a{syntax:"<number>";inherits:false;initial-value:0}
 /* v233 DESKTOP idle glass (>768px): v232 phone lens on the top slider.
-   Idle = one clear pill; held/sliding keeps its existing look. */
+   Idle = one clear pill; held/sliding keeps its existing look.
+   v234: specular deleted (constant red top arc over black) — idle
+   colour only from background passing behind while scrolling. */
 @media (min-width:769px){
  .secnav .dg-lens{position:absolute;z-index:0;left:50%;top:-20px;height:120px;transform:translateX(-50%);
   pointer-events:none;transition:opacity .3s ease,visibility .3s}
@@ -1232,7 +1234,7 @@ window.gsIdleLens=function(nav,before,S){
  var nav=document.querySelector('.secnav'),mq=matchMedia('(min-width:769px)');
  if(!nav||nav.dataset.webgl||!mq.matches)return;
  /* TUNING (v232 values) */
- var T={mag:.18,bend:14,curve:4,fringe:.22,vFringe:.16,vBend:.2,spec:.6,speed:28,sat:2,bright:1.16,contrast:1.05};
+ var T={mag:.18,bend:14,curve:4,fringe:.22,vFringe:.16,vBend:.2,speed:28,sat:2,bright:1.16,contrast:1.05}; /* v234: no spec — colour only from background */
  var S=340/3,P=20,W=Math.ceil(S)+P*2,H=80+P*2,SC=48,NS='http://www.w3.org/2000/svg';
  var shadow=document.createElement('div');shadow.className='dg-shadow';shadow.setAttribute('aria-hidden','true');
  var before=nav.querySelector('.sec-view');
@@ -1241,7 +1243,7 @@ window.gsIdleLens=function(nav,before,S){
  nav.classList.add('dg');
 
  if(!live){ /* Safari / Firefox: reuse the v232 lens untouched */
-  var copy=null;try{copy=window.gsIdleLens(nav,before,S);}catch(e){}
+  var copy=null;try{copy=window.gsIdleLens(nav,before,S,0);}catch(e){} /* v234 desktop: specular off */
   if(!copy){var f=document.createElement('div');f.className='dg-lens';f.style.cssText='top:0;height:80px;width:'+S+'px;border-radius:40px;-webkit-backdrop-filter:saturate(2) brightness(1.16);backdrop-filter:saturate(2) brightness(1.16)';nav.insertBefore(f,before);nav.insertBefore(shadow,before);return;}
   var sync=function(){copy.sync(nav.classList.contains('held')?1:0,matchMedia('(prefers-contrast:more)').matches,S/2,40);};
   new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
@@ -1266,10 +1268,7 @@ window.gsIdleLens=function(nav,before,S){
   if(D>1)return enc(0,0);
   var a=-T.mag*(1-r*r),o=T.bend*Math.pow(r,T.curve)*(1+ch*T.fringe*r*r);
   return enc(X*a+mx*o,Y*a+my*o);});}
- var specOff=map(function(X,Y,mx,my){return enc(mx*18,my*18);});
- var specW=map(function(X,Y,mx,my,r,D){
-  var e=clamp((D+3)/2.2),w=Math.pow(Math.abs(mx*-.41+my*-.912),3)*e*e*(3-2*e)*(1-clamp((D+.7)/1.4))*T.spec;
-  w=Math.round(255*w);return[w,w,w];});
+ /* v234: specular stage deleted — it painted a constant red arc at the top rim over black. Idle colour now comes only from the displaced background. */
  function img(href,res){return '<feImage href="'+href+'" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none" result="'+res+'"/>';}
  function disp(m,res){return '<feDisplacementMap in="SourceGraphic" in2="'+m+'" scale="'+SC+'" xChannelSelector="R" yChannelSelector="G" result="'+res+'"/>';}
  function only(i,inp,res){var m=[0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,1,0];m[i*6]=1;return '<feColorMatrix in="'+inp+'" values="'+m.join(' ')+'" result="'+res+'"/>';}
@@ -1278,12 +1277,11 @@ window.gsIdleLens=function(nav,before,S){
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');
  svg.setAttribute('aria-hidden','true');svg.style.position='absolute';
  svg.innerHTML='<filter id="dg-f" x="0" y="0" width="'+W+'" height="'+H+'" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'+
-  img(lens(1),'mr')+img(lens(0),'mg')+img(lens(-1),'mb')+img(specOff,'so')+img(specW,'sw')+
+  img(lens(1),'mr')+img(lens(0),'mg')+img(lens(-1),'mb')+
   disp('mr','dr')+disp('mg','dg')+disp('mb','db')+only(0,'dr','r')+only(1,'dg','g')+only(2,'db','b')+
   add('r','g','rg')+add('rg','b','rgb')+
   '<feColorMatrix in="rgb" type="saturate" values="'+T.sat+'"/>'+
-  '<feComponentTransfer result="graded"><feFuncR '+lin+'/><feFuncG '+lin+'/><feFuncB '+lin+'/></feComponentTransfer>'+
-  disp('so','sd')+'<feComposite in="sd" in2="sw" operator="arithmetic" k1="1" result="s"/>'+add('graded','s','out')+'</filter>';
+  '<feComponentTransfer><feFuncR '+lin+'/><feFuncG '+lin+'/><feFuncB '+lin+'/></feComponentTransfer></filter>';
  document.body.appendChild(svg);
 
  var el=document.createElement('div');el.className='dg-lens';el.setAttribute('aria-hidden','true');
