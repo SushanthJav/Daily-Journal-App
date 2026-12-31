@@ -721,6 +721,9 @@
  .secnav canvas.gs-idle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none} /* v229 idle lens */
  .secnav .sec-bg,.secnav .sec-lens,.secnav .sec-lens-layer{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important;border:0!important} /* v239 no frost in any slider layer */
 }
+@media (min-width:769px) and (prefers-reduced-motion:reduce){ /* v240 fallback: exact phone .78s extend/grow on desktop */
+ .sec-bg,.sec-view,.secnav .sec-lens{transition-duration:.78s!important;transition-timing-function:cubic-bezier(.32,1.08,.24,1)!important}
+}
 @media (prefers-contrast:more){
  .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
  .secnav canvas.gs-idle{display:none}
@@ -739,7 +742,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  out.width=Math.round(W*dpr);out.height=Math.round(H*dpr);src.width=Math.round(W*dpr*1.25);src.height=Math.round(H*dpr*1.25);
  var bx=S/2,by=40,k=1;
  out.style.width=W+'px';out.style.height=H+'px';
- var gl=out.getContext('webgl'),U={},items=null,page=null,on=false,raf=0,lastY=scrollY,vel=0,still=0,stale=0,dead=false,ready=false;
+ var gl=out.getContext('webgl'),U={},items=null,page=null,on=false,raf=0,lastY=scrollY,vel=0,still=0,stale=0,dead=false,ready=false,texReady=false; /* v240 */
  var calm=matchMedia('(prefers-reduced-motion:reduce)');
  if(!gl||!x)return null;
  var FS=['precision highp float;uniform sampler2D t;uniform vec2 res,B;uniform vec3 g1;uniform float dpr,mag,bend,curve,fr,spec;',
@@ -896,9 +899,10 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   }
   x.restore();
  }
- function render(){
+ function render(fast){
   if(dead)return;
   try{
+   if(fast&&texReady){gl.viewport(0,0,out.width,out.height);gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);gl.drawArrays(gl.TRIANGLES,0,3);return;} /* v240 desktop spring frames: shader only, no page repaint */
    if(!items)scan();
    var n=nav.getBoundingClientRect(),x0=n.left+n.width/2-W/2,y0=n.top+n.height/2-H/2,L=x0+scrollX,T=y0+scrollY,i,q;
    x.setTransform(src.width/W,0,0,src.height/H,0,0);x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
@@ -911,7 +915,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
     x.translate(d.left+d.width/2,d.top+d.height/2);x.rotate(25*Math.PI/180);
     for(i=0;i*40<len;i++){x.fillStyle=cols[i%4];x.fillRect(i*40-len/2,-len,40.5,len*2);}
     x.restore();}
-   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);texReady=true;
    gl.viewport(0,0,out.width,out.height);
    gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);
    gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);
@@ -922,7 +926,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  }
  /* ---- runs only while the page is scrolling ---- */
  function step(){
-  var y=scrollY,move=calm.matches?0:Math.min(1,Math.abs(y-lastY)/G.speed);
+  var y=scrollY,move=(calm.matches&&innerWidth<=768)?0:Math.min(1,Math.abs(y-lastY)/G.speed);
   still=y===lastY?still+1:0;lastY=y;
   vel+=(move-vel)*(move>vel?.35:.12);
   if(!on){raf=0;vel=0;return;}
@@ -943,7 +947,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   var v=contrast?0:1,was=on; /* v239 clear lens idle AND held, no frosted backdrop under it */
   out.style.opacity=v;out.style.visibility=v?'visible':'hidden';
   on=v>0;var moved=hw!==bx||hh!==by||v!==k;bx=hw;by=hh;k=v;
-  if(on&&ready&&(!was||moved))render();
+  if(on&&ready&&(!was||moved))render(innerWidth>768&&was); /* v240 */
  }};
 };
 </script>
@@ -1045,7 +1049,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
    else{v+=((target-pos)*210-v*25)*h;pos+=v*h;}
    vo+=((want-open)*47-vo*10.3)*h;open+=vo*h;
   }
-  if(calm.matches){if(!drag)pos=target;open=want;v=vo=0;}
+  if(calm.matches&&innerWidth<=768){if(!drag)pos=target;open=want;v=vo=0;} /* v240 desktop: phone spring, no reduced-motion pop */
   var busy=drag||Math.abs(target-pos)>.001||Math.abs(v)>.01||
            Math.abs(want-open)>.001||Math.abs(vo)>.01;
   if(!busy){pos=target;open=want;v=vo=0;}
