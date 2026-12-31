@@ -2211,7 +2211,8 @@
   .hero,.bigstat b,.mstat b,.wstats b,.water-pct,.water-amount,
   .oval-min,.mwords,[id=grid] .card{font-variant-numeric:tabular-nums}
   /* v237 live graphics glide between values */
-  @media (prefers-reduced-motion:no-preference){[id=grid] .bar i,[id=grid] .months .line i{transition:width 1.4s cubic-bezier(.16,1,.3,1)}[id=grid] .week .pill i,[id=grid] .minibars .b i{transition:height 1.4s cubic-bezier(.16,1,.3,1)} [id=water-ring]{transition:stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1)}[id=water-level]{transition:transform 1.4s cubic-bezier(.16,1,.3,1)}}
+  /* v238: transitions unconditional + easeOutQuad (visible throughout, not front-loaded expo) */
+  [id=grid] .bar i,[id=grid] .months .line i{transition:width 1.4s cubic-bezier(.25,.46,.45,.94)}[id=grid] .week .pill i,[id=grid] .minibars .b i{transition:height 1.4s cubic-bezier(.25,.46,.45,.94)}
   /* v127: journal 2x1 on phone was half void — preview title/
      excerpt were hidden at this size, leaving hero/label/sub/
      CTA in the left half. Two columns now: hero stack left,
@@ -4089,7 +4090,7 @@
     return (id, v) => {
       const el = $(id); if (!el) return;
       const target = String(v), prev = el.textContent;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || prev === target) { el.textContent = target; return; }
+      if (prev === target) { el.textContent = target; return; } /* v238: animate even if OS reduced-motion (user request) */
       const parse = (t) => { const out=[]; let m; NUM.lastIndex=0;
         while ((m = NUM.exec(t))) out.push({i:m.index, raw:m[0],
           val:parseFloat(m[0].replace(/,/g,"")),
@@ -4098,9 +4099,9 @@
       const a = parse(prev), b = parse(target);
       if (!b.length || a.length !== b.length) { el.textContent = target; return; }
       cancelAnimationFrame(anims.get(id));
-      const t0 = performance.now(), DUR = 1100;
+      const t0 = performance.now(), DUR = 1400;
       const tick = (t) => {
-        const k = Math.min(1,(t-t0)/DUR), e = k>=1?1:1-Math.pow(2,-10*k);
+        const k = Math.min(1,(t-t0)/DUR), e = k*(2-k); /* v238 easeOutQuad */
         let out = "", last = 0;
         b.forEach((n,j) => { out += target.slice(last,n.i);
           const val = a[j].val + (n.val-a[j].val)*e;
@@ -4337,11 +4338,11 @@
     const fromPct = waterPctNow, fromLiters = waterLitersNow;
     paintHome(out.home, ["water"]);  // v200: week pills/stats live too
     waterPctNow = out.pct; waterLitersNow = Number(out.liters);
-    if (reducedMotion) { paintWater(out.pct, waterLitersNow); return; }
+    /* v238: water animates regardless of OS reduced-motion */
     const t0 = performance.now(), dur = 1400, token = waterAnimToken;
     (function tick(t) {
       if (token !== waterAnimToken) return;
-      const k = Math.min(1, (t - t0) / dur), ease = k>=1?1:1-Math.pow(2,-10*k); /* easeOutExpo */
+      const k = Math.min(1, (t - t0) / dur), ease = k*(2-k); /* v238 easeOutQuad */
       paintWater(fromPct + (out.pct - fromPct) * ease,
                  fromLiters + (waterLitersNow - fromLiters) * ease);
       if (k < 1) requestAnimationFrame(tick);
@@ -4361,9 +4362,14 @@
      an element mid-count, that element's count cancels and
      the logged value wins. Reduced motion: no animation. */
   (function countUpOnLoad() {
-    if (reducedMotion) return;
-    const easeOut = (k) => k>=1?1:1-Math.pow(2,-10*k); /* v237 easeOutExpo, butter landing */
-    const DUR = 1900, STAGGER = 90;
+    /* v238: no reduced-motion gate (laptop showed nothing), 2.5s
+       easeOutQuad — expo was 97% done by halfway, invisible on
+       desktop. Clock starts after first paint (double rAF) so
+       zero state is actually seen before counting. */
+    const easeOut = (k) => k*(2-k);
+    const DUR = 2500, STAGGER = 60;
+    let bootT = null;
+    requestAnimationFrame(() => requestAnimationFrame((t) => { bootT = t + 120; }));
     const cardDelay = new Map();
     document.querySelectorAll("#grid .card").forEach((c, i) =>
       cardDelay.set(c, i * STAGGER));
@@ -4376,11 +4382,11 @@
       const token = ++waterAnimToken;
       waterPctNow = 0; waterLitersNow = 0;
       paintWater(0, 0);
-      const t0 = performance.now() +
-        (cardDelay.get($("water")) || 0);
+      const delay = cardDelay.get($("water")) || 0;
       (function tick(t) {
         if (token !== waterAnimToken) return;
-        const k = Math.min(1, Math.max(0, (t - t0) / DUR));
+        if (bootT === null) { requestAnimationFrame(tick); return; }
+        const k = Math.min(1, Math.max(0, (t - bootT - delay) / DUR));
         const e = easeOut(k);
         waterPctNow = finalPct * e;
         waterLitersNow = finalLiters * e;
@@ -4436,8 +4442,9 @@
       job.last = render(job, 0);
       job.node.nodeValue = job.last;
     }
-    const start = performance.now();
     (function tick(t) {
+      if (bootT === null) { requestAnimationFrame(tick); return; }
+      const start = bootT;
       let active = false;
       for (const job of jobs) {
         if (job.done) continue;
@@ -4452,7 +4459,7 @@
         if (k < 1) active = true; else job.done = true;
       }
       if (active) requestAnimationFrame(tick);
-    })(start);
+    })(performance.now());
   })();
 
   $("food-add").addEventListener("click", async (e) => {
@@ -5289,7 +5296,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  function later(ms){if(!ready||stale)return;stale=setTimeout(function(){stale=0;if(raf){later(300);return;}items=null;if(on)render();},ms);}
  new MutationObserver(function(list){if(list.some(function(m){return !nav.contains(m.target);}))later(1200);})
   .observe(nav.closest('.wrap')||document.body,{subtree:true,childList:true,characterData:true,attributes:true});
- addEventListener('load',function(){setTimeout(function(){ready=true;items=null;later(0);},1900);}); /* after boot animations */
+ addEventListener('load',function(){setTimeout(function(){ready=true;items=null;later(0);},3200);}); /* v238 after 2.5s boot animations */
  addEventListener('resize',function(){later(300);});
  addEventListener('pageshow',function(){later(50);});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){later(50);});
@@ -5584,9 +5591,11 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
    draws, dots/ovals pop — same ~1s ease-out + per-widget stagger
    as the v125 number count-up. Reduced motion: nothing moves. */
 (function bootGraphics() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var DUR = 1900, STAGGER = 90, EASE = "cubic-bezier(.16,1,.3,1)", /* v237 easeOutExpo */
-      SPRING = "cubic-bezier(.34,1.56,.64,1)"; /* motion.dev-style spring, vanilla */
+  /* v238: 2.5s easeOutQuad, no reduced-motion gate, animations
+     created paused at zero and played after first paint. */
+  var DUR = 2500, STAGGER = 60, EASE = "cubic-bezier(.25,.46,.45,.94)",
+      SPRING = "cubic-bezier(.34,1.56,.64,1)", anims = [];
+  function track(a) { a.pause(); a.currentTime = 0; anims.push(a); return a; }
   var cards = [].slice.call(document.querySelectorAll("#grid .card"));
   function delayOf(el) {
     var card = el.closest(".card");
@@ -5595,10 +5604,10 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   function grow(el, prop, i) {
     var final = el.style[prop];
     if (!final || parseFloat(final) === 0) return;
-    el.animate(
+    track(el.animate(
       [{ [prop]: "0%" }, { [prop]: final }],
       { duration: DUR, delay: delayOf(el) + (i || 0) * 35,
-        easing: EASE, fill: "backwards" });
+        easing: EASE, fill: "backwards" }));
   }
   // horizontal bars: books/food/macro/month progress
   document.querySelectorAll("#grid .bar i, #grid .months .line i")
@@ -5612,47 +5621,50 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   // book shelf spines rise
   document.querySelectorAll("#grid .shelf i").forEach(function (el, i) {
     el.style.transformOrigin = "bottom";
-    el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
-      { duration: 1100, delay: delayOf(el) + i * 70, easing: SPRING,
-        fill: "backwards" });
+    track(el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }],
+      { duration: 1600, delay: delayOf(el) + i * 70, easing: SPRING,
+        fill: "backwards" }));
   });
   // workout ovals + dots pop in, staggered left to right
   document.querySelectorAll(
     "#grid .ovals .oval, #grid .monthdots i, #grid .wdots i," +
     "#grid .mood-dots .dot, #grid .heat i, #grid .ticks .tick i"
   ).forEach(function (el, i) {
-    el.animate(
+    track(el.animate(
       [{ transform: "scale(.2)", opacity: "0" },
        { transform: "scale(1)", opacity: "1" }],
-      { duration: 900, delay: delayOf(el) + (i % 30) * 34,
-        easing: SPRING, fill: "backwards" });
+      { duration: 1400, delay: delayOf(el) + (i % 30) * 34,
+        easing: SPRING, fill: "backwards" }));
   });
   // journal year graph: line draws, area fades, points pop
   document.querySelectorAll("#grid .journal-graph").forEach(function (svg) {
     var paths = svg.querySelectorAll("path");
     var area = paths[0], line = paths[paths.length - 1];
-    if (area) area.animate([{ opacity: "0" }, { opacity: "1" }],
+    if (area) track(area.animate([{ opacity: "0" }, { opacity: "1" }],
       { duration: DUR, delay: delayOf(svg) + 250, easing: "ease-out",
-        fill: "backwards" });
+        fill: "backwards" }));
     if (line && line.getTotalLength) {
       try {
         var len = line.getTotalLength();
         line.style.strokeDasharray = len;
-        line.animate(
+        track(line.animate(
           [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
           { duration: DUR, delay: delayOf(svg), easing: EASE,
-            fill: "backwards" }).onfinish = function () {
+            fill: "backwards" })).onfinish = function () {
               line.style.strokeDasharray = "none"; };
       } catch (e) {}
     }
     svg.querySelectorAll("circle").forEach(function (c, i) {
       c.style.transformOrigin = c.getAttribute("cx") + "px " +
         c.getAttribute("cy") + "px";
-      c.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }],
-        { duration: 800, delay: delayOf(svg) + 160 + i * 90,
-          easing: SPRING, fill: "backwards" });
+      track(c.animate([{ transform: "scale(0)" }, { transform: "scale(1)" }],
+        { duration: 1200, delay: delayOf(svg) + 160 + i * 90,
+          easing: SPRING, fill: "backwards" }));
     });
   });
+  requestAnimationFrame(function () { requestAnimationFrame(function () {
+    setTimeout(function () { anims.forEach(function (a) { a.play(); }); }, 120);
+  }); });
 })();
 </script>
 </body>

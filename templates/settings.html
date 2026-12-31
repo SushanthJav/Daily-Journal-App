@@ -134,13 +134,17 @@
    numbers count up. Touching a field cancels its count so typing
    always wins. Reduced motion: static. */
 (function bootSettings() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  /* v238: 2.5s easeOutQuad, after first paint, no reduced gate */
+  var bootT = null, anims = [];
+  requestAnimationFrame(function(){requestAnimationFrame(function(t){bootT=t+120;
+    anims.forEach(function(a){a.play();});});});
   document.querySelectorAll(".card, .btn").forEach(function (el, i) {
-    el.animate(
+    var a = el.animate(
       [{ opacity: "0", transform: "translateY(14px)" },
        { opacity: "1", transform: "translateY(0)" }],
-      { duration: 950, delay: i * 90,
-        easing: "cubic-bezier(.34,1.56,.64,1)", fill: "backwards" }); /* spring */
+      { duration: 1200, delay: i * 90,
+        easing: "cubic-bezier(.34,1.56,.64,1)", fill: "backwards" });
+    a.pause(); a.currentTime = 0; anims.push(a);
   });
   ["water_goal_l", "kcal_goal"].forEach(function (id) {
     var input = document.getElementById(id);
@@ -152,15 +156,16 @@
     input.addEventListener("focus", function () {
       cancelled = true; input.value = final.toFixed(decimals);
     }, { once: true });
-    var start = performance.now(), DUR = 1900;
+    var DUR = 2500;
     input.value = (0).toFixed(decimals);
     (function tick(t) {
       if (cancelled) return;
-      var k = Math.min(1, Math.max(0, (t - start) / DUR));
-      input.value = (final * (k>=1?1:1-Math.pow(2,-10*k))).toFixed(decimals);
+      if (bootT === null) { requestAnimationFrame(tick); return; }
+      var k = Math.min(1, Math.max(0, (t - bootT) / DUR));
+      input.value = (final * (k*(2-k))).toFixed(decimals);
       if (k < 1) requestAnimationFrame(tick);
       else input.value = final.toFixed(decimals);
-    })(start);
+    })(performance.now());
   });
 })();
 </script>

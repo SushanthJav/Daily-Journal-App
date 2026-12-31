@@ -2928,7 +2928,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  function later(ms){if(!ready||stale)return;stale=setTimeout(function(){stale=0;if(raf){later(300);return;}items=null;if(on)render();},ms);}
  new MutationObserver(function(list){if(list.some(function(m){return !nav.contains(m.target);}))later(1200);})
   .observe(nav.closest('.wrap')||document.body,{subtree:true,childList:true,characterData:true,attributes:true});
- addEventListener('load',function(){setTimeout(function(){ready=true;items=null;later(0);},1900);}); /* after boot animations */
+ addEventListener('load',function(){setTimeout(function(){ready=true;items=null;later(0);},3200);}); /* v238 after boot */
  addEventListener('resize',function(){later(300);});
  addEventListener('pageshow',function(){later(50);});
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){later(50);});
