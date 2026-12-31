@@ -2,3 +2,8 @@ journal.db
 __pycache__/
 *.pyc
 .venv/
+# v228: secrets never enter the repo
+.env
+.env.*
+*.pem
+*.key

@@ -403,6 +403,7 @@ import calendar as _calendar
 import hashlib
 import hmac
 import os
+import secrets
 import time
 import random
 import re
@@ -442,8 +443,13 @@ app = Flask(__name__)
 # removing the variable in Render is the instant rollback.
 # SECRET_KEY signs the "you are logged in" cookie; set it on Render too
 # (any long random string). The fallback below is for laptop use only.
-app.secret_key = os.environ.get("SECRET_KEY", "local-dev-only-change-me")
+# v228: never sign sessions with a known string. If SECRET_KEY is
+# missing, use a fresh random key for this process only (a restart
+# just logs everyone out) instead of a guessable fallback that
+# would let anyone forge a "logged in" cookie.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config.update(
+    MAX_CONTENT_LENGTH=1024 * 1024,  # v228: cap request bodies at 1 MB
     SESSION_COOKIE_HTTPONLY=True,          # JavaScript cannot read it
     SESSION_COOKIE_SAMESITE="Lax",         # not sent on cross-site posts
     SESSION_COOKIE_SECURE=bool(os.environ.get("RENDER")),  # https only online
@@ -473,6 +479,45 @@ def _inject_gate():
 
 
 @app.before_request
+def _same_origin_posts():
+    """v228 CSRF guard: a POST whose Origin/Referer names a
+    different host is refused. SameSite=Lax already keeps the
+    cookie off cross-site posts; this is the second lock. Requests
+    with no Origin/Referer (curl, some same-origin fetches) pass —
+    they still need the login cookie."""
+    if request.method != "POST":
+        return None
+    from urllib.parse import urlparse
+    for header in ("Origin", "Referer"):
+        value = request.headers.get(header, "")
+        if value:
+            if urlparse(value).netloc != request.host:
+                return jsonify(error="cross-site request refused"), 403
+            return None
+    return None
+
+
+@app.errorhandler(404)
+def _not_found(_err):
+    return Response("not found", status=404, mimetype="text/plain")
+
+
+@app.errorhandler(413)
+def _too_large(_err):
+    return Response("that was too large to save", status=413,
+                    mimetype="text/plain")
+
+
+@app.errorhandler(500)
+def _server_error(err):
+    # v228: log the detail server-side, show the visitor nothing
+    # but a plain sentence (no stack traces, no paths).
+    app.logger.exception("unhandled error: %s", err)
+    return Response("something went wrong — try again", status=500,
+                    mimetype="text/plain")
+
+
+@app.before_request
 def require_login():
     """Send everyone to /login first, unless already logged in."""
     if not _gate_on():
@@ -499,7 +544,9 @@ def login():
     error = ""
     if request.method == "POST":
         ip = request.headers.get("X-Forwarded-For", request.remote_addr or "?")
-        ip = ip.split(",")[0].strip()
+        ip = ip.split(",")[0].strip()[:64]
+        if len(_login_fails) > 10000:
+            _login_fails.clear()  # v228: throttle table cannot grow forever
         fails, locked_until = _login_fails.get(ip, [0, 0])
         if time.time() < locked_until:
             error = "too many tries — wait a few minutes, then try again"
@@ -1269,7 +1316,8 @@ def _clamp_int(value, low, high, default=0):
     """
     try:
         number = int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        # v228: "inf"/"nan"/junk become the default, never a 500.
         number = default
     return max(low, min(high, number))
 
@@ -1858,9 +1906,12 @@ def home_body():
             data.get("sleep_min"), 0, 1440, old.get("sleep_min", 0)
         )
         if data.get("sleep_hours") not in (None, ""):
-            sleep_min = _clamp_int(
-                float(data.get("sleep_hours", 0)) * 60, 0, 1440, sleep_min
-            )
+            # v228: junk text must not crash float() into a 500.
+            try:
+                hours = float(data.get("sleep_hours"))
+            except (TypeError, ValueError, OverflowError):
+                hours = sleep_min / 60
+            sleep_min = _clamp_int(hours * 60, 0, 1440, sleep_min)
         steps = _clamp_int(data.get("steps"), 0, 200000, old.get("steps", 0))
         active = _clamp_int(
             data.get("active_min"), 0, 1440, old.get("active_min", 0)
@@ -2085,11 +2136,15 @@ def save():
     a future date.
     """
     today = date.today().isoformat()
-    title = request.form.get("title", "").strip()
-    content = request.form.get("content", "").strip()
+    # v228: bounded lengths; a real entry fits far inside these.
+    title = request.form.get("title", "").strip()[:200]
+    content = request.form.get("content", "").strip()[:100000]
     entry_date = request.form.get("entry_date", "").strip() or today
-    if entry_date > today:
-        entry_date = today
+    try:
+        parsed = date.fromisoformat(entry_date).isoformat()
+    except ValueError:
+        parsed = today  # junk dates land on today, never stored raw
+    entry_date = parsed if parsed <= today else today
     try:
         journal_id = int(request.form.get("journal_id", "1"))
     except ValueError:
@@ -2127,7 +2182,7 @@ def create_journal():
     Five journals is the most: at the cap this does nothing and
     sends you back to the book, the same as the quiet button does.
     """
-    name = request.form.get("name", "").strip()
+    name = request.form.get("name", "").strip()[:80]
     with get_db() as conn:
         count = conn.execute(
             "SELECT COUNT(*) AS total FROM journals"
@@ -2153,7 +2208,7 @@ def create_journal():
 @app.route("/journal/<int:jid>/rename", methods=["POST"])
 def rename_journal(jid):
     """Rename a journal. A blank name keeps the old one."""
-    name = request.form.get("name", "").strip()
+    name = request.form.get("name", "").strip()[:80]
     if name:
         with get_db() as conn:
             conn.execute(
@@ -2192,4 +2247,6 @@ def delete_journal(jid):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # v228: debug (interactive debugger) only when explicitly asked
+    # for locally; production runs under gunicorn and never sees this.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
