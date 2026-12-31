@@ -5037,10 +5037,10 @@
 @media (max-width:768px) and (prefers-contrast:more){
  .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 }
-/* v225: phone header row pushed below the top blur/status
-   gradient so it isn't overshadowed at scroll top. */
+/* v226: revert v225 — phone header row back to the old
+   12px top padding. */
 @media (max-width:620px){
- header{padding-top:calc(30px + env(safe-area-inset-top))}
+ header{padding-top:calc(12px + env(safe-area-inset-top))}
 }
 </style>
 <script>
