@@ -1585,6 +1585,7 @@ def home_stats(demo=None):
         "name": settings["name"],
         "settings": settings,
         "today_label": today.strftime("%A, %B ") + str(today.day),
+        "today_iso": today.isoformat(),
         "month_num": today.month,
         "year": today.year,
         "body_streak": body_streak,
@@ -2115,7 +2116,8 @@ def settings_page():
         return redirect(url_for("settings_page", saved=1))
     return render_template(
         "settings.html", saved=request.args.get("saved") == "1",
-        today_label=date.today().strftime("%A, %B ") + str(date.today().day))
+        today_label=date.today().strftime("%A, %B ") + str(date.today().day),
+        today_iso=date.today().isoformat())
 
 
 @app.route("/", methods=["GET"])
