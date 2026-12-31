@@ -1,0 +1,19 @@
+{
+  "name": "today \u2014 demo",
+  "short_name": "today",
+  "description": "today demo with fake data: journal, water, books, workout, food and mood.",
+  "start_url": "/Daily-Journal-App/",
+  "scope": "/Daily-Journal-App/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "/Daily-Journal-App/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
