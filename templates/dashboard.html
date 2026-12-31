@@ -2921,6 +2921,11 @@
      10px held-lens overhang); edit-tip below grid removed so
      nothing sits under the lowest widget. */
   html,body{overscroll-behavior-y:none}
+  /* v227: hide right-edge scrollbar on phone landing; scroll still works */
+  @media (max-width:768px){
+    html,body{scrollbar-width:none;-ms-overflow-style:none}
+    html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+  }
   body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   .edit-tip{display:none}
   body:has(.grid.editing){padding-bottom:calc(150px + env(safe-area-inset-bottom))}
