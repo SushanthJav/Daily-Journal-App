@@ -5035,7 +5035,7 @@
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask:none!important;mask:none!important;opacity:1;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
  .secnav.webgl::before,.secnav.webgl::after{display:none!important}
- .secnav.webgl .gs-bar{-webkit-backdrop-filter:blur(1.5px) saturate(2) brightness(1.16) contrast(1.05);backdrop-filter:blur(1.5px) saturate(2) brightness(1.16) contrast(1.05);box-shadow:0 8px 28px rgba(0,0,0,.3);contain:strict}
+ .secnav.webgl .gs-bar{-webkit-backdrop-filter:saturate(2) brightness(1.16) contrast(1.05);backdrop-filter:saturate(2) brightness(1.16) contrast(1.05);box-shadow:0 8px 28px rgba(0,0,0,.3);contain:strict}
  .secnav.webgl .gs-pill{-webkit-backdrop-filter:blur(0px) saturate(1.2) brightness(1.06);backdrop-filter:blur(0px) saturate(1.2) brightness(1.06);box-shadow:0 6px 18px rgba(0,0,0,.22);contain:strict}
  .secnav.webgl canvas.gs-canvas{inset:auto;left:0;top:50%;width:100%;height:92px;margin-top:-46px}
  .secnav canvas.gs-idle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none} /* v229 idle lens */
@@ -5054,33 +5054,33 @@
 /* v229 IDLE-ONLY lens. iOS Safari cannot displace a live backdrop, so this repaints what is
    behind the pill (boxes, gradients, text, SVG) into a small canvas and bends THAT copy in a
    rim-only shader. Centre stays real backdrop. Held: hidden and never drawn. */
-window.GS_IDLE={barBlur:1.5,barSat:2,barBright:1.16,contrast:1.05,pillBlur:0,pillSat:1.2,pillBright:1.06,
- band:14,bend:16,vBend:.2,fringe:.22,vFringe:.16,spec:.9,rim:.96,speed:28};
+window.GS_IDLE={barBlur:0,barSat:2,barBright:1.16,contrast:1.05,
+ mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:.6,speed:28};
 window.gsIdleLens=function(nav,before,S){
- var G=window.GS_IDLE,PAD=28,W=S+PAD*2,H=80+PAD*2,dpr=Math.min(2,devicePixelRatio||1);
+ var G=window.GS_IDLE,PAD=28,W=Math.ceil(S)+PAD*2,H=80+PAD*2,dpr=Math.min(3,devicePixelRatio||1);
  var out=document.createElement('canvas'),src=document.createElement('canvas'),x=src.getContext('2d');
  out.className='gs-idle';out.setAttribute('aria-hidden','true');
- out.width=src.width=Math.round(W*dpr);out.height=src.height=Math.round(H*dpr);
+ out.width=Math.round(W*dpr);out.height=Math.round(H*dpr);src.width=Math.round(W*dpr*1.25);src.height=Math.round(H*dpr*1.25);
+ var bx=S/2,by=40,k=1;
  out.style.width=W+'px';out.style.height=H+'px';
  var gl=out.getContext('webgl'),U={},items=null,page=null,on=false,raf=0,lastY=scrollY,vel=0,still=0,stale=0,dead=false,ready=false;
  var calm=matchMedia('(prefers-reduced-motion:reduce)');
  if(!gl||!x)return null;
- var FS=['precision highp float;uniform sampler2D t;uniform vec2 res,P,B,g2;uniform vec3 g1;uniform float dpr,band,bend,fr,spec,rimA;',
+ var FS=['precision highp float;uniform sampler2D t;uniform vec2 res,B;uniform vec3 g1;uniform float dpr,mag,bend,curve,fr,spec;',
  'float sd(vec2 p,vec2 b){vec2 q=abs(p)-b+b.y;return length(max(q,0.))+min(max(q.x,q.y),0.)-b.y;}',
  'vec2 nr(vec2 p,vec2 b){return normalize(vec2(max(abs(p.x)-b.x+b.y,0.)*sign(p.x),p.y)+vec2(0.,.0001));}',
- 'float cur(float d,float w){float k=clamp(1.+d/w,0.,1.);return 1.-sqrt(1.-.98*k*k);}',
  'vec3 tx(vec2 p){return texture2D(t,p/res+.5).rgb;}',
  'vec3 sat(vec3 c,float s){return mix(vec3(dot(c,vec3(.213,.715,.072))),c,s);}',
  'void main(){vec2 p=(gl_FragCoord.xy/dpr-res*.5)*vec2(1.,-1.);',
- 'float d=sd(p,P),D=sd(p,B),a=1.-smoothstep(-.7,.7,d),b=1.-smoothstep(-.7,.7,D);',
- 'vec2 n=nr(p,P),m=nr(p,B);',
- /* outer lens pulls in what is just outside; weaker second lens at the inner pill edge */
- 'vec2 o=m*cur(D,band)*bend+n*cur(d,band*.65)*(1.-smoothstep(0.,5.,d))*bend*.16;',
- 'vec3 c=vec3(tx(p+o*(1.+fr)).r,tx(p+o).g,tx(p+o*(1.-fr)).b);',
+ 'float D=sd(p,B),b=1.-smoothstep(-.7,.7,D);',
+ 'vec2 m=nr(p,B),u=abs(p)/B;',
+ /* v232 full-surface convex lens: r is 0 at the middle, 1 at the rim, smooth everywhere */
+ 'float r=min(pow(pow(u.x,2.6)+pow(u.y,2.6),1./2.6),1.);',
+ 'vec2 q=p*(1.-mag*(1.-r*r)),o=m*bend*pow(r,curve);', /* q magnifies the middle, o compresses toward the rim */
+ 'vec3 c=vec3(tx(q+o*(1.+fr*r*r)).r,tx(q+o).g,tx(q+o*(1.-fr*r*r)).b);',
  /* same grade as the two backdrop-filters, so the rim matches the centre */
  'c=clamp((clamp(sat(c,g1.x)*g1.y,0.,1.)-.5)*g1.z+.5,0.,1.);',
- 'c=clamp(mix(c,sat(c,g2.x)*g2.y,a),0.,1.);',
- 'float al=max(smoothstep(-band,-band*.45,D),a*smoothstep(-band*.65,-band*.3,d))*b*rimA;',
+ 'float al=b;', /* copy covers the whole pill */
  /* specular arcs take their colour from behind: black behind = no light */
  'vec3 s=tx(p+m*18.)*pow(abs(dot(m,normalize(vec2(-.45,-1.)))),3.)*smoothstep(-3.,-.8,D)*b*spec;',
  'vec3 col=min(c*al+s,vec3(1.));gl_FragColor=vec4(col,max(al,max(col.r,max(col.g,col.b))));}'].join('\n');
@@ -5093,7 +5093,7 @@ window.gsIdleLens=function(nav,before,S){
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  ['res','P','B','g1','g2','dpr','band','bend','fr','spec','rimA'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});
+  ['res','B','g1','dpr','mag','bend','curve','fr','spec'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);});
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
@@ -5237,10 +5237,10 @@ window.gsIdleLens=function(nav,before,S){
     x.restore();}
    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
    gl.viewport(0,0,out.width,out.height);
-   gl.uniform2f(U.res,W,H);gl.uniform2f(U.P,(S-12)/2,34);gl.uniform2f(U.B,S/2,40);
-   gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);gl.uniform2f(U.g2,G.pillSat,G.pillBright);
-   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.band,G.band);gl.uniform1f(U.spec,G.spec);gl.uniform1f(U.rimA,G.rim);
-   gl.uniform1f(U.bend,G.bend*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);
+   gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);
+   gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);
+   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);
+   gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);
    gl.drawArrays(gl.TRIANGLES,0,3);
   }catch(e){dead=true;out.style.display='none';if(window.console)console.warn('idle lens off:',e);}
  }
@@ -5263,10 +5263,11 @@ window.gsIdleLens=function(nav,before,S){
  out.addEventListener('webglcontextlost',function(e){e.preventDefault();});
  out.addEventListener('webglcontextrestored',function(){if(setup()&&on)render();});
  nav.insertBefore(out,before); /* above both backdrops, under the crisp labels */
- return{sync:function(open,contrast){
+ return{sync:function(open,contrast,hw,hh){
   var v=contrast?0:Math.max(0,1-open*4),was=on;
   out.style.opacity=v;out.style.visibility=v?'visible':'hidden';
-  on=v>0;if(on&&!was&&ready)render();
+  on=v>0;var moved=hw!==bx||hh!==by||v!==k;bx=hw;by=hh;k=v;
+  if(on&&ready&&(!was||moved))render();
  }};
 };
 </script>
@@ -5294,14 +5295,14 @@ window.gsIdleLens=function(nav,before,S){
  'float d=sd(p,P),D=sd(p,B),a=1.-smoothstep(-.7,.7,d),b=1.-smoothstep(-.7,.7,D);',
  'float tt=clamp(open,0.,1.);vec2 n=nr(p,P),m=nr(p,B);',
  /* idle Claude bend: whole curved edge, normal-based */
- 'vec2 oc=d<0.?n*cur(d)*12.*bend:(D<0.?m*cur(D)*12.*.7*bend:vec2(0.));',
+ 'vec2 oc=D<0.?m*cur(D)*12.*bend:vec2(0.);', /* v230 idle: outer edge only */
  /* held v221 bend: sideways only, sampled p-o (hence negative) */
  'float y=min(abs(p.y),P.y);float toSide=P.x-P.y+sqrt(max(P.y*P.y-y*y,0.))-abs(p.x);',
  'float e=clamp(1.-toSide/20.,0.,1.)*a;vec2 ov=vec2(-sign(p.x)*e*e*10.*bend,0.);',
  'vec2 o=mix(oc,ov,tt);float fr=mix(.22,.35,tt); /* v224 held rainbow weaker, edge only */',
  'vec3 c=vec3(lab(p+o*(1.+fr)),lab(p+o),lab(p+o*(1.-fr)));',
  'float sideV=.75*(1.-smoothstep(B.x-28.,B.x-4.,abs(p.x)));',
- 'c*=mix(mix(.62*tt*b,1.,a),mix(sideV,1.,a),tt);',
+ 'c*=mix(b,mix(sideV,1.,a),tt);',
  'vec4 col=vec4(c,max(c.r,max(c.g,c.b)));',
  'float fa=a*.02*tt;col=col+vec4(fa)*(1.-col.a);', /* v221 held pill fill */
  /* v221 held outer-rim bend/fringe overlay */
@@ -5310,10 +5311,7 @@ window.gsIdleLens=function(nav,before,S){
  'vec3 och=vec3(lab(p-oo*1.35),lab(p-oo),lab(p-oo*.65));',
  'float oa=max(max(och.r,och.g),och.b)*orim*tt;',
  'col=vec4(mix(col.rgb,och,oa),max(col.a,oa));',
- /* Claude idle specular arcs, fade out held (v221: no outline) */
- 'vec2 L=normalize(vec2(-.45,-1.));',
- 'float h=.28*(1.-tt)*(pow(abs(dot(n,L)),10.)*a*smoothstep(-2.2,-.4,d)+.5*pow(abs(dot(m,L)),10.)*b*smoothstep(-2.,-.4,D)*(1.-a));',
- 'gl_FragColor=col+vec4(h)*(1.-col.a);}'].join('\n');
+ 'gl_FragColor=col;}'].join('\n');
  var U={};
  function setup(){
   var pr=gl.createProgram();
@@ -5349,21 +5347,24 @@ window.gsIdleLens=function(nav,before,S){
   bar.style.width=bw+'px';bar.style.height=bh+'px';pill.style.width=pw+'px';pill.style.height=ph+'px';
   var t=Math.max(0,Math.min(1,open));
   function mx(a2,b2){return a2+(b2-a2)*t;}
+  pill.style.visibility=t>.002||hc.matches?'visible':'hidden'; /* v230: no inner layer at idle */
   if(hc.matches){bar.style.backdropFilter=bar.style.webkitBackdropFilter='';pill.style.backdropFilter=pill.style.webkitBackdropFilter='';}
   else{
    var G=window.GS_IDLE,con=t<.999?' contrast('+mx(G.contrast,1).toFixed(3)+')':''; /* v229: idle ends only */
    var bf='blur('+mx(G.barBlur,4).toFixed(2)+'px) saturate('+mx(G.barSat,1.6).toFixed(3)+') brightness('+mx(G.barBright,1.10).toFixed(3)+')'+con;
-   var pf='blur('+mx(G.pillBlur,2).toFixed(2)+'px) saturate('+mx(G.pillSat,1.7).toFixed(3)+') brightness('+mx(G.pillBright,1.12).toFixed(3)+')';
+   var pf='blur('+mx(0,2).toFixed(2)+'px) saturate('+mx(1,1.7).toFixed(3)+') brightness('+mx(1,1.12).toFixed(3)+')';
+   bf=bf.replace('blur(0.00px) ','');pf=pf.replace('blur(0.00px) ','');
    bar.style.backdropFilter=bf;bar.style.webkitBackdropFilter=bf;
    pill.style.backdropFilter=pf;pill.style.webkitBackdropFilter=pf;
   }
+  pill.style.boxShadow=hc.matches?'':'0 6px 18px rgba(0,0,0,'+mx(0,.22).toFixed(3)+')';
   bar.style.boxShadow='0 8px 28px rgba(0,0,0,'+mx(.30,.35).toFixed(3)+')';
   gl.viewport(0,0,cv.width,cv.height);
   gl.uniform2f(U.res,W,H);gl.uniform2f(U.P,pw/2,ph/2);gl.uniform2f(U.B,bw/2,bh/2);
   gl.uniform1f(U.dpr,cv.width/W);gl.uniform1f(U.off,(pos+.5)*S);gl.uniform1f(U.len,N*S);
   gl.uniform1f(U.open,t);gl.uniform1f(U.bend,hc.matches?0:1);
   gl.drawArrays(gl.TRIANGLES,0,3);
-  if(lens)lens.sync(t,hc.matches); /* v229 */
+  if(lens)lens.sync(t,hc.matches,bw/2,bh/2); /* v229 */
  }
  function frame(now){ /* v221 spring/substep/busy */
   var dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
