@@ -139,7 +139,7 @@
     el.animate(
       [{ opacity: "0", transform: "translateY(14px)" },
        { opacity: "1", transform: "translateY(0)" }],
-      { duration: 650, delay: i * 80,
+      { duration: 950, delay: i * 90,
         easing: "cubic-bezier(.34,1.56,.64,1)", fill: "backwards" }); /* spring */
   });
   ["water_goal_l", "kcal_goal"].forEach(function (id) {
@@ -152,12 +152,12 @@
     input.addEventListener("focus", function () {
       cancelled = true; input.value = final.toFixed(decimals);
     }, { once: true });
-    var start = performance.now(), DUR = 1000;
+    var start = performance.now(), DUR = 1900;
     input.value = (0).toFixed(decimals);
     (function tick(t) {
       if (cancelled) return;
       var k = Math.min(1, Math.max(0, (t - start) / DUR));
-      input.value = (final * (1 - Math.pow(1 - k, 3))).toFixed(decimals);
+      input.value = (final * (k>=1?1:1-Math.pow(2,-10*k))).toFixed(decimals);
       if (k < 1) requestAnimationFrame(tick);
       else input.value = final.toFixed(decimals);
     })(start);
