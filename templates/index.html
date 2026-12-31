@@ -1028,18 +1028,15 @@
   .sec-refract{display:none!important}
   .secnav::after{display:none!important}
   .sec-bg{backdrop-filter:none;-webkit-backdrop-filter:none;
-    background:linear-gradient(180deg,rgba(28,28,30,.55),rgba(16,16,18,.52));
-    box-shadow:0 18px 44px rgba(0,0,0,.35)} /* v221 fallback outer pill: no white outline */
+    background:transparent;box-shadow:none} /* v239 fallback: clear, no grey */
   .secnav .sec-view{z-index:2;-webkit-mask-image:none;mask-image:none}
   .secnav .sec-lens{z-index:1;overflow:hidden;
-    background:rgba(255,255,255,.08);
-    -webkit-backdrop-filter:blur(22px) saturate(200%) brightness(1.15);
-    backdrop-filter:blur(22px) saturate(200%) brightness(1.15);
-    border:none; /* v221 fallback inner pill: no white outline */
-    box-shadow:0 8px 20px rgba(0,0,0,.25);
+    background:transparent;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    border:none;box-shadow:none; /* v239 fallback: clear, no frost */
     will-change:transform;
     transition:transform var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease,box-shadow var(--sec-dur) ease}
-  .secnav.held .sec-lens{background:rgba(255,255,255,.05)}
+  .secnav.held .sec-lens{background:transparent} /* v239 */
   .secnav.held.is-dragging .sec-lens{transform:translateX(-50%) scale(1.34,1.22)}
   .sec-lens-layer{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
     box-shadow:none} /* v221 fallback lens layer: no white rim */
@@ -1060,9 +1057,7 @@
   .secnav.webgl .gs-bar{display:block;position:absolute;left:50%;top:50%;
     transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
     background:transparent; /* v220 no constant tint: colour only from backdrop behind */
-    -webkit-backdrop-filter:blur(4px) saturate(1.6) brightness(1.1);
-    backdrop-filter:blur(4px) saturate(1.6) brightness(1.1);
-    box-shadow:0 8px 28px rgba(0,0,0,.35)} /* v221 no white border/outline on outer pill; glass = backdrop tint + shader fringe only */
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on outer pill; glass = backdrop tint + shader fringe only */
   /* v219 entire slider liquid glass: outer bar AND inner pill
      both clear (no frosted grey fill), backdrop saturate/
      brightness reacts to widgets behind, specular rim all
@@ -1071,9 +1066,7 @@
   .secnav.webgl .gs-pill{display:block;position:absolute;left:50%;top:50%;
     transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
     background:transparent;
-    -webkit-backdrop-filter:blur(2px) saturate(1.7) brightness(1.12);
-    backdrop-filter:blur(2px) saturate(1.7) brightness(1.12);
-    box-shadow:0 6px 18px rgba(0,0,0,.22)} /* v221 no white border/outline on inner pill */
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on inner pill */
   .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
     width:100%;height:100%;pointer-events:none;z-index:2}
   .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
@@ -2712,10 +2705,11 @@
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask:none!important;mask:none!important;opacity:1;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
  .secnav.webgl::before,.secnav.webgl::after{display:none!important}
- .secnav.webgl .gs-bar{-webkit-backdrop-filter:saturate(2) brightness(1.16) contrast(1.05);backdrop-filter:saturate(2) brightness(1.16) contrast(1.05);box-shadow:0 8px 28px rgba(0,0,0,.3);contain:strict}
- .secnav.webgl .gs-pill{-webkit-backdrop-filter:blur(0px) saturate(1.2) brightness(1.06);backdrop-filter:blur(0px) saturate(1.2) brightness(1.06);box-shadow:0 6px 18px rgba(0,0,0,.22);contain:strict}
+ .secnav.webgl .gs-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
+ .secnav.webgl .gs-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
  .secnav.webgl canvas.gs-canvas{inset:auto;left:0;top:50%;width:100%;height:92px;margin-top:-46px}
  .secnav canvas.gs-idle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none} /* v229 idle lens */
+ .secnav .sec-bg,.secnav .sec-lens,.secnav .sec-lens-layer{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important;border:0!important} /* v239 no frost in any slider layer */
 }
 @media (prefers-contrast:more){
  .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -2726,10 +2720,10 @@
 /* v229 IDLE-ONLY lens. iOS Safari cannot displace a live backdrop, so this repaints what is
    behind the pill (boxes, gradients, text, SVG) into a small canvas and bends THAT copy in a
    rim-only shader. Centre stays real backdrop. Held: hidden and never drawn. */
-window.GS_IDLE={barBlur:0,barSat:2,barBright:1.16,contrast:1.05,
- mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:.6,speed:28};
+window.GS_IDLE={barBlur:0,barSat:1,barBright:1,contrast:1,
+ mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:0,speed:28}; /* v239 colour-accurate: no sat/bright/spec */
 window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neutral grade overrides; phone omits -> GS_IDLE */
- var G=Object.assign({},window.GS_IDLE,overrides||{}),PAD=28,W=Math.ceil(S)+PAD*2,H=80+PAD*2,dpr=Math.min(3,devicePixelRatio||1);
+ var G=Object.assign({},window.GS_IDLE,overrides||{}),PAD=28,W=Math.ceil(S*3)+PAD*2,H=80+PAD*2,dpr=Math.min(2.5,devicePixelRatio||1); /* v239 lens spans held bar too */
  var out=document.createElement('canvas'),src=document.createElement('canvas'),x=src.getContext('2d');
  out.className='gs-idle';out.setAttribute('aria-hidden','true');
  out.width=Math.round(W*dpr);out.height=Math.round(H*dpr);src.width=Math.round(W*dpr*1.25);src.height=Math.round(H*dpr*1.25);
@@ -2936,7 +2930,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  out.addEventListener('webglcontextrestored',function(){if(setup()&&on)render();});
  nav.insertBefore(out,before); /* above both backdrops, under the crisp labels */
  return{sync:function(open,contrast,hw,hh){
-  var v=contrast?0:Math.max(0,1-open*4),was=on;
+  var v=contrast?0:1,was=on; /* v239 clear lens idle AND held, no frosted backdrop under it */
   out.style.opacity=v;out.style.visibility=v?'visible':'hidden';
   on=v>0;var moved=hw!==bx||hh!==by||v!==k;bx=hw;by=hh;k=v;
   if(on&&ready&&(!was||moved))render();
@@ -2976,7 +2970,7 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
  'float sideV=.75*(1.-smoothstep(B.x-28.,B.x-4.,abs(p.x)));',
  'c*=mix(b,mix(sideV,1.,a),tt);',
  'vec4 col=vec4(c,max(c.r,max(c.g,c.b)));',
- 'float fa=a*.02*tt;col=col+vec4(fa)*(1.-col.a);', /* v221 held pill fill */
+ 'float fa=0.;col=col+vec4(fa)*(1.-col.a);', /* v239 no constant fill */
  /* v221 held outer-rim bend/fringe overlay */
  'float orim=smoothstep(-8.,-1.5,D)*(1.-smoothstep(-1.5,.7,D));',
  'vec2 oo=m*orim*8.*.9*bend;',
@@ -3019,18 +3013,13 @@ window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neut
   bar.style.width=bw+'px';bar.style.height=bh+'px';pill.style.width=pw+'px';pill.style.height=ph+'px';
   var t=Math.max(0,Math.min(1,open));
   function mx(a2,b2){return a2+(b2-a2)*t;}
-  pill.style.visibility=t>.002||hc.matches?'visible':'hidden'; /* v230: no inner layer at idle */
+  pill.style.visibility=hc.matches?'visible':'hidden'; /* v239: no inner layer ever (contrast only) */
   if(hc.matches){bar.style.backdropFilter=bar.style.webkitBackdropFilter='';pill.style.backdropFilter=pill.style.webkitBackdropFilter='';}
-  else{
-   var G=window.GS_IDLE,con=t<.999?' contrast('+mx(G.contrast,1).toFixed(3)+')':''; /* v229: idle ends only */
-   var bf='blur('+mx(G.barBlur,4).toFixed(2)+'px) saturate('+mx(G.barSat,1.6).toFixed(3)+') brightness('+mx(G.barBright,1.10).toFixed(3)+')'+con;
-   var pf='blur('+mx(0,2).toFixed(2)+'px) saturate('+mx(1,1.7).toFixed(3)+') brightness('+mx(1,1.12).toFixed(3)+')';
-   bf=bf.replace('blur(0.00px) ','');pf=pf.replace('blur(0.00px) ','');
-   bar.style.backdropFilter=bf;bar.style.webkitBackdropFilter=bf;
-   pill.style.backdropFilter=pf;pill.style.webkitBackdropFilter=pf;
+  else{ /* v239: zero blur/frost/grade both states; lens canvas is the glass */
+   bar.style.backdropFilter=bar.style.webkitBackdropFilter='none';
+   pill.style.backdropFilter=pill.style.webkitBackdropFilter='none';
   }
-  pill.style.boxShadow=hc.matches?'':'0 6px 18px rgba(0,0,0,'+mx(0,.22).toFixed(3)+')';
-  bar.style.boxShadow='0 8px 28px rgba(0,0,0,'+mx(.30,.35).toFixed(3)+')';
+  pill.style.boxShadow='none';bar.style.boxShadow='none';
   gl.viewport(0,0,cv.width,cv.height);
   gl.uniform2f(U.res,W,H);gl.uniform2f(U.P,pw/2,ph/2);gl.uniform2f(U.B,bw/2,bh/2);
   gl.uniform1f(U.dpr,cv.width/W);gl.uniform1f(U.off,(pos+.5)*S);gl.uniform1f(U.len,N*S);
