@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/Daily-Journal-App/manifest.json">
+<link rel="apple-touch-icon" href="/Daily-Journal-App/icons/icon.svg">
+<link rel="icon" type="image/svg+xml" href="/Daily-Journal-App/icons/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="today">
+<title>today — workout</title>
+<meta name="description" content="today is a personal homescreen (public demo with fake data) for journaling, water, books, workout, food, activity and mood.">
+<meta name="keywords" content="personal journal, daily journal, habit tracker, water tracker, reading tracker, workout tracker, food tracker, mood tracker, mental health">
+<meta name="application-name" content="today">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://sushanthjav.github.io/Daily-Journal-App/body">
+<link rel="alternate" type="text/plain" href="/Daily-Journal-App/llms.txt" title="About today for language models">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="today">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="today — workout">
+<meta property="og:description" content="today is a personal homescreen (public demo with fake data) for journaling, water, books, workout, food, activity and mood.">
+<meta property="og:url" content="https://sushanthjav.github.io/Daily-Journal-App/body">
+<meta property="og:image" content="https://sushanthjav.github.io/Daily-Journal-App/icons/icon.svg">
+<meta property="og:image:type" content="image/svg+xml">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="today — workout">
+<meta name="twitter:description" content="today is a personal homescreen (public demo with fake data) for journaling, water, books, workout, food, activity and mood.">
+<meta name="twitter:image" content="https://sushanthjav.github.io/Daily-Journal-App/icons/icon.svg">
+<meta name="twitter:image:alt" content="today app icon: a white house outline on a dark glass rounded square">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"today","alternateName":"today — daily journal","description":"today is a personal homescreen (public demo with fake data) for journaling, water, books, workout, food, activity and mood.","url":"https://sushanthjav.github.io/Daily-Journal-App/body","applicationCategory":"HealthApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Daily journal","Water tracking","Reading tracking","Workout and activity tracking","Food tracking","Mood tracking"]}</script>
+<style>.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}</style>
+
+<style>
+  :root{--gap:22px;--pad:30px;--radius:26px;--soft:rgba(255,255,255,.72);--faint:rgba(255,255,255,.45)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050607;color:#fff;min-height:100vh;padding:0 var(--gap) var(--gap);
+    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:980px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:var(--gap);
+    padding:20px 4px 18px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:var(--gap);flex-wrap:wrap}
+  .brand{font-size:1.35rem;font-weight:700}.brand .chev{color:var(--faint);font-weight:400;margin:0 8px}
+  .brand .when{color:var(--faint);font-weight:400;margin-left:10px;font-size:1rem}
+  .pills{display:flex;gap:2px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);
+    border-radius:999px;padding:5px;flex-wrap:wrap}
+  .pills a{color:var(--soft);text-decoration:none;font-size:.95rem;padding:8px 18px;border-radius:999px}
+  .pills a.on{background:rgba(255,255,255,.14);color:#fff}
+  .card{border-radius:var(--radius);padding:var(--pad);position:relative;overflow:hidden;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 55px rgba(255,255,255,.16),0 24px 50px rgba(0,0,0,.5);
+    backdrop-filter:blur(14px)}
+  .t-water{background:radial-gradient(90% 120% at 8% 0%,rgba(140,210,255,.5),transparent 55%),radial-gradient(80% 110% at 100% 105%,rgba(70,220,220,.45),transparent 60%),linear-gradient(155deg,rgba(24,72,150,.92),rgba(16,92,168,.88) 48%,rgba(18,140,160,.9))}
+  .t-books{background:radial-gradient(65% 90% at 16% 12%,rgba(165,225,180,.55),transparent 58%),radial-gradient(60% 85% at 96% 102%,rgba(45,190,105,.55),transparent 60%),linear-gradient(150deg,rgba(10,26,18,.96),rgba(4,10,7,.98))}
+  .t-body{background:radial-gradient(85% 80% at 30% 0%,rgba(255,170,90,.55),transparent 58%),radial-gradient(90% 110% at 100% 110%,rgba(70,200,220,.4),transparent 60%),linear-gradient(165deg,rgba(52,64,110,.92),rgba(24,58,120,.92) 60%,rgba(20,80,130,.92))}
+  .t-food{background:radial-gradient(85% 110% at 90% 0%,rgba(255,190,110,.6),transparent 55%),radial-gradient(75% 105% at 0% 112%,rgba(190,50,30,.6),transparent 62%),linear-gradient(155deg,rgba(222,110,40,.92),rgba(196,70,34,.92) 60%,rgba(150,42,28,.94))}
+  .t-mood{background:radial-gradient(80% 120% at 12% 0%,rgba(190,160,255,.55),transparent 56%),radial-gradient(75% 110% at 100% 112%,rgba(120,80,220,.55),transparent 60%),linear-gradient(150deg,rgba(58,46,120,.94),rgba(44,34,96,.94) 60%,rgba(34,26,78,.96))}
+  .label{font-size:1.35rem;font-weight:500;line-height:1.22}.label span{display:block}
+  .label .dim{color:rgba(255,255,255,.55)}
+  .hero{font-size:3.6rem;font-weight:500;letter-spacing:-.03em;line-height:1;margin-top:18px}
+  .sub{color:var(--soft);margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--gap);margin-top:28px}
+  .stat b{display:block;font-size:1.8rem;font-weight:600}.stat span{color:var(--soft);font-size:.92rem}
+  .bar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:22px}
+  .bar i{display:block;height:100%;background:#fff;border-radius:99px}
+  h2{font-size:1.1rem;font-weight:600;margin:34px 0 16px}
+  .hist{display:flex;flex-direction:column;gap:10px}
+  .hrow{display:grid;grid-template-columns:92px 1fr 110px;gap:16px;align-items:center;font-size:.95rem}
+  .hrow .track{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+  .hrow .track i{display:block;height:100%;background:rgba(255,255,255,.9);border-radius:99px}
+  .hrow .val{text-align:right;color:var(--soft)}
+  .controls{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;color:#fff;cursor:pointer;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:10px 19px}
+  button:hover{background:rgba(255,255,255,.28)}
+  input{font:inherit;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.3);
+    border-radius:12px;padding:10px 12px;min-width:0}
+  input::placeholder{color:var(--faint)}
+  .quote{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:1.15rem;line-height:1.5;margin-top:22px}
+  .quote .by{color:var(--faint);margin-top:10px}
+  /* v101: water page bars use the same watery glowing cyan */
+  .t-water .bar i,.t-water .hist .track i{background:linear-gradient(90deg,#5fc9f5,#9fe3ff,#e8fbff);box-shadow:0 0 14px rgba(125,215,255,.8)}
+  @media (max-width:620px){:root{--pad:22px}.hero{font-size:2.7rem}.hrow{grid-template-columns:76px 1fr 86px}}
+
+  /* v103: same dark surface + accent as the homescreen */
+  :root{--gap:16px;--pad:24px;--radius:24px;--soft:rgba(235,235,245,.6);--faint:rgba(235,235,245,.38)}
+  body{background:#000;color:#f5f5f7}
+  .card{background:#1c1c1e!important;border:1px solid rgba(255,255,255,.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 32px rgba(0,0,0,.45);backdrop-filter:none}
+  .t-water{--accent:#64d2ff}.t-books{--accent:#30d158}.t-body{--accent:#7d7aff}
+  .t-food{--accent:#ff9f0a}.t-mood{--accent:#bf5af2}
+  .label{font-size:1rem;font-weight:600}
+  .label span{display:inline}
+  .label .dim{color:var(--faint);font-weight:500}
+  .hero{font-weight:600;letter-spacing:-.035em}
+  .bar,.hrow .track{background:rgba(255,255,255,.12)}
+  .bar i,.hrow .track i{background:var(--accent);box-shadow:none!important}
+  .stat span,.hrow .val{color:var(--faint)}
+  button{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.10)}
+  button:hover{background:rgba(255,255,255,.16)}
+  input{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--soft)}
+  .pills{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08)}
+  .pills a.on{background:rgba(255,255,255,.16)}
+  header{border-bottom-color:rgba(255,255,255,.08)}
+  :focus-visible{outline:2px solid var(--accent,#fff);outline-offset:2px}
+  /* v106b: top-right accent shade wash, same as homescreen widgets */
+  .t-water{--shade:rgba(100,210,255,.15)}.t-books{--shade:rgba(48,209,88,.15)}
+  .t-body{--shade:rgba(125,122,255,.15)}.t-food{--shade:rgba(255,159,10,.15)}
+  .t-mood{--shade:rgba(191,90,242,.15)}
+  .card{background:radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(28,28,30,0) 55%),#1c1c1e!important}
+  .t-books .quote{color:#9adbb0}
+
+  /* v111: home icon top-left replaces "today > home" */
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .when{margin-left:0}
+  .home-link{display:inline-flex;align-items:center;justify-content:center;flex:none;
+    width:40px;height:40px;margin:-6px 0 -6px -8px;border-radius:12px;color:#fff;
+    text-decoration:none;transition:background .18s ease,transform .18s ease}
+  .home-link:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+  .home-link:focus-visible{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
+  .home-link .wicon{width:24px;height:24px}
+  @media (max-width:620px){.brand .when{display:inline;margin-left:0}}
+
+  .mobile-dock{display:none}
+  @media (max-width:620px){
+    :root{--gap:12px;--pad:20px;--radius:28px}
+    body{padding:0 12px calc(104px + env(safe-area-inset-bottom))}
+    header{flex-wrap:wrap;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 2px 12px;margin-bottom:12px}
+    .brand{font-size:1.1rem}
+    .brand .when{font-size:.88rem}
+    .pills{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .pills::-webkit-scrollbar{display:none}
+    .pills a{flex:none;padding:10px 16px;min-height:40px;display:flex;align-items:center}
+    .hero{font-size:2.4rem}
+    .stats{grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+    .stat b{font-size:1.45rem}
+    .controls{flex-direction:column;align-items:stretch}
+    .controls input,.controls button{width:100%;min-height:48px;font-size:16px}
+    .controls button{font-size:1rem}
+    .hrow{grid-template-columns:64px 1fr 76px;gap:10px;font-size:.88rem}
+    .hrow .val{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mobile-dock{display:flex;gap:10px;align-items:center;justify-content:center;
+      position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:80;pointer-events:none}
+    .mobile-dock a{pointer-events:auto;display:flex;align-items:center;justify-content:center;
+      height:58px;min-width:58px;border-radius:999px;color:var(--soft);text-decoration:none;
+      background:rgba(28,28,30,.82);border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+      box-shadow:0 14px 34px rgba(0,0,0,.5)}
+    .mobile-dock a.home{width:128px;color:#fff;background:rgba(58,58,62,.88)}
+    .mobile-dock a .wicon{width:25px;height:25px}
+  }
+
+  /* v165: ONE bottom section slider everywhere (home/water/
+     books/journal/workout/food/mood) — 3 visible, labels scroll
+     under fixed center lens, snap nearest. Clear glass bar, subtle idle
+     pill, held clear glass grows past bar; Chrome SVG lens,
+     Safari clear specular (no grey). Replaces 3-tab dock +
+     detail-page header slider. */
+  body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+  .mobile-dock.secnav{display:flex;position:fixed;left:50%;right:auto;
+    transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));
+    z-index:90;--slot:calc(min(340px,calc(100vw - 32px))/3);width:calc(var(--slot)*3);height:80px;padding:0;box-sizing:border-box; /* v173 idle height = held height */
+    border-radius:999px;gap:0;align-items:stretch;justify-content:stretch;
+    background:transparent;border:none;overflow:visible;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;pointer-events:auto;cursor:grab}
+  .secnav:active{cursor:grabbing}
+  /* v171 camera-style: idle bar shrunk (neighbours peek/cut at edges, more widget shown); press-hold expands full width/taller */
+  .sec-bg{position:absolute;inset:0;border-radius:120px/40px; /* v184 idle outline radius = section pill 34+6 inset; 120*.3334=40 rendered, no scaleX squash */z-index:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(28,28,30,.45),rgba(16,16,18,.42));backdrop-filter:blur(14px) saturate(170%);-webkit-backdrop-filter:blur(14px) saturate(170%); /* v178 a little less frosted bar */
+    box-shadow:0 18px 44px rgba(0,0,0,.35);transform:scaleX(.3334) /* v183 idle single section */;will-change:transform;
+    transition:transform .38s cubic-bezier(.22,1.4,.36,1),border-radius .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-bg{transform:scaleX(1);border-radius:40px}
+  .sec-view{position:absolute;inset:0;z-index:1;border-radius:999px;overflow:hidden;
+    clip-path:inset(0 33.333% 0 33.333% round 40px) /* v184 clip matches outline */ /* v183 only current section */;transition:clip-path .38s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)}
+  .sec-track{position:absolute;top:0;bottom:0;left:50%;width:max-content;margin-left:calc(var(--slot)/-2);display:flex;will-change:transform;transition:none}
+  .sec-track a{flex:0 0 var(--slot);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:rgba(255,255,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.55);text-decoration:none;font-size:.66rem;font-weight:600;letter-spacing:.02em;
+    white-space:nowrap;pointer-events:none;background:transparent;border:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;height:auto;min-width:0;border-radius:0;
+    font-family:-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+  .sec-track a .wicon{width:23px;height:23px}
+  .sec-lens{position:absolute;top:6px;bottom:6px;left:50%;transform:translateX(-50%);
+    width:calc(var(--slot) - 12px);border-radius:999px;background:rgba(255,255,255,.09);z-index:0; /* v175 clear pill, opaque bar */
+    pointer-events:none;overflow:hidden;
+    transition:transform .38s cubic-bezier(.22,1.4,.36,1),background .2s ease;will-change:transform}
+  /* v168 held: lens grows past its section, uniform 10px overhang L/R/T/B, centered, single edge */
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.32,1.18);background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);border:none} /* v175 held clear glass */
+  .sec-lens-layer{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .15s ease}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1} /* v175 refraction back */
+  @media (prefers-reduced-motion:reduce){.sec-lens,.mobile-dock.secnav{transition:none}}
+
+  /* v150: liquid glass card matching the black dock —
+     pure black page, faint accent ambience, dark glass
+     sheet (black alpha, no grey wash, no border outline),
+     specular top edge, accent shade top-right subtle. */
+  body{background:
+    radial-gradient(60% 45% at 85% 0%,var(--shade,rgba(255,255,255,.06)),transparent 70%),
+    radial-gradient(50% 40% at 8% 96%,rgba(125,122,255,.08),transparent 70%),
+    #000;background-attachment:fixed}
+  header{border-bottom-color:transparent}
+  .card{
+    background:
+      radial-gradient(120% 140% at 100% 0%,var(--shade,transparent),rgba(0,0,0,0) 55%),
+      linear-gradient(160deg,rgba(30,30,34,.60),rgba(10,10,12,.68))!important;
+    border:1px solid transparent;
+    backdrop-filter:blur(22px) saturate(1.5);
+    -webkit-backdrop-filter:blur(22px) saturate(1.5);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),
+      inset 0 -1px 0 rgba(255,255,255,.04),
+      0 18px 44px rgba(0,0,0,.5)}
+  .pills{background:rgba(12,12,14,.62);border-color:transparent;
+    backdrop-filter:blur(18px) saturate(1.4);
+    -webkit-backdrop-filter:blur(18px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .pills a.on{background:rgba(0,0,0,.85);color:#fff}
+  button{background:rgba(0,0,0,.45);border-color:transparent;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+  button:hover{background:rgba(0,0,0,.62)}
+  input{background:rgba(0,0,0,.5);border-color:transparent;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+
+  .logout-btn{background:none;border:0;box-shadow:none;color:var(--faint);font:inherit;
+    font-size:.88rem;cursor:pointer;padding:6px 2px;flex:none}
+  .logout-btn:hover{background:none;color:#fff}
+  @media (max-width:620px){
+    .logout-btn{margin-left:auto}
+  }
+
+  /* v192: desktop only — glass section slider moves from bottom
+     to top center of the header. Phone (<=768px) unchanged. */
+  @media (min-width:769px){
+    header{min-height:108px;padding:14px 4px}
+    .mobile-dock.secnav{top:14px;bottom:auto}
+    body{padding-bottom:var(--gap)}
+  }
+
+  /* v193 desktop liquid glass, real refraction: edge-weighted
+     displacement map (neutral center, rim ramp; feImage sized in
+     px to the lens — % sizing samples outside the map in Chrome
+     backdrop-filter and shifts everything uniformly) bends whatever is
+     behind the lens; R/G/B scales 18/16.5/15 give a subtle ~1.2px
+     chromatic split at the rim only, zero in the middle. No
+     rainbow shadows, no saturate boost. Lens sits above the track
+     on desktop so labels bend as they slide under it. Chrome only
+     (lens-ok excludes Apple vendor); phone unchanged. */
+  @media (min-width:769px){
+    .secnav.lens-ok .sec-lens{z-index:2;background:rgba(255,255,255,.04);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.28),
+        inset 0 -1px 0 rgba(255,255,255,.10),
+        inset 1px 0 0 rgba(255,255,255,.14),
+        inset -1px 0 0 rgba(255,255,255,.14),
+        0 10px 28px rgba(0,0,0,.30)}
+    .secnav.lens-ok .sec-lens-layer{opacity:1;
+      backdrop-filter:url(#lg-chroma) blur(.4px) brightness(1.03)}
+    .secnav.held.lens-ok .sec-lens{background:rgba(255,255,255,.03)}
+  }
+</style>
+<style>
+  /* v195: person/settings icon in header (logout lives in settings) */
+  .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;
+    border-radius:50%;color:#fff;text-decoration:none;background:rgba(12,12,14,.62);
+    backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+  .iconbtn .wicon{width:22px;height:22px}
+  @media (max-width:620px){.iconbtn{width:40px;height:40px;margin-left:auto}}
+  body.appearance-plain{background:#000!important}
+  body.appearance-plain .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+</style>
+
+<style>
+/* v197 desktop slider: bar FIXED size (never grows/shrinks with pill),
+   pill grows inside it without top/bottom edge cut-off, stronger
+   liquid glass using zip technique (layered multi-directional inset
+   specular shadows on pill+bar). Phone unchanged. */
+@media (min-width:769px){
+  .mobile-dock.secnav{overflow:visible}
+  .sec-bg{transform:none!important;border-radius:40px!important;transition:none;
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.35),inset 0 -1px 2px rgba(255,255,255,.35),inset -1px -1px 2px rgba(255,255,255,.35),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.18),0 18px 44px rgba(0,0,0,.35)}
+  .secnav.held .sec-bg{transform:none!important;border-radius:40px!important}
+  .sec-view{clip-path:inset(0 0 0 0 round 40px)!important;transition:none}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
+  .sec-lens{top:8px;bottom:8px;border-radius:32px;overflow:visible}
+  .sec-lens-layer{border-radius:32px;overflow:hidden}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.10)}
+  .secnav.lens-ok .sec-lens{
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.55),inset 0 -1px 2px rgba(255,255,255,.55),inset -1px -1px 2px rgba(255,255,255,.55),inset 1px 1px 2px rgba(0,0,0,.35),inset -8px 4px 10px -6px rgba(0,0,0,.28),inset -1px 1px 6px rgba(0,0,0,.28),inset -2px -1px 2px rgba(255,255,255,.28),0 10px 28px rgba(0,0,0,.30)}
+  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.08) saturate(1.35)}
+}
+</style>
+
+<style>
+/* v198 desktop slider: idle bar hugs the pill (single current
+   section only, like phone v183), bar HEIGHT never grows;
+   press-hold expands bar width to reveal neighbours while the
+   pill itself grows. Idle pill = frosted glass, NO red/blue
+   fringe (refraction layer fully off); liquid-glass refraction
+   crossfades in only while touched, seamless both ways.
+   Phone unchanged. */
+@media (min-width:769px){
+  .sec-bg{transform:scaleX(.3334)!important;border-radius:120px/40px!important;
+    transition:transform .42s cubic-bezier(.22,1.4,.36,1),border-radius .42s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-bg{transform:scaleX(1)!important;border-radius:40px!important}
+  .sec-view{clip-path:inset(0 33.333% 0 33.333% round 40px)!important;
+    transition:clip-path .42s cubic-bezier(.22,1.4,.36,1)}
+  .secnav.held .sec-view{clip-path:inset(0 0 0 0 round 40px)!important}
+  /* idle pill: frosted glass UNDER the label (crisp icon/text,
+     no chromatic fringe), soft specular only */
+  .secnav .sec-lens{z-index:0;background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    backdrop-filter:none;-webkit-backdrop-filter:none; /* frosted look, no nested-backdrop ghost/fringe */
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14); /* equal all around */
+    transition:transform .42s cubic-bezier(.22,1.4,.36,1),background .3s ease,box-shadow .3s ease}
+  .secnav.lens-ok .sec-lens{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  .secnav.lens-ok .sec-lens-layer{opacity:0;transition:opacity .3s ease}
+  /* touched: pill grows, rises above labels, liquid refraction fades in */
+  .secnav.held .sec-lens{z-index:2;background:rgba(255,255,255,.03);
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
+  /* idle bar rim softened: v197 layered specular read as a
+     second bright outline around the hugging bar */
+  .sec-bg{border:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35)} /* v198 bar border: 1px equal all around, no uneven white bottom */
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
+}
+</style>
+
+<style>
+/* v199 desktop slider swap heights: idle untouched (bar 80px,
+   pill 64px inset 8/8). Held: bar height becomes the idle
+   pill height (80*.8=64px, centered) and pill height becomes
+   the idle bar height (64*1.25=80px), so the pill overhangs
+   the shrunken bar 8px top/bottom. Width still expands to
+   reveal neighbours; frosted idle, liquid touched, seamless
+   spring both ways. Phone unchanged. */
+@media (min-width:769px){
+  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.8)!important;
+    border-radius:32px/40px!important} /* rendered 32/32 = 64px bar semicircle */
+  .secnav.held .sec-view{clip-path:inset(8px 0 8px 0 round 32px)!important}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.25)}
+}
+</style>
+
+<style>
+/* v203 desktop slider: rim color comes from actual
+   refraction of what is behind the pill (v202 black fade
+   removed). Blue strip was the 30/26/22 channel split
+   (8px R-to-B at the rim); scales now 25/24/23 so the
+   fringe is ~1px and neutral, no saturate boost. Desktop
+   held only; phone unchanged. */
+@media (min-width:769px){
+  .secnav.lens-ok .sec-lens-layer{backdrop-filter:url(#lg-chroma) blur(.6px) brightness(1.02)}
+  /* zip technique (liquid toggle): layered inset specular
+     shadow stack on the held pill + bounce linear() easing,
+     neutral white/black only so no blue rim */
+  .secnav.held .sec-lens{transition-timing-function:linear(0 0%,.6091 3.69%,1.0259 7.24%,1.1733 9.05%,1.283 10.92%,1.3562 12.87%,1.3948 14.95%,1.4014 16.03%,1.3731 19.64%,1.3202 22.27%,1.1394 29.39%,1.0582 33.17%,.9943 37.45%,.9734 39.64%,.9593 41.92%,.9505 45.08%,.9924 63.02%,1.0046 71.2%,1 100%);
+    box-shadow:inset 1px -1px 2px rgba(255,255,255,.28),inset 0 -1px 2px rgba(255,255,255,.28),inset -1px -1px 2px rgba(255,255,255,.28),inset 1px 1px 2px rgba(0,0,0,.30),inset -8px 4px 10px -6px rgba(0,0,0,.25),inset -1px 1px 6px rgba(0,0,0,.25),inset -2px -1px 2px rgba(255,255,255,.16),0 10px 28px rgba(0,0,0,.30)}
+}
+</style>
+<style>
+/* v205 desktop slider slower expand (.78s gentle spring, was .52s); v204: buttery idle<->held + crisp icons.
+   Icons were blurry because the held lens sat ABOVE the labels
+   (z2) with backdrop blur(.6px)+displacement over them. Lens
+   now always sits UNDER the labels (bg z0, lens z1, view z2)
+   and the blur is gone — displacement map is neutral in the
+   center, so only the rim refracts the background behind the
+   pill; icon/text paint on top, untouched.
+   Jumpiness was mismatched motion: bounce linear() on the
+   held pill vs spring on bar/clip, .3s opacity vs .42s
+   geometry, instant z-index flip, gradient->flat background
+   swap. Now ONE spring + duration drives bar, clip, pill,
+   shadow and refraction crossfade, both directions. */
+@media (min-width:769px){
+  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s}
+  .sec-bg{transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
+  .sec-view{z-index:2;transition:clip-path var(--sec-dur) var(--sec-spring)}
+  .secnav .sec-lens,.secnav.lens-ok .sec-lens,.secnav.held .sec-lens,.secnav.held.lens-ok .sec-lens{z-index:1;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-lens{transition-timing-function:var(--sec-spring)}
+  .secnav.lens-ok .sec-lens-layer{opacity:0;
+    backdrop-filter:url(#lg-chroma) brightness(1.02);
+    transition:opacity var(--sec-dur) ease}
+  .secnav.held.lens-ok .sec-lens-layer{opacity:1}
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.secnav.lens-ok .sec-lens-layer{transition:none}
+}
+</style>
+<style>
+/* v207 desktop slider TRUE refraction, no rainbow edge:
+   v206's chromatically tinted inset box-shadow painted a
+   constant rainbow inner border around the pill the whole
+   time it was held, regardless of what was behind it.
+   Deleted entirely — no tinted specular, no inner border.
+   What remains is only the location-based displacement:
+   a rim-masked backdrop layer above the labels (mask center
+   transparent, so the centered icon/text stay crisp) whose
+   edge-weighted map bends/fringes ONLY whatever actually
+   passes under the pill edge — a label/icon sliding through
+   the rim, or the background behind the overhang. Over plain
+   black there is no rainbow at all, because there is nothing
+   there to refract. Neutral brightness, no saturate boost.
+   Idle: layer opacity 0, frosted pill. Held: crossfades in
+   on the same .78s spring, swap heights / slow expand
+   unchanged. Phone unchanged. */
+@media (min-width:769px){
+  .secnav.lens-ok::after{content:"";position:absolute;z-index:3;
+    pointer-events:none;left:50%;top:8px;width:calc(var(--slot) - 12px);height:64px;
+    border-radius:32px;opacity:0;box-shadow:none;
+    transform:translateX(-50%) scale(1,1);
+    backdrop-filter:url(#lg-chroma) brightness(1.02);
+    /* v209 full-pill backdrop (no rim mask): replaces original
+       inside pill, neutral center crisp, rim refracted only */
+    transition:opacity var(--sec-dur) ease,
+      transform var(--sec-dur) var(--sec-spring)}
+  .secnav.held.lens-ok::after{opacity:1;
+    transform:translateX(-50%) scale(1.28,1.25)}
+  /* under-label lens layer: neutral too, bends bar/widgets only */
+  .secnav.held.lens-ok .sec-lens-layer{
+    backdrop-filter:url(#lg-chroma) brightness(1.02)}
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+  .secnav.lens-ok::after{transition:none}
+}
+</style>
+<style>
+/* v208 red dot gone: displacement map regenerated at exact
+   pill size 101x68 (was 256x144 sampled 1:1, so pill read
+   map corner extreme -> red ghost at top). Neutral center,
+   rim-only ramp; chromatic split 30/27/24, map amplitude 72 so rainbow fringe
+   appears only where background/label actually crosses rim
+   while sliding. Idle frosted, phone unchanged. */
+</style>
+
+<style>
+/* v210: label gap fix. v209 mask hid regular label until 96px
+   from center (~31px past held pill edge at ~65px), leaving giant
+   gap/shadow. Narrow band: transparent only 65-69px, regular fully
+   back by 74px (~9px past edge), refracted only at rim, no double.
+   Desktop lens-ok held only; phone unchanged. */
+@media (min-width:769px){
+  .secnav.held.lens-ok .sec-view{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
+}
+</style>
+<style>
+/* v211 phone slider = desktop style: idle bar hugs single
+   current section, frosted pill, equal thin ring, no fringe.
+   Held: heights swap (bar 80->68 = idle pill height, pill
+   68->80 = idle bar height, overhangs 6px top/bottom), slow
+   .78s gentle expand revealing neighbours. Safari cannot do
+   SVG backdrop displacement, so held pill is a clear-glass
+   approximation: transparent center, specular rim only at
+   the edge, labels single/crisp on top (no displaced copy,
+   so no double label and no masked gap). Desktop unchanged. */
+@media (max-width:768px){
+  .mobile-dock.secnav{--sec-spring:cubic-bezier(.32,1.08,.24,1);--sec-dur:.78s;overflow:visible}
+  .sec-bg{transform:scaleX(.3334);border-radius:120px/40px;border:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 18px 44px rgba(0,0,0,.35);
+    transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-bg{transform:scaleX(1) scaleY(.85);border-radius:34px/40px}
+  .sec-view{z-index:2;clip-path:inset(0 33.333% 0 33.333% round 40px);
+    transition:clip-path var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-view{clip-path:inset(6px 0 6px 0 round 34px)}
+  .secnav .sec-lens{z-index:1;top:6px;bottom:6px;border-radius:34px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+    transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease}
+  .secnav.held .sec-lens{transform:translateX(-50%) scale(1.28,1.1765);
+    background:rgba(255,255,255,.03);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 10px 28px rgba(0,0,0,.30)}
+  .sec-lens-layer{opacity:0;border-radius:34px;background:transparent;
+    box-shadow:inset 0 12px 18px -14px rgba(255,255,255,.55),inset 0 -12px 18px -14px rgba(255,255,255,.35),inset 12px 0 18px -14px rgba(255,255,255,.40),inset -12px 0 18px -14px rgba(255,255,255,.40);
+    transition:opacity var(--sec-dur) ease}
+  .secnav.held .sec-lens-layer{opacity:1}
+}
+@media (max-width:768px) and (prefers-reduced-motion:reduce){
+  .sec-bg,.sec-view,.secnav .sec-lens,.sec-lens-layer{transition:none}
+}
+</style>
+
+<style>
+/* v212 phone refraction/reflection like laptop, as close as
+   Safari allows. Try the real SVG displacement backdrop on
+   iOS too (JS feature-detects backdrop-filter:url(...) and
+   adds lens-ok on phone even for Apple vendor; desktop
+   Safari unchanged). If WebKit renders it, ::after is the
+   desktop lens: full-pill backdrop, neutral center crisp,
+   rim bends/fringes only what passes the edge, and the
+   original label is masked in the narrow 65-69px band
+   (back by 74px) so there is no double home/water.
+   Fallback (no lens-ok): aligned rim layer above labels —
+   saturate/brightness reflection masked to the rim only,
+   plus chromatic inset fringe whose strength is --fringe,
+   set in JS from how far between sections the drag is
+   (0 centered, peak mid-crossing), so rainbow appears only
+   where a label passes the edge, never a constant border.
+   Specular rim stays neutral white in the lens layer. */
+@media (max-width:768px){
+  .secnav::after{content:"";position:absolute;z-index:3;pointer-events:none;
+    left:50%;top:6px;width:calc(var(--slot) - 12px);height:68px;border-radius:34px;
+    opacity:0;transform:translateX(-50%) scale(1,1);
+    -webkit-backdrop-filter:saturate(200%) brightness(1.12);
+    backdrop-filter:saturate(200%) brightness(1.12);
+    -webkit-mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
+    mask-image:radial-gradient(ellipse at center,transparent 52%,#000 78%);
+    box-shadow:inset calc(var(--fringe,0)*16px) 0 18px -12px rgba(255,45,85,calc(var(--fringe,0)*.60)),
+      inset calc(var(--fringe,0)*-16px) 0 18px -12px rgba(0,210,255,calc(var(--fringe,0)*.60)),
+      inset 0 calc(var(--fringe,0)*12px) 16px -12px rgba(255,190,60,calc(var(--fringe,0)*.45)),
+      inset 0 calc(var(--fringe,0)*-12px) 16px -12px rgba(150,90,255,calc(var(--fringe,0)*.45));
+    transition:opacity var(--sec-dur) ease,transform var(--sec-dur) var(--sec-spring)}
+  .secnav.held::after{opacity:1;transform:translateX(-50%) scale(1.28,1.1765)}
+  .secnav.lens-ok::after{-webkit-mask-image:none;mask-image:none;box-shadow:none;
+    -webkit-backdrop-filter:url(#lg-chroma) brightness(1.02);
+    backdrop-filter:url(#lg-chroma) brightness(1.02)}
+  .secnav.held.lens-ok .sec-view{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - 74px),transparent calc(50% - 69px),transparent calc(50% - 65px),#000 calc(50% - 61px),#000 calc(50% + 61px),transparent calc(50% + 65px),transparent calc(50% + 69px),#000 calc(50% + 74px),#000 100%)}
+  .secnav.held .sec-lens{background:rgba(255,255,255,.02)}
+}
+@media (max-width:768px) and (prefers-reduced-motion:reduce){
+  .secnav::after{transition:none}
+}
+</style>
+
+<style>
+/* v213 phone pre-rendered refraction: iOS Safari does not do
+   SVG backdrop-filter, but it DOES do SVG element filters.
+   So the refraction is precomputed on a duplicate label track
+   clipped to the pill: feDisplacementMap (element filter,
+   #lg-prerender) + R/G/B channel split bends/fringes labels
+   only at the pill edge, neutral center stays crisp. Original
+   labels are masked inside the pill band, so no double label;
+   regular label pops out immediately past the edge. A blurred
+   duplicate behind approximates background reflection.
+   Idle: refract box scaled to idle pill, inner counter-scaled
+   so label size never changes; held grows to held pill on the
+   same .78s spring. Desktop unchanged. */
+.sec-refract{display:none}
+@media (max-width:768px){
+  .secnav::after{display:none!important} /* v212 backdrop attempt off */
+  .secnav .sec-lens-layer{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .secnav .sec-view{
+    -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - var(--slot)*.64 + 3px),transparent calc(50% - var(--slot)*.64 + 8px),transparent calc(50% + var(--slot)*.64 - 8px),#000 calc(50% + var(--slot)*.64 - 3px),#000 100%);
+    mask-image:linear-gradient(90deg,#000 0,#000 calc(50% - var(--slot)*.64 + 3px),transparent calc(50% - var(--slot)*.64 + 8px),transparent calc(50% + var(--slot)*.64 - 8px),#000 calc(50% + var(--slot)*.64 - 3px),#000 100%)}
+  .sec-refract{display:block;position:absolute;z-index:3;pointer-events:none;
+    left:50%;top:0;width:calc((var(--slot) - 12px)*1.28);height:80px;
+    border-radius:40px;overflow:hidden;
+    transform:translateX(-50%) scale(.78,.85);
+    transition:transform var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-refract{transform:translateX(-50%) scale(1,1)}
+  .sec-refract-fx,.sec-refract-glow{position:absolute;inset:0;
+    transform:scale(1.282,1.1765);
+    transition:transform var(--sec-dur) var(--sec-spring)}
+  .secnav.held .sec-refract-fx,.secnav.held .sec-refract-glow{transform:scale(1,1)}
+  .sec-refract-fx{filter:url(#lg-prerender)}
+  .sec-refract-glow{filter:blur(7px) saturate(220%) brightness(1.25);opacity:.12}
+  .sec-refract .sec-track{top:0;bottom:0}
+}
+@media (max-width:768px) and (prefers-reduced-motion:reduce){
+  .sec-refract,.sec-refract-fx,.sec-refract-glow{transition:none}
+}
+</style>
+
+<style>
+/* v214 phone liquid glass per spec: no pre-rendered duplicate
+   track (that doubled labels on iPhone), no nested blur.
+   Track is plain translucent; the pill/thumb is the ONE glass
+   layer: backdrop blur(22px) saturate(200%) brightness(1.15),
+   rim highlights inset, spring stretch while dragging.
+   Labels are a single track above the pill, crisp. Idle hug,
+   held height swap and slow .78s expand unchanged. Shell
+   already has viewport-fit=cover + apple-mobile-web-app meta;
+   bar clears home indicator via safe-area-inset-bottom. */
+@media (max-width:768px){
+  .mobile-dock.secnav{bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media (min-width:0px){ /* v236: phone fallback slider also on desktop (top) */
+  .mobile-dock.secnav{touch-action:none;-webkit-tap-highlight-color:transparent}
+  .sec-refract{display:none!important}
+  .secnav::after{display:none!important}
+  .sec-bg{backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:transparent;box-shadow:none} /* v239 fallback: clear, no grey */
+  .secnav .sec-view{z-index:2;-webkit-mask-image:none;mask-image:none}
+  .secnav .sec-lens{z-index:1;overflow:hidden;
+    background:transparent;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    border:none;box-shadow:none; /* v239 fallback: clear, no frost */
+    will-change:transform;
+    transition:transform var(--sec-dur) var(--sec-spring),background var(--sec-dur) ease,box-shadow var(--sec-dur) ease}
+  .secnav.held .sec-lens{background:transparent} /* v239 */
+  .secnav.held.is-dragging .sec-lens{transform:translateX(-50%) scale(1.34,1.22)}
+  .sec-lens-layer{backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;
+    box-shadow:none} /* v221 fallback lens layer: no white rim */
+}
+@media (prefers-reduced-motion:reduce){
+  .secnav .sec-lens{transition:none}
+}
+</style>
+
+<style>
+/* v215 WebGL glass slider (Claude design, user-verified); v236 same on desktop top:
+   labels drawn once into a canvas strip, fragment shader bends/
+   fringes them only at the pill edge, spring open/pos, idle hug,
+   held height swap. No WebGL -> class never added, v214 fallback slider runs. */
+@media (min-width:0px){
+  .secnav.webgl .sec-bg,.secnav.webgl .sec-view,.secnav.webgl .sec-lens{display:none!important}
+  .secnav .gs-bar,.secnav canvas.gs-canvas{display:none}
+  .secnav.webgl .gs-bar{display:block;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
+    background:transparent; /* v220 no constant tint: colour only from backdrop behind */
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on outer pill; glass = backdrop tint + shader fringe only */
+  /* v219 entire slider liquid glass: outer bar AND inner pill
+     both clear (no frosted grey fill), backdrop saturate/
+     brightness reacts to widgets behind, specular rim all
+     around; shader bends/fringes labels at both edges. */
+  .secnav .gs-pill{display:none}
+  .secnav.webgl .gs-pill{display:block;position:absolute;left:50%;top:50%;
+    transform:translate(-50%,-50%);border-radius:99px;pointer-events:none;z-index:1;
+    background:transparent;
+    -webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none} /* v239 */ /* v221 no white border/outline on inner pill */
+  .secnav.webgl canvas.gs-canvas{display:block;position:absolute;inset:0;
+    width:100%;height:100%;pointer-events:none;z-index:2}
+  .secnav input.gs-input{position:absolute;opacity:0;width:100%;bottom:0;margin:0;pointer-events:none}
+  .secnav.webgl:focus-within{outline:2px solid #fff;outline-offset:2px;border-radius:42px}
+}
+@media (prefers-contrast:more){
+  .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+}
+</style>
+</head>
+<body class="appearance-glass">
+<script>
+/* today demo: fake data only, read-only. Writes never leave the browser. */
+window.__DEMO_HOME__ = {"name": "Alex", "settings": {"name": "Alex", "water_goal_ml": 2500, "kcal_goal": 2000, "appearance": "glass", "demo_stats": "1"}, "today_label": "Thursday, December 31", "month_num": 12, "year": 2026, "body_streak": 6, "journal": {"recent_entries": [{"title": "Dec 31", "date": "Dec 31", "excerpt": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air\u2026", "words": 99}, {"title": "Dec 30", "date": "Dec 30", "excerpt": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all w\u2026", "words": 94}, {"title": "Dec 29", "date": "Dec 29", "excerpt": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned\u2026", "words": 96}, {"title": "Demo entry", "date": "Dec 28", "excerpt": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and on\u2026", "words": 98}], "words_week": 387, "latest_entry": {"title": "", "date": "Dec 31, 2026", "excerpt": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before\u2026", "journal": "default", "is_today": true}, "entries_by_month": [0, 0, 0, 7, 10, 10, 11, 10, 10, 10, 10, 18], "year_graph_line": "M50.0 272.0 C66.7 272.0 116.7 272.0 150.0 272.0 C183.3 272.0 216.7 272.0 250.0 272.0 C283.3 256.2 316.7 199.7 350.0 177.1 C383.3 154.5 416.7 143.2 450.0 136.4 C483.3 129.7 516.7 138.7 550.0 136.4 C583.3 134.2 616.7 122.9 650.0 122.9 C683.3 122.9 716.7 134.2 750.0 136.4 C783.3 138.7 816.7 136.4 850.0 136.4 C883.3 136.4 916.7 136.4 950.0 136.4 C983.3 136.4 1016.7 154.5 1050.0 136.4 C1083.3 118.4 1133.3 46.1 1150.0 28.0", "year_graph_area": "M50.0 272.0 C66.7 272.0 116.7 272.0 150.0 272.0 C183.3 272.0 216.7 272.0 250.0 272.0 C283.3 256.2 316.7 199.7 350.0 177.1 C383.3 154.5 416.7 143.2 450.0 136.4 C483.3 129.7 516.7 138.7 550.0 136.4 C583.3 134.2 616.7 122.9 650.0 122.9 C683.3 122.9 716.7 134.2 750.0 136.4 C783.3 138.7 816.7 136.4 850.0 136.4 C883.3 136.4 916.7 136.4 950.0 136.4 C983.3 136.4 1016.7 154.5 1050.0 136.4 C1083.3 118.4 1133.3 46.1 1150.0 28.0 L1150.0 272 L50.0 272 Z", "year_graph_points": [{"x": 50.0, "y": 272.0}, {"x": 150.0, "y": 272.0}, {"x": 250.0, "y": 272.0}, {"x": 350.0, "y": 177.1}, {"x": 450.0, "y": 136.4}, {"x": 550.0, "y": 136.4}, {"x": 650.0, "y": 122.9}, {"x": 750.0, "y": 136.4}, {"x": 850.0, "y": 136.4}, {"x": 950.0, "y": 136.4}, {"x": 1050.0, "y": 136.4}, {"x": 1150.0, "y": 28.0}], "year": 2026, "today_preview": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and\u2026", "streak": 12, "streak_goal": 30, "longest_streak": 12, "month_days": 18, "days_in_month": 31, "month_pct": 58, "month_name": "December 2026", "words_month": 1773, "week_days": 4, "words_today": 99, "entries_week": 4, "week_pattern": [true, true, true, true, false, false, false], "longest_entry": {"words": 104, "date": "Dec 27, 2026"}, "journals_count": 1, "first_entry": "Apr 11, 2026", "month_remaining": 0, "streak_pct": 40, "writing_days_total": 96, "last14": [false, false, true, true, true, true, true, true, true, true, true, true, true, true], "month_week_days": [2, 3, 3, 7, 3], "journal_names": ["default"], "days_to_beat_best": 1, "avg_per_writing_day": 98, "last30": [false, true, false, false, false, false, true, false, true, false, true, false, false, false, false, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true], "month_grid": [[null, {"day": 1, "written": true, "today": false}, {"day": 2, "written": false, "today": false}, {"day": 3, "written": true, "today": false}, {"day": 4, "written": false, "today": false}, {"day": 5, "written": false, "today": false}, {"day": 6, "written": false, "today": false}], [{"day": 7, "written": false, "today": false}, {"day": 8, "written": true, "today": false}, {"day": 9, "written": false, "today": false}, {"day": 10, "written": true, "today": false}, {"day": 11, "written": false, "today": false}, {"day": 12, "written": true, "today": false}, {"day": 13, "written": false, "today": false}], [{"day": 14, "written": false, "today": false}, {"day": 15, "written": false, "today": false}, {"day": 16, "written": false, "today": false}, {"day": 17, "written": true, "today": false}, {"day": 18, "written": false, "today": false}, {"day": 19, "written": false, "today": false}, {"day": 20, "written": true, "today": false}], [{"day": 21, "written": true, "today": false}, {"day": 22, "written": true, "today": false}, {"day": 23, "written": true, "today": false}, {"day": 24, "written": true, "today": false}, {"day": 25, "written": true, "today": false}, {"day": 26, "written": true, "today": false}, {"day": 27, "written": true, "today": false}], [{"day": 28, "written": true, "today": false}, {"day": 29, "written": true, "today": false}, {"day": 30, "written": true, "today": false}, {"day": 31, "written": true, "today": true}, null, null, null]], "total_words": 9432, "total_entries": 96, "avg_words": 98, "quote": {"text": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simp\u2026", "date": "Sep 2, 2026", "journal": "default"}, "today_written": true, "today_display": "12 31 26 Thursday"}, "heat35": [false, false, true, false, true, false, true, false, false, false, false, true, false, true, false, true, false, false, false, false, true, false, false, true, true, true, true, true, true, true, true, true, true, true, true], "water": {"ml": 1800, "liters": 1.8, "goal_ml": 2500, "pct": 72, "week_total_l": 8.3, "week_avg_l": 1.19, "best_day": "W", "best_l": 2.5, "glasses": 7.2, "goal_streak": 3, "last14": [{"label": "F", "ml": 2000, "pct": 80, "today": false}, {"label": "S", "ml": 2400, "pct": 96, "today": false}, {"label": "S", "ml": 1750, "pct": 70, "today": false}, {"label": "M", "ml": 2500, "pct": 100, "today": false}, {"label": "T", "ml": 2200, "pct": 88, "today": false}, {"label": "W", "ml": 1900, "pct": 76, "today": false}, {"label": "T", "ml": 2600, "pct": 100, "today": false}, {"label": "F", "ml": 2100, "pct": 84, "today": false}, {"label": "S", "ml": 1800, "pct": 72, "today": false}, {"label": "S", "ml": 2450, "pct": 98, "today": false}, {"label": "M", "ml": 2300, "pct": 92, "today": false}, {"label": "T", "ml": 2000, "pct": 80, "today": false}, {"label": "W", "ml": 2250, "pct": 90, "today": false}, {"label": "T", "ml": 1800, "pct": 72, "today": true}], "week": [{"label": "M", "ml": 2250, "pct": 90, "today": false}, {"label": "T", "ml": 1800, "pct": 72, "today": false}, {"label": "W", "ml": 2500, "pct": 100, "today": false}, {"label": "T", "ml": 1800, "pct": 72, "today": true}, {"label": "F", "ml": 0, "pct": 0, "today": false}, {"label": "S", "ml": 0, "pct": 0, "today": false}, {"label": "S", "ml": 0, "pct": 0, "today": false}]}, "food": {"kcal": 1450, "protein": 86, "carbs": 164, "fat": 48, "goal": 2000, "pct": 72, "remaining": 550, "protein_pct": 78, "carbs_pct": 73, "fat_pct": 69, "week_avg": 1820, "days_logged": 6, "protein_share": 24, "carbs_share": 45, "fat_share": 31, "protein_left": 24, "last7": [{"label": "F", "kcal": 1900, "pct": 95, "today": false}, {"label": "S", "kcal": 1450, "pct": 72, "today": false}, {"label": "S", "kcal": 2050, "pct": 100, "today": false}, {"label": "M", "kcal": 1450, "pct": 72, "today": false}, {"label": "T", "kcal": 0, "pct": 0, "today": false}, {"label": "W", "kcal": 0, "pct": 0, "today": false}, {"label": "T", "kcal": 0, "pct": 0, "today": true}]}, "reading": {"book": "Atomic Habits", "author": "James Clear", "page": 134, "total_pages": 320, "pages_today": 18, "books_done": 3, "quote": "You do not rise to the level of your goals. You fall to the level of your systems.", "quote_by": "James Clear", "pct": 42, "pages_left": 186, "pace_days": 10}, "body": {"sleep_min": 452, "steps": 8432, "active_min": 35, "workout": "arms + core", "sleep_label": "7h 32m", "week_total": 170, "week_avg": 24, "active_days_week": 4, "best_day": "W", "best_min": 60, "month_active_days": 18, "last30_active": [true, true, false, false, true, true, true, true, true, true, false, false, true, true, true, true, true, false, true, true, true, true, true, false, false, true, true, true, true, true], "week": [{"label": "M", "active_min": 45, "pct": 75, "level": 4, "today": false, "on": true}, {"label": "T", "active_min": 30, "pct": 50, "level": 3, "today": false, "on": true}, {"label": "W", "active_min": 60, "pct": 100, "level": 5, "today": false, "on": true}, {"label": "T", "active_min": 35, "pct": 58, "level": 3, "today": true, "on": true}, {"label": "F", "active_min": 0, "pct": 0, "level": 0, "today": false, "on": false}, {"label": "S", "active_min": 0, "pct": 0, "level": 0, "today": false, "on": false}, {"label": "S", "active_min": 0, "pct": 0, "level": 0, "today": false, "on": false}]}, "mood": {"common": "calm", "checkins_week": 4, "checkins_30": 24, "recent_notes": [{"date": "Dec 31", "note": "good day, got a lot done", "word": "bright"}], "score": 5, "note": "good day, got a lot done", "week": [{"label": "M", "score": 4, "today": false, "word": "calm"}, {"label": "T", "score": 5, "today": false, "word": "bright"}, {"label": "W", "score": 3, "today": false, "word": "steady"}, {"label": "T", "score": 5, "today": true, "word": "bright"}, {"label": "F", "score": 0, "today": false, "word": ""}, {"label": "S", "score": 0, "today": false, "word": ""}, {"label": "S", "score": 0, "today": false, "word": ""}]}, "demo": true};
+window.__DEMO_JOURNAL__ = {"id": 1, "name": "default", "days": [{"date": "2027-01-01", "display": "01 01 27 Friday", "title": "", "content": "", "editable": false, "future": true}, {"date": "2026-12-31", "display": "12 31 26 Thursday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": true, "future": false}, {"date": "2026-12-30", "display": "12 30 26 Wednesday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-12-29", "display": "12 29 26 Tuesday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-12-28", "display": "12 28 26 Monday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-12-27", "display": "12 27 26 Sunday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-12-26", "display": "12 26 26 Saturday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-12-25", "display": "12 25 26 Friday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-12-24", "display": "12 24 26 Thursday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-12-23", "display": "12 23 26 Wednesday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-12-22", "display": "12 22 26 Tuesday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-12-21", "display": "12 21 26 Monday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-12-20", "display": "12 20 26 Sunday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-12-17", "display": "12 17 26 Thursday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-12-12", "display": "12 12 26 Saturday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-12-10", "display": "12 10 26 Thursday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-12-08", "display": "12 08 26 Tuesday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-12-03", "display": "12 03 26 Thursday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-12-01", "display": "12 01 26 Tuesday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-11-29", "display": "11 29 26 Sunday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-11-24", "display": "11 24 26 Tuesday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-11-22", "display": "11 22 26 Sunday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-11-20", "display": "11 20 26 Friday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-11-15", "display": "11 15 26 Sunday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-11-13", "display": "11 13 26 Friday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-11-11", "display": "11 11 26 Wednesday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-11-06", "display": "11 06 26 Friday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-11-04", "display": "11 04 26 Wednesday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-11-02", "display": "11 02 26 Monday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-10-28", "display": "10 28 26 Wednesday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-10-26", "display": "10 26 26 Monday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-10-24", "display": "10 24 26 Saturday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-10-19", "display": "10 19 26 Monday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-10-17", "display": "10 17 26 Saturday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-10-15", "display": "10 15 26 Thursday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-10-10", "display": "10 10 26 Saturday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-10-08", "display": "10 08 26 Thursday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-10-06", "display": "10 06 26 Tuesday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-10-01", "display": "10 01 26 Thursday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-09-29", "display": "09 29 26 Tuesday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-09-27", "display": "09 27 26 Sunday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-09-22", "display": "09 22 26 Tuesday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-09-20", "display": "09 20 26 Sunday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-09-18", "display": "09 18 26 Friday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-09-13", "display": "09 13 26 Sunday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-09-11", "display": "09 11 26 Friday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-09-09", "display": "09 09 26 Wednesday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-09-04", "display": "09 04 26 Friday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-09-02", "display": "09 02 26 Wednesday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-08-31", "display": "08 31 26 Monday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-08-26", "display": "08 26 26 Wednesday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-08-24", "display": "08 24 26 Monday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-08-22", "display": "08 22 26 Saturday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-08-17", "display": "08 17 26 Monday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-08-15", "display": "08 15 26 Saturday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-08-13", "display": "08 13 26 Thursday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-08-08", "display": "08 08 26 Saturday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-08-06", "display": "08 06 26 Thursday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-08-04", "display": "08 04 26 Tuesday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-07-30", "display": "07 30 26 Thursday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-07-28", "display": "07 28 26 Tuesday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-07-26", "display": "07 26 26 Sunday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-07-21", "display": "07 21 26 Tuesday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-07-19", "display": "07 19 26 Sunday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-07-17", "display": "07 17 26 Friday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-07-12", "display": "07 12 26 Sunday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-07-10", "display": "07 10 26 Friday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-07-08", "display": "07 08 26 Wednesday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-07-03", "display": "07 03 26 Friday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-07-01", "display": "07 01 26 Wednesday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-06-29", "display": "06 29 26 Monday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-06-24", "display": "06 24 26 Wednesday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-06-22", "display": "06 22 26 Monday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-06-20", "display": "06 20 26 Saturday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-06-15", "display": "06 15 26 Monday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-06-13", "display": "06 13 26 Saturday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-06-11", "display": "06 11 26 Thursday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-06-06", "display": "06 06 26 Saturday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-06-04", "display": "06 04 26 Thursday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-06-02", "display": "06 02 26 Tuesday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-05-28", "display": "05 28 26 Thursday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-05-26", "display": "05 26 26 Tuesday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-05-24", "display": "05 24 26 Sunday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-05-19", "display": "05 19 26 Tuesday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-05-17", "display": "05 17 26 Sunday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}, {"date": "2026-05-15", "display": "05 15 26 Friday", "title": "", "content": "Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.\n\nCalled a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.", "editable": false, "future": false}, {"date": "2026-05-10", "display": "05 10 26 Sunday", "title": "", "content": "Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.\n\nWorked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.", "editable": false, "future": false}, {"date": "2026-05-08", "display": "05 08 26 Friday", "title": "", "content": "Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.\n\nCooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.", "editable": false, "future": false}, {"date": "2026-05-06", "display": "05 06 26 Wednesday", "title": "Demo entry", "content": "Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.\n\nRead a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.", "editable": false, "future": false}, {"date": "2026-05-01", "display": "05 01 26 Friday", "title": "", "content": "Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.\n\nWent for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug.", "editable": false, "future": false}, {"date": "2026-04-29", "display": "04 29 26 Wednesday", "title": "", "content": "Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.\n\nFinished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected.", "editable": false, "future": false}, {"date": "2026-04-27", "display": "04 27 26 Monday", "title": "", "content": "Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.\n\nHad a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts.", "editable": false, "future": false}, {"date": "2026-04-22", "display": "04 22 26 Wednesday", "title": "Demo entry", "content": "Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.\n\nWrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week. Went for a long walk in the morning and the air felt clean.", "editable": false, "future": false}, {"date": "2026-04-20", "display": "04 20 26 Monday", "title": "", "content": "Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice.\n\nPracticed for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow. Finished a task that had been sitting on the list all week.", "editable": false, "future": false}, {"date": "2026-04-18", "display": "04 18 26 Saturday", "title": "", "content": "Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes.\n\nTook photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve. Had a slow evening, made tea, and planned tomorrow.", "editable": false, "future": false}, {"date": "2026-04-13", "display": "04 13 26 Monday", "title": "", "content": "Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans. Drank enough water today and actually remembered to stretch.\n\nListened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday. Wrote down three things that went well and one thing to improve.", "editable": false, "future": false}, {"date": "2026-04-11", "display": "04 11 26 Saturday", "title": "Demo entry", "content": "Went for a long walk in the morning and the air felt clean. Read a few chapters before lunch and underlined the good parts. Cooked a simple dinner and it turned out better than expected. Worked on a small project and finally fixed the annoying bug. Called a friend and talked about weekend plans.\n\nDrank enough water today and actually remembered to stretch. Listened to music while tidying the desk and sorting notes. Took photos of the sky on the way home because the light was nice. Practiced for half an hour and it felt easier than yesterday.", "editable": false, "future": false}]};
+(function(){
+  var realFetch = window.fetch.bind(window);
+  window.fetch = function(url, opts){
+    var u = String(url && url.url ? url.url : url);
+    var method = ((opts && opts.method) || "GET").toUpperCase();
+    if (u.indexOf("/api/journal/") !== -1) {
+      return Promise.resolve(new Response(JSON.stringify(window.__DEMO_JOURNAL__),
+        {status:200, headers:{"Content-Type":"application/json"}}));
+    }
+    if (method !== "GET") {
+      var body = {ok:true, demo:true, home:window.__DEMO_HOME__,
+                  ml:window.__DEMO_HOME__.water.ml, liters:window.__DEMO_HOME__.water.liters,
+                  pct:window.__DEMO_HOME__.water.pct,
+                  score:window.__DEMO_HOME__.mood.score, note:window.__DEMO_HOME__.mood.note};
+      return Promise.resolve(new Response(JSON.stringify(body),
+        {status:200, headers:{"Content-Type":"application/json"}}));
+    }
+    return realFetch(url, opts);
+  };
+  document.addEventListener("submit", function(e){ e.preventDefault(); }, true);
+})();
+</script>
+<div aria-label="Demo notice" style="position:fixed;left:12px;bottom:12px;z-index:9999;pointer-events:none;background:rgba(20,20,24,.72);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 12px;font:12px -apple-system,'Segoe UI',Roboto,sans-serif;backdrop-filter:blur(8px)">demo · fake data · read-only</div>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><a class="home-link" href="/Daily-Journal-App/" aria-label="Home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg></a><h1 id="page-title" style="font:inherit;display:inline">workout</h1><span class="when">Thursday, December 31</span></div>
+    <a class="iconbtn settings-btn" href="/Daily-Journal-App/settings/" aria-label="Settings" title="Settings"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg></a><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-lens" x="-40%" y="-40%" width="180%" height="180%"><feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="normalMap" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAABsCAIAAACzYCrFAAABnklEQVR4nO3dUUvCABiG0a/Y//+9gs51YcVMgui5GINzGGJXjvbw2oWut8tl22Zm5vF4n9lmtpn787HOrLsn38ft+clvP74e96/H72PbvfrjZJjdr2LbXZrt5eq8Xpr1b5fm9RrtL/ePC/R43f1ZLa4VxfvRJ8C5WSCS5fM9Df5FQCQCIhEQyTLr0afAmQmIREAky9yOPgXOzAKRWCASAZEIiGSZ69GnwJlZIBIBkXgLI7FAJBaIxAKRWCASC0QiIBIBkQiIREAkAiLxiUQSC0RigUh8M5XEApFYIBIBkbhDGYkFInGTTRIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAk7s5BYoFIBETi/kAk/gYisUAkAiJxn2gSC0RigUj8tx4SC0RigUgERCIgEgGRCIhEQCTLXI8+Bc7MApFYIBILRGKBSCwQiYBIvIWRWCASAZEIiMQnEkksEIkFIhEQiYBIfDOVREAkAiIREIk7lJG4ySaJgEg+AKUArHvKbZIxAAAAAElFTkSuQmCC"/><feDisplacementMap in="SourceGraphic" in2="normalMap" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter><filter id="lg-chroma" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feImage x="0" y="0" width="101" height="68" preserveAspectRatio="none" result="map" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGUAAABECAIAAAAX7mwLAAAJEElEQVR42t2c63YiOQyES86+/3PtSyHtD9tySXI3l0CA5eQwDclkTn9TkmW5hPz7rxmgwPb59jcf+9bX/ap/oHjjw8If1x4CuflnX/T4W162vza7hRVM4uvt9XfzKlDCMwBbErMTUiQuEdjEx89/g+8fXF7JyuazwUDP9BLzukrQo08AyIAFfpbxrQFOFtDv0Fe6/4HGIin/ASZlI9Gme+1oXF+LmpOa1+NChuJexO6ZvBiBGdTWhcZ3joR2mLxkBVrn4hdNoIImgEAFMt8Rlpt8FK/ISCspXbACshikhwvllFK4FjSBTViDVAvUQBCH0OR9vCySWl9K4HRi0gxLCRk8eEv+Gv8WpS3HhKSvButvEjVpA5Ykxf0lr3CHEc26oJdWVMZfSBLbrY+dnBVxub6sAT3u2viBcRFfmqzwfIzanbxspSoOPWZ0UcKkg5RG9R1lfa4wUvXg8RguBK0NcJjU0JaymJq1FaTGSU3u4nW5O6lzMmJAF4360hKJBAuRV6i/LNyJg2NeMu/ZBDYj0SYsbYvUoNaCylrU2kv05Yqomgqw4vsW9QXLyGChxOeF0kNGOBh9yaMCwvU1YLGy6MJmmuta68hyuft7Xmv5www6jj4dLy8RlulKWzlnWSi7OMyPtkGpZE2kVkZrgKf5+byl5nrsv/PGdHYbr7iupTzFyHIwFl5c8eOUVFolmdphYKbEv5XYvB6BrGvpvCWRXeFltbYiIhfDhWTlFxbLCA5DxFLLbl6ixDa1BbMb4HQqSKO+otCsDVg2lwu5LTbPeB3B6owuDkhXeLrE8mqIEoN4sDUjY7ddYtNLDRv3rwq00buSBijMkenQ2r3IrqyPXDekMGR2IdOnAsLWVgm4su+5q6yReTkICsRgArNZl01Yg5qMZuBgZPjRjMyuReVeX4ZQuDuvS43EyDGRst0K+Nz9faZmlP5t5n4b7xvh65h+ImJhld0Vj0FZVGdtMV12+57U7XrpQ6Z4Zb5cW0ug9btv47n/R/7ISBE/k1eT6yo70BfV344gF1xl65O2O39Darsm9EfnA53V2YQ1kDWYjWTXbMJtQ1xHy2XmZSdrIkus7BAXLLwHFlMzmeyMuhdzEwrDTw/JHo8NzcYmtIPzkKxFWdHXrjlztJFOPxCWwreeSoit2OxCGw/XGoasBqw28l2L7bO6u4y8qCGluxq1YqpdwLfDWhsDg8haTGf6AgDTmbCAJgOZYxrIsEG26glLyyKKslhH1OTiv/IhsCqyfsvNVldHGhpgOjTlKmNYIypprTyLx7Rn1BKknOnwYbAYGWY6E4HYEFqXWE/z4wuE6ZZ45GAcX2XzaOc9+M97CFaxKhOZUBtRvZmmU2g1JCuvsDIiE2E16Q7Whz9kqkxIZYOUocVKNVxEZJt8DyubR257HWjqk4nxOWYWl82atn9LBk3UXb3zstgITseoSXFAgfXx4lr/pTKReUbzr/mmHwb7SbC/JL+Jw6JzmnrSVWvReqjzsRIbtykxPOcm3F+uZz9Ip19x0J+ItgZWkxHZr1FW2qJPZPHkZK0MYjGMT9bHfGIWv2fVG/Ftj1WU7bac4s0iCV2js/227S7sG9nccDCIeErHkSu/Oh8S/M8ft3HY8PL0Jjv8/xOCtunKhO/YDf3CBUgojBMiWXH+UqfVC0Fx2WglQdtBBg/7bcnlnfiF0PLhF7K2Zl8HbFNm4qB1XgykS19ea6ytgFGxa+MYxisXUCHz+aWFpaCzgAylDrfi6ljxuLRTSlvfH7jKFlOPx29RmeVtMnaux4SSNVjyffQoOJQmebe1ajzBcXH3cck99Qi07I4ZJXYuPorHFIxxs766tH6ax5sGe6bn8SXIbA/LToyiuz5VXh8HEeqiiUHarltEyDzB2Wdmrl2HakNKodh0Q6/VX0VZDauF5jYYI5Vhnrt8WoWRrJCGnVfU8kFXispdPZGCEZNU6W1bgwKiy1Mb/EafhKw6bNVuOsfZe5G3+mJYfF6yDp1ATqt54qK0K/gQZFtY527bEy/ytXiM+upuvI7MbFpGQU6ruAMz3Gfae0V2B0oAHpmSi8SOYO30hdDAbjIZCdo8Df7hg3V3Lk9JLi/zmxbNNFqiNfrcjGXRc+spjE8Ib+lPcEnh3gK3Ggwz0DxSH89kb8xHdPLXpBB9thWWFrdtPf26tT/hyNyv0i+69efHRrVlE5YfHKuggdZQARf/L6UWhpBSJio+IrZkafKCkLnoDl4SA3Pcv1t/dIhruPT8dK9Bbbgdlbu8Nt3NeM5Qyr5vXsOQExO5bS8WPaQl35+cSJz6CyWobBjMpjmvv/TDguXka2Pb5M5482qWqf0GnOXaKihLY8JKOUt3HvikrHv1VSuyFpElFygaJJpFtQ+rWDDj5rGWhxaEahdOlmK2ZtfZgMvOHJk3j3iIF7ZRSZ5PN2mLD1PQeEU3KVsLLnlvcQSb8w3ZLTf2ojU97Gl8nCJmqwFrV0kEfxF+wSsvl0Brw6nhxuxgc4/zOpBgpd2Do973lhqTyjFom+k4VtZ2QoATvGm0zDyNV49KLMsZD0qAPO7uelcaC9Dd+ArPaxiNCtEcX2kcF00hJvg6qFPnUFaaZz8WnscrU+tFhuapMJTBnR6bPgzlg1HJMW9lVCgpq46CYzdxaTwXl0zJJ1bbe7LnnfNps8vaZl2Whg0lXisHZlwxLY61mBRxHbXbU5GlpYAglVUrt0a70b2t9Afna0dsyhqP48nMFY809tpJhbqMO9yETFZLPcDazNCT3zFMzR2PrXoMPtYSeITXsgfNAi3cf8vXPkWncS42pbCjdmP95IVtdzTve46cpAcHZa/VF3iWQrKNkcfNPR6VN+Q+rZ6WSCnt9rLX2VoeNRX026WTz3sefTzn8xR4KeiveUifP+ZgTatjfnoExeP17nu0Ix99cINVP+mTNmDP/PwJHxz24iNQw9KXj63zPON+k1QOwY7OeAI+vMqv/eTPN6GBp8UOEu16smouqSXr7pyV4xEHnyuTPO2G34beM+qJe9lJSHNIzxOWkL7k1FC1tT+mxPRS69XffZ5VwpeuT058U4lvB9d/83jz56V5NXf1lj/E/vlmXve6CN5O7D9dft35u7ZO/wAAAABJRU5ErkJggg=="/><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/><feDisplacementMap in="cr" in2="map" scale="30" xChannelSelector="R" yChannelSelector="G" result="dr"/><feDisplacementMap in="cg" in2="map" scale="27" xChannelSelector="R" yChannelSelector="G" result="dg"/><feDisplacementMap in="cb" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G" result="db"/><feBlend in="dr" in2="dg" mode="screen" result="rg"/><feBlend in="rg" in2="db" mode="screen"/></filter></svg>
+  </header>
+
+  <main class="card t-body" aria-labelledby="page-title">
+    <div class="label"><span>workout</span><span></span><span class="dim">· today</span></div>
+    <div class="hero">35 min</div>
+    <p class="sub">arms + core</p>
+    <div class="bar" role="progressbar" aria-label="Progress toward goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"><i style="width:58%"></i></div>
+
+    <div class="stats" aria-label="workout statistics">
+      <div class="stat"><b>7h 32m</b><span>sleep</span></div><div class="stat"><b>8,432</b><span>steps</span></div><div class="stat"><b>6</b><span>day streak</span></div>
+    </div>
+
+    
+
+    <section class="controls" id="controls" aria-label="workout controls">
+      
+        <input id="f-sleep" aria-label="Sleep hours" type="number" step="0.25" min="0" max="24" placeholder="Sleep hrs">
+        <input id="f-steps" aria-label="Steps" type="number" min="0" placeholder="Steps">
+        <input id="f-workout" aria-label="Workout" placeholder="workout (arms day…)" value="arms + core">
+        <input id="f-active" aria-label="Active minutes" type="number" min="0" placeholder="Active min">
+        <button type="button" id="save-body">save</button>
+      
+    </section>
+
+    <h2 id="history-heading">last 14 days</h2>
+    <section class="hist" aria-labelledby="history-heading">
+      
+      <div class="hrow"><span>Fri 18</span>
+        <span class="track"><i style="width:33%"></i></span>
+        <span class="val">20 min</span></div>
+      
+      <div class="hrow"><span>Sat 19</span>
+        <span class="track"><i style="width:100%"></i></span>
+        <span class="val">75 min</span></div>
+      
+      <div class="hrow"><span>Sun 20</span>
+        <span class="track"><i style="width:83%"></i></span>
+        <span class="val">50 min</span></div>
+      
+      <div class="hrow"><span>Mon 21</span>
+        <span class="track"><i style="width:0%"></i></span>
+        <span class="val">0 min</span></div>
+      
+      <div class="hrow"><span>Tue 22</span>
+        <span class="track"><i style="width:100%"></i></span>
+        <span class="val">60 min</span></div>
+      
+      <div class="hrow"><span>Wed 23</span>
+        <span class="track"><i style="width:50%"></i></span>
+        <span class="val">30 min</span></div>
+      
+      <div class="hrow"><span>Thu 24</span>
+        <span class="track"><i style="width:75%"></i></span>
+        <span class="val">45 min</span></div>
+      
+      <div class="hrow"><span>Fri 25</span>
+        <span class="track"><i style="width:33%"></i></span>
+        <span class="val">20 min</span></div>
+      
+      <div class="hrow"><span>Sat 26</span>
+        <span class="track"><i style="width:100%"></i></span>
+        <span class="val">75 min</span></div>
+      
+      <div class="hrow"><span>Sun 27</span>
+        <span class="track"><i style="width:83%"></i></span>
+        <span class="val">50 min</span></div>
+      
+      <div class="hrow"><span>Mon 28</span>
+        <span class="track"><i style="width:0%"></i></span>
+        <span class="val">0 min</span></div>
+      
+      <div class="hrow"><span>Tue 29</span>
+        <span class="track"><i style="width:100%"></i></span>
+        <span class="val">60 min</span></div>
+      
+      <div class="hrow"><span>Wed 30</span>
+        <span class="track"><i style="width:50%"></i></span>
+        <span class="val">30 min</span></div>
+      
+      <div class="hrow"><span>Thu 31</span>
+        <span class="track"><i style="width:0%"></i></span>
+        <span class="val">0 min</span></div>
+      
+    </section>
+  </main>
+</div>
+<script>
+  // Logging controls reuse the homescreen endpoints, then reload
+  // so the page shows the fresh numbers.
+  async function post(url, body) {
+    await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)});
+    location.href = location.pathname + "?demo=0";  // v200: real numbers after logging, demo overlay must not block them
+  }
+  document.querySelectorAll("[data-post]").forEach((b) =>
+    b.addEventListener("click", () => post(b.dataset.post, JSON.parse(b.dataset.body))));
+  const val = (id) => document.getElementById(id)?.value;
+  const num = (id) => Number(val(id)) || 0;
+  document.getElementById("save-books")?.addEventListener("click", () =>
+    post("/Daily-Journal-App/api/home/reading", {book: val("f-book"), author: val("f-author"),
+      page: val("f-page"), total_pages: val("f-total")}));
+  document.getElementById("save-body")?.addEventListener("click", () =>
+    post("/Daily-Journal-App/api/home/body", {sleep_hours: val("f-sleep"), steps: val("f-steps"),
+      workout: val("f-workout"), active_min: val("f-active")}));
+  document.getElementById("save-food")?.addEventListener("click", () =>
+    post("/Daily-Journal-App/api/home/food", {kcal: val("f-kcal"), protein: val("f-protein"),
+      carbs: val("f-carbs"), fat: val("f-fat")}));
+  document.getElementById("save-mood-note")?.addEventListener("click", () =>
+    post("/Daily-Journal-App/api/home/mood", {score: 5, note: val("f-note")}));
+</script>
+  <nav class="mobile-dock secnav" aria-label="Sections" data-active="4"><div class="sec-bg" aria-hidden="true"></div><div class="sec-view"><div class="sec-track"><a href="/Daily-Journal-App/" aria-label="home"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.3V20.5h13V9.3"/><path d="M9.8 20.5v-5.7h4.4v5.7"/></svg><span>home</span></a><a href="/Daily-Journal-App/water/" aria-label="water"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5c3.2 4 6 7.4 6 10.4a6 6 0 1 1-12 0C6 10.9 8.8 7.5 12 3.5z"/></svg><span>water</span></a><a href="/Daily-Journal-App/books/" aria-label="books"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5V4.5"/><path d="M19 18v3H6.5A1.5 1.5 0 0 1 5 19.5"/></svg><span>books</span></a><a href="/Daily-Journal-App/journal/" aria-label="journal"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg><span>journal</span></a><a href="/Daily-Journal-App/body/" aria-label="workout"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span>workout</span></a><a href="/Daily-Journal-App/food/" aria-label="food"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5c.8-2 2.6-3.2 4.8-3-.2 2.2-1.6 3.8-3.8 4"/><path d="M12 8c-1.4-1.2-3.4-1.5-5-.4C4.8 9.1 5 13 6.6 16.4c1.2 2.6 2.7 4.1 4.2 4.1.8 0 1.2-.3 1.2-.3s.4.3 1.2.3c1.5 0 3-1.5 4.2-4.1C19 13 19.2 9.1 17 7.6c-1.6-1.1-3.6-.8-5 .4z"/></svg><span>food</span></a><a href="/Daily-Journal-App/mood/" aria-label="mood"><svg class="wicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.5c1 1.2 2.2 1.8 3.5 1.8s2.5-.6 3.5-1.8"/><path d="M9 9.6h.01M15 9.6h.01"/></svg><span>mood</span></a></div></div><div class="sec-lens" aria-hidden="true"><div class="sec-lens-layer"></div></div></nav>
+
+
+<style>
+/* v224 phone slider hybrid (held rainbow weaker): idle untouched = Claude v222 glass
+   (bend12 band16 fringe.22 spec.28 arcs, outer blur6/sat1.8/br1.12,
+   inner blur1/sat1.15/br1.08); held/dragging = v221 look+behavior
+   (bend8 sideways only, no specular outline, outer blur4/sat1.6/
+   br1.1, inner blur2/sat1.7/br1.12, side labels .75, pill fill .02,
+   outer-rim overlay, haptic tick, v221 release/cancel/snap).
+   Blend t=clamp(open) rides the existing spring, so the glass
+   morphs smoothly idle<->held with no pop. v236: desktop top slider identical. */
+@media (min-width:0px){
+ .secnav.webgl{background:none!important;border:0!important;box-shadow:none!important;filter:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;-webkit-mask:none!important;mask:none!important;opacity:1;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .secnav.webgl::before,.secnav.webgl::after{display:none!important}
+ .secnav.webgl .gs-bar{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
+ .secnav.webgl .gs-pill{-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent;box-shadow:none;contain:strict} /* v239 */
+ .secnav.webgl canvas.gs-canvas{inset:auto;left:0;top:50%;width:100%;height:92px;margin-top:-46px}
+ .secnav canvas.gs-idle{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;pointer-events:none} /* v229 idle lens */
+ .secnav .sec-bg,.secnav .sec-lens,.secnav .sec-lens-layer{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:transparent!important;box-shadow:none!important;border:0!important} /* v239 no frost in any slider layer */
+}
+@media (min-width:769px){ /* v241 desktop touched on pure black: subtle white outline bar+pill, fades out over widgets/colour */
+ .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{transition:box-shadow .35s ease}
+ .secnav.webgl.black-held .gs-bar{box-shadow:inset 0 0 0 1px rgba(255,255,255,.5);z-index:2} /* above lens, below labels */
+ .secnav.webgl.black-held .gs-pill{box-shadow:inset 0 0 0 1px rgba(255,255,255,.7);visibility:visible!important;z-index:2}
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){ /* v240 fallback: exact phone .78s extend/grow on desktop */
+ .sec-bg,.sec-view,.secnav .sec-lens{transition-duration:.78s!important;transition-timing-function:cubic-bezier(.32,1.08,.24,1)!important}
+}
+@media (prefers-contrast:more){
+ .secnav.webgl .gs-bar,.secnav.webgl .gs-pill{background:#000;border:2px solid #fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .secnav canvas.gs-idle{display:none}
+}
+</style>
+<script>
+/* v229 IDLE-ONLY lens. iOS Safari cannot displace a live backdrop, so this repaints what is
+   behind the pill (boxes, gradients, text, SVG) into a small canvas and bends THAT copy in a
+   rim-only shader. Centre stays real backdrop. Held: hidden and never drawn. */
+window.GS_IDLE={barBlur:0,barSat:1,barBright:1,contrast:1,
+ mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:0,speed:28}; /* v239 colour-accurate: no sat/bright/spec */
+window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neutral grade overrides; phone omits -> GS_IDLE */
+ var G=Object.assign({},window.GS_IDLE,overrides||{}),PAD=28,W=Math.ceil(S*3)+PAD*2,H=80+PAD*2,dpr=Math.min(2.5,devicePixelRatio||1); /* v239 lens spans held bar too */
+ var out=document.createElement('canvas'),src=document.createElement('canvas'),x=src.getContext('2d');
+ out.className='gs-idle';out.setAttribute('aria-hidden','true');
+ out.width=Math.round(W*dpr);out.height=Math.round(H*dpr);src.width=Math.round(W*dpr*1.25);src.height=Math.round(H*dpr*1.25);
+ var bx=S/2,by=40,k=1;
+ out.style.width=W+'px';out.style.height=H+'px';
+ var gl=out.getContext('webgl'),U={},items=null,page=null,on=false,raf=0,lastY=scrollY,vel=0,still=0,stale=0,dead=false,ready=false,texReady=false,texStamp=0,blackKey='',blackVal=false; /* v240/v241 */
+ var calm=matchMedia('(prefers-reduced-motion:reduce)');
+ if(!gl||!x)return null;
+ var FS=['precision highp float;uniform sampler2D t;uniform vec2 res,B;uniform vec3 g1;uniform float dpr,mag,bend,curve,fr,spec;',
+ 'float sd(vec2 p,vec2 b){vec2 q=abs(p)-b+b.y;return length(max(q,0.))+min(max(q.x,q.y),0.)-b.y;}',
+ 'vec2 nr(vec2 p,vec2 b){return normalize(vec2(max(abs(p.x)-b.x+b.y,0.)*sign(p.x),p.y)+vec2(0.,.0001));}',
+ 'vec3 tx(vec2 p){return texture2D(t,p/res+.5).rgb;}',
+ 'vec3 sat(vec3 c,float s){return mix(vec3(dot(c,vec3(.213,.715,.072))),c,s);}',
+ 'void main(){vec2 p=(gl_FragCoord.xy/dpr-res*.5)*vec2(1.,-1.);',
+ 'float D=sd(p,B),b=1.-smoothstep(-.7,.7,D);',
+ 'vec2 m=nr(p,B),u=abs(p)/B;',
+ /* v232 full-surface convex lens: r is 0 at the middle, 1 at the rim, smooth everywhere */
+ 'float r=min(pow(pow(u.x,2.6)+pow(u.y,2.6),1./2.6),1.);',
+ 'vec2 q=p*(1.-mag*(1.-r*r)),o=m*bend*pow(r,curve);', /* q magnifies the middle, o compresses toward the rim */
+ 'vec3 c=vec3(tx(q+o*(1.+fr*r*r)).r,tx(q+o).g,tx(q+o*(1.-fr*r*r)).b);',
+ /* same grade as the two backdrop-filters, so the rim matches the centre */
+ 'c=clamp((clamp(sat(c,g1.x)*g1.y,0.,1.)-.5)*g1.z+.5,0.,1.);',
+ 'float al=b;', /* copy covers the whole pill */
+ /* specular arcs take their colour from behind: black behind = no light */
+ 'vec3 s=tx(p+m*18.)*pow(abs(dot(m,normalize(vec2(-.45,-1.)))),3.)*smoothstep(-3.,-.8,D)*b*spec;',
+ 'vec3 col=min(c*al+s,vec3(1.));gl_FragColor=vec4(col,max(al,max(col.r,max(col.g,col.b))));}'].join('\n');
+ function setup(){
+  var pr=gl.createProgram();
+  [[gl.VERTEX_SHADER,'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(function(s){
+   var h=gl.createShader(s[0]);gl.shaderSource(h,s[1]);gl.compileShader(h);gl.attachShader(pr,h);});
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  ['res','B','g1','dpr','mag','bend','curve','fr','spec'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);});
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  return true;
+ }
+ if(!setup())return null;
+
+ /* ---- painter: a tiny copy of the page, in document coordinates ---- */
+ var CLR=/^(transparent|rgba\([^)]*,\s*0\))$/,COL=/(rgba?|hsla?|color|oklab|oklch)\([^()]*\)|transparent/g;
+ function layers(s){var a=[],d=0,j=0,i;for(i=0;i<s.length;i++){if(s[i]==='(')d++;else if(s[i]===')')d--;else if(s[i]===','&&!d){a.push(s.slice(j,i).trim());j=i+1;}}a.push(s.slice(j).trim());return a;}
+ function rr(c,q){var l=q[0],t=q[1],w=q[2],h=q[3],r=q[4]||0;c.moveTo(l+r,t);c.arcTo(l+w,t,l+w,t+h,r);c.arcTo(l+w,t+h,l,t+h,r);c.arcTo(l,t+h,l,t,r);c.arcTo(l,t,l+w,t,r);c.closePath();}
+ function end(a,b){return CLR.test(b)?a.replace(/^rgba?\(([^,]+),([^,]+),([^,)]+)[^)]*\)$/,'rgba($1,$2,$3,0)'):b;}
+ function bg(color,image,q){
+  var l=q[0],t=q[1],w=q[2],h=q[3];
+  if(color&&!CLR.test(color)){x.fillStyle=color;x.fillRect(l,t,w,h);}
+  if(!image||image==='none')return;
+  layers(image).reverse().forEach(function(s){
+   var col=s.match(COL),m,g,stop;if(!col)return;
+   x.save();
+   try{
+    if(s.indexOf('radial-gradient')===0){
+     m=s.match(/([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%/);
+     if(m){stop=s.match(/([\d.]+)%\)$/);x.translate(l+w*m[3]/100,t+h*m[4]/100);x.scale(w*m[1]/100,h*m[2]/100);
+      g=x.createRadialGradient(0,0,0,0,0,stop?stop[1]/100:1);
+      g.addColorStop(0,col[0]);g.addColorStop(1,end(col[0],col[col.length-1]));x.fillStyle=g;x.fillRect(-9,-9,18,18);}
+    }else if(s.indexOf('linear-gradient')===0){
+     g=x.createLinearGradient(l,t,l,t+h);g.addColorStop(0,col[0]);g.addColorStop(1,end(col[0],col[col.length-1]));x.fillStyle=g;x.fillRect(l,t,w,h);
+    }
+   }catch(e){}
+   x.restore();
+  });
+ }
+ function shape(e){
+  var t=e.tagName,p=new Path2D();
+  function v(a){return e[a]?e[a].baseVal.value:0;}
+  if(t==='path')return new Path2D(e.getAttribute('d')||'');
+  if(t==='circle')p.arc(v('cx'),v('cy'),v('r'),0,6.2832);
+  else if(t==='ellipse')p.ellipse(v('cx'),v('cy'),v('rx'),v('ry'),0,0,6.2832);
+  else if(t==='rect')rr(p,[v('x'),v('y'),v('width'),v('height'),v('rx')]);
+  else if(t==='line'){p.moveTo(v('x1'),v('y1'));p.lineTo(v('x2'),v('y2'));}
+  else return new Path2D('M'+(e.getAttribute('points')||'0 0')+(t==='polygon'?'Z':''));
+  return p;
+ }
+ function ink(v){
+  if(!v||v==='none')return null;
+  var u=v.match(/url\(["']?#([^"')]+)/);if(!u)return v;
+  var st=document.querySelectorAll('#'+u[1]+' stop');return st.length?getComputedStyle(st[st.length>>1]).stopColor:null;
+ }
+ function mat(m,sx,sy){return{a:m.a,b:m.b,c:m.c,d:m.d,e:m.e+sx,f:m.f+sy};}
+ function scan(){
+  var sx=scrollX,sy=scrollY,seen=new Map(),range=document.createRange(),bs=getComputedStyle(document.body);
+  page=[bs.backgroundColor,bs.backgroundImage];items=[];
+  var nb=nav.getBoundingClientRect(),lo=nb.left+nb.width/2-W/2-8,hi=lo+W+16; /* only the column the pill can see */
+  [].forEach.call((nav.closest('.wrap')||document.body).querySelectorAll('*'),function(e){
+   if(nav===e||nav.contains(e))return;
+   var vec=e instanceof SVGElement;
+   if(vec&&e.closest('defs,clipPath,mask,pattern,symbol'))return;
+   var cs=getComputedStyle(e),up=seen.get(e.parentElement)||{o:1,c:[],off:false};
+   var me={o:up.o*cs.opacity,c:up.c,off:up.off||cs.display==='none'||cs.position==='fixed'};
+   seen.set(e,me);
+   if(me.off||me.o<.02||cs.visibility!=='visible')return;
+   var r=e.getBoundingClientRect(),br=cs.borderTopLeftRadius,rad=parseFloat(br)||0;
+   if(br.indexOf('%')>0)rad=rad/100*Math.min(r.width,r.height);
+   var q=[r.left+sx,r.top+sy,r.width,r.height,Math.min(rad,r.width/2,r.height/2)];
+   var own=!vec&&cs.overflow!=='visible'?up.c.concat([q]):up.c;me.c=own;
+   if(r.right+40<lo||r.left-40>hi)return;
+   if(vec){
+    if(!/^(path|circle|ellipse|rect|line|polyline|polygon)$/.test(e.tagName))return;
+    var m=e.getScreenCTM();if(!m)return;
+    var lw=parseFloat(cs.strokeWidth)||0,pl=+e.getAttribute('pathLength'),sc=pl&&e.getTotalLength?e.getTotalLength()/pl:1;
+    var g=lw*Math.hypot(m.a,m.b),it={q:[q[0]-g,q[1]-g,q[2]+2*g,q[3]+2*g],o:me.o,c:up.c,p:shape(e),m:mat(m,sx,sy),
+     fill:ink(cs.fill),fo:+cs.fillOpacity,pen:ink(cs.stroke),po:+cs.strokeOpacity,lw:lw,cap:cs.strokeLinecap,
+     dash:cs.strokeDasharray==='none'?[]:cs.strokeDasharray.split(/[ ,]+/).map(function(n){return parseFloat(n)*sc||0;}),
+     off:(parseFloat(cs.strokeDashoffset)||0)*sc};
+    var h=e.closest('[clip-path]');
+    if(h){var id=(h.getAttribute('clip-path').match(/#([^)"']+)/)||[])[1],cp=id&&document.getElementById(id),hm=h.getScreenCTM();
+     if(cp&&cp.firstElementChild&&hm){it.mask=new Path2D();it.mask.addPath(shape(cp.firstElementChild),mat(hm,sx,sy));}}
+    items.push(it);return;
+   }
+   var edge=cs.boxShadow.match(/(rgba?\([^)]*\)) 0px 1px 0px 0px inset/);
+   var line=parseFloat(cs.borderTopWidth)&&!CLR.test(cs.borderTopColor)?cs.borderTopColor:null;
+   var low=parseFloat(cs.borderBottomWidth)&&!CLR.test(cs.borderBottomColor)?cs.borderBottomColor:null;
+   if(r.width&&r.height&&(line||low||edge||cs.backgroundImage!=='none'||!CLR.test(cs.backgroundColor)))
+    items.push({q:q,o:me.o,c:up.c,bg:cs.backgroundColor,img:cs.backgroundImage,line:line,low:low,box:!!(line&&parseFloat(cs.borderLeftWidth)),edge:edge&&edge[1],bt:parseFloat(cs.borderTopWidth)||0});
+   if(e.tagName==='CANVAS'||(e.tagName==='IMG'&&e.complete&&e.naturalWidth&&/^(data:|blob:|\/(?!\/))|^[^:]*$/.test(e.getAttribute('src')||'')))
+    items.push({q:q,o:me.o,c:up.c.concat([q]),pic:e}); /* same-origin only: cross-origin would taint the copy */
+   var font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily,tt=cs.textTransform;
+   if(e.tagName==='INPUT'&&(e.value||e.placeholder)){var pad=parseFloat(cs.paddingLeft)||0;
+    items.push({q:[q[0]+pad,q[1],Math.max(0,q[2]-2*pad),q[3]],o:me.o,c:own.concat([q]),s:e.value||e.placeholder,f:font,col:e.value?cs.color:'rgba(235,235,245,.3)',fit:false});}
+   [].forEach.call(e.childNodes,function(node){
+    if(node.nodeType!==3)return;
+    var re=/\S+/g,hit,s,w;
+    while((hit=re.exec(node.nodeValue))){
+     range.setStart(node,hit.index);range.setEnd(node,re.lastIndex);
+     w=range.getBoundingClientRect();if(!w.width||w.right<lo||w.left>hi)continue;
+     s=hit[0];
+     if(tt==='uppercase')s=s.toUpperCase();else if(tt==='lowercase')s=s.toLowerCase();else if(tt==='capitalize')s=s.charAt(0).toUpperCase()+s.slice(1);
+     items.push({q:[w.left+sx,w.top+sy,w.width,w.height],o:me.o,c:own,s:s,f:font,col:cs.color,fit:true});
+    }
+   });
+  });
+ }
+ function item(it){
+  x.save();x.globalAlpha=it.o;
+  it.c.forEach(function(q){x.beginPath();rr(x,q);x.clip();});
+  if(it.p){
+   if(it.mask)x.clip(it.mask);
+   x.transform(it.m.a,it.m.b,it.m.c,it.m.d,it.m.e,it.m.f);
+   if(it.fill){x.globalAlpha=it.o*it.fo;x.fillStyle=it.fill;x.fill(it.p);}
+   if(it.pen&&it.lw){x.globalAlpha=it.o*it.po;x.strokeStyle=it.pen;x.lineWidth=it.lw;x.lineCap=it.cap;x.setLineDash(it.dash);x.lineDashOffset=it.off;x.stroke(it.p);}
+  }else if(it.pic){
+   if(it.q[2]&&it.q[3])x.drawImage(it.pic,it.q[0],it.q[1],it.q[2],it.q[3]);
+  }else if(it.s){
+   x.font=it.f;x.fillStyle=it.col;x.textBaseline='alphabetic';
+   var mt=x.measureText(it.s),up=mt.fontBoundingBoxAscent,dn=mt.fontBoundingBoxDescent;
+   var ty=it.q[1]+(up?(it.q[3]-up-dn)/2+up:it.q[3]*.78);
+   if(it.fit)x.fillText(it.s,it.q[0],ty,it.q[2]+1);else x.fillText(it.s,it.q[0],ty);
+  }else{
+   x.save();x.beginPath();rr(x,it.q);x.clip();bg(it.bg,it.img,it.q);
+   if(it.edge){x.fillStyle=it.edge;x.fillRect(it.q[0],it.q[1]+it.bt,it.q[2],1);}
+   if(!it.box){if(it.line){x.fillStyle=it.line;x.fillRect(it.q[0],it.q[1],it.q[2],1);}if(it.low){x.fillStyle=it.low;x.fillRect(it.q[0],it.q[1]+it.q[3]-1,it.q[2],1);}}
+   x.restore();
+   if(it.box){x.beginPath();rr(x,it.q);x.strokeStyle=it.line;x.lineWidth=1;x.stroke();}
+  }
+  x.restore();
+ }
+ function render(fast){
+  if(dead)return;
+  try{
+   if(fast&&texReady){gl.viewport(0,0,out.width,out.height);gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);gl.drawArrays(gl.TRIANGLES,0,3);return;} /* v240 desktop spring frames: shader only, no page repaint */
+   if(!items)scan();
+   var n=nav.getBoundingClientRect(),x0=n.left+n.width/2-W/2,y0=n.top+n.height/2-H/2,L=x0+scrollX,T=y0+scrollY,i,q;
+   x.setTransform(src.width/W,0,0,src.height/H,0,0);x.globalAlpha=1;x.fillStyle='#000';x.fillRect(0,0,W,H);
+   x.translate(-x0,-y0);bg(page[0],page[1],[0,0,innerWidth,innerHeight]); /* body glow is fixed */
+   x.translate(-scrollX,-scrollY);
+   for(i=0;i<items.length;i++){q=items[i].q;if(q[0]<L+W&&q[0]+q[2]>L&&q[1]<T+H&&q[1]+q[3]>T)item(items[i]);}
+   var demo=document.querySelector('.gs-demo');
+   if(demo){var d=demo.getBoundingClientRect(),len=d.width*.906+d.height*.423,cols=['#ff375f','#ff9f0a','#30d158','#0a84ff'];
+    x.save();x.translate(scrollX,scrollY);x.beginPath();x.rect(d.left,d.top,d.width,d.height);x.clip();
+    x.translate(d.left+d.width/2,d.top+d.height/2);x.rotate(25*Math.PI/180);
+    for(i=0;i*40<len;i++){x.fillStyle=cols[i%4];x.fillRect(i*40-len/2,-len,40.5,len*2);}
+    x.restore();}
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);texReady=true;texStamp++;
+   gl.viewport(0,0,out.width,out.height);
+   gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);
+   gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);
+   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);
+   gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+  }catch(e){dead=true;out.style.display='none';if(window.console)console.warn('idle lens off:',e);}
+ }
+ /* ---- runs only while the page is scrolling ---- */
+ function step(){
+  var y=scrollY,move=(calm.matches&&innerWidth<=768)?0:Math.min(1,Math.abs(y-lastY)/G.speed);
+  still=y===lastY?still+1:0;lastY=y;
+  vel+=(move-vel)*(move>vel?.35:.12);
+  if(!on){raf=0;vel=0;return;}
+  if(still<6||vel>.02){render();raf=requestAnimationFrame(step);}else{vel=0;render();raf=0;}
+ }
+ addEventListener('scroll',function(){if(on&&!raf){still=0;raf=requestAnimationFrame(step);}},{passive:true});
+ function later(ms){if(!ready||stale)return;stale=setTimeout(function(){stale=0;if(raf){later(300);return;}items=null;if(on)render();},ms);}
+ new MutationObserver(function(list){if(list.some(function(m){return !nav.contains(m.target);}))later(1200);})
+  .observe(nav.closest('.wrap')||document.body,{subtree:true,childList:true,characterData:true,attributes:true});
+ addEventListener('load',function(){setTimeout(function(){ready=true;items=null;later(0);},3200);}); /* v238 after boot */
+ addEventListener('resize',function(){later(300);});
+ addEventListener('pageshow',function(){later(50);});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){later(50);});
+ out.addEventListener('webglcontextlost',function(e){e.preventDefault();});
+ out.addEventListener('webglcontextrestored',function(){if(setup()&&on)render();});
+ nav.insertBefore(out,before); /* above both backdrops, under the crisp labels */
+ return{black:function(hw,hh){ /* v241: is the repainted background behind the full slider only black? */
+  if(!texReady||dead)return false;
+  var key=scrollY+'|'+texStamp;if(key===blackKey)return blackVal;
+  try{
+   var sx=src.width/W,sy=src.height/H;
+   var x0=Math.max(0,Math.round((W/2-hw)*sx)),x1=Math.min(src.width,Math.round((W/2+hw)*sx));
+   var y0=Math.max(0,Math.round((H/2-hh)*sy)),y1=Math.min(src.height,Math.round((H/2+hh)*sy));
+   var d=x.getImageData(x0,y0,x1-x0,y1-y0).data,step=Math.max(4,Math.round(6*sx))*4,ok=true;
+   for(var i=0;i<d.length;i+=step){if(Math.max(d[i],d[i+1],d[i+2])>30){ok=false;break;}}
+   blackKey=key;blackVal=ok;return ok;
+  }catch(e){return false;}
+ },sync:function(open,contrast,hw,hh){
+  var v=contrast?0:1,was=on; /* v239 clear lens idle AND held, no frosted backdrop under it */
+  out.style.opacity=v;out.style.visibility=v?'visible':'hidden';
+  on=v>0;var moved=hw!==bx||hh!==by||v!==k;bx=hw;by=hh;k=v;
+  if(on&&ready&&(!was||moved))render(innerWidth>768&&was); /* v240 */
+ }};
+};
+</script>
+<script>
+(function(){
+ var nav=document.querySelector('.secnav');
+ if(!nav) return; /* v236: exact iPhone slider on desktop top too */
+ if(typeof Path2D==='undefined') return;
+ var links=[].slice.call(nav.querySelectorAll('.sec-track a'));
+ var icons=['M3 11l9-8 9 8M6 10v10h12V10','M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11z','M4 5q4-1 8 1 4-2 8-1v14q-4-1-8 1-4-2-8-1zM12 6v14','M6 3h12v18H6zM9 8h6M9 12h6','M3 10v4M6 7v10M6 12h12M18 7v10M21 10v4','M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 2-4 6-3 10h3','M12 3a9 9 0 100 18 9 9 0 000-18M8 14q4 4 8 0M9 9v1M15 9v1'];
+ var names=['home','water','books','journal','workout','food','mood'];
+ var N=7,active=+nav.dataset.active||0,W=Math.min(340,innerWidth-32),H=92,S=W/3;
+ var dpr=Math.min(3,devicePixelRatio||1),calm=matchMedia('(prefers-reduced-motion:reduce)'),hc=matchMedia('(prefers-contrast:more)');
+ function el(tag,c){var e=document.createElement(tag);e.className=c;e.setAttribute('aria-hidden','true');return e;}
+ var bar=el('div','gs-bar'),pill=el('div','gs-pill'),cv=el('canvas','gs-canvas');
+ cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+ var gl=null;try{gl=cv.getContext('webgl');}catch(e){}
+ if(!gl)return; /* old fallback slider runs */
+ var FS=['precision highp float;uniform sampler2D t;uniform vec2 res,P,B;uniform float dpr,off,len,open,bend;',
+ 'float sd(vec2 p,vec2 b){vec2 q=abs(p)-b+b.y;return length(max(q,0.))+min(max(q.x,q.y),0.)-b.y;}',
+ 'vec2 nr(vec2 p,vec2 b){return normalize(vec2(max(abs(p.x)-b.x+b.y,0.)*sign(p.x),p.y)+vec2(0.,.0001));}',
+ 'float cur(float d){float k=clamp(1.+d/16.,0.,1.);return 1.-sqrt(1.-.98*k*k);}',
+ 'float lab(vec2 q){vec2 u=vec2((q.x+off)/len,q.y/92.+.5);return texture2D(t,u).a*step(0.,u.x)*step(u.x,1.)*step(abs(q.y),46.);}',
+ 'void main(){vec2 p=(gl_FragCoord.xy/dpr-res*.5)*vec2(1.,-1.);',
+ 'float d=sd(p,P),D=sd(p,B),a=1.-smoothstep(-.7,.7,d),b=1.-smoothstep(-.7,.7,D);',
+ 'float tt=clamp(open,0.,1.);vec2 n=nr(p,P),m=nr(p,B);',
+ /* idle Claude bend: whole curved edge, normal-based */
+ 'vec2 oc=D<0.?m*cur(D)*12.*bend:vec2(0.);', /* v230 idle: outer edge only */
+ /* held v221 bend: sideways only, sampled p-o (hence negative) */
+ 'float y=min(abs(p.y),P.y);float toSide=P.x-P.y+sqrt(max(P.y*P.y-y*y,0.))-abs(p.x);',
+ 'float e=clamp(1.-toSide/20.,0.,1.)*a;vec2 ov=vec2(-sign(p.x)*e*e*10.*bend,0.);',
+ 'vec2 o=mix(oc,ov,tt);float fr=mix(.22,.35,tt); /* v224 held rainbow weaker, edge only */',
+ 'vec3 c=vec3(lab(p+o*(1.+fr)),lab(p+o),lab(p+o*(1.-fr)));',
+ 'float sideV=.75*(1.-smoothstep(B.x-28.,B.x-4.,abs(p.x)));',
+ 'c*=mix(b,mix(sideV,1.,a),tt);',
+ 'vec4 col=vec4(c,max(c.r,max(c.g,c.b)));',
+ 'float fa=0.;col=col+vec4(fa)*(1.-col.a);', /* v239 no constant fill */
+ /* v221 held outer-rim bend/fringe overlay */
+ 'float orim=smoothstep(-8.,-1.5,D)*(1.-smoothstep(-1.5,.7,D));',
+ 'vec2 oo=m*orim*8.*.9*bend;',
+ 'vec3 och=vec3(lab(p-oo*1.35),lab(p-oo),lab(p-oo*.65));',
+ 'float oa=max(max(och.r,och.g),och.b)*orim*tt;',
+ 'col=vec4(mix(col.rgb,och,oa),max(col.a,oa));',
+ 'gl_FragColor=col;}'].join('\n');
+ var U={};
+ function setup(){
+  var pr=gl.createProgram();
+  [[gl.VERTEX_SHADER,'attribute vec2 v;void main(){gl_Position=vec4(v,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]].forEach(function(s){
+   var h=gl.createShader(s[0]);gl.shaderSource(h,s[1]);gl.compileShader(h);gl.attachShader(pr,h);});
+  gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return false;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  ['res','P','B','dpr','off','len','open','bend'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k);});
+  var c=document.createElement('canvas');c.width=Math.round(N*S*dpr);c.height=cv.height;
+  var x=c.getContext('2d');x.scale(dpr,dpr);
+  x.strokeStyle=x.fillStyle='#fff';x.lineCap=x.lineJoin='round';x.lineWidth=1.8;x.textAlign='center';x.font='600 11px -apple-system,sans-serif';
+  names.forEach(function(s,i){x.save();x.translate(i*S+S/2-12,H/2-19);x.stroke(new Path2D(icons[i]));x.restore();x.fillText(s,i*S+S/2,H/2+18);});
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(function(k){gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);});
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  return true;
+ }
+ if(!setup())return; /* old fallback slider runs */
+ var input=el('input','gs-input');input.removeAttribute('aria-hidden');
+ input.type='range';input.min=0;input.max=N-1;input.value=active;input.setAttribute('aria-label','Section');input.setAttribute('aria-valuetext',names[active]);
+ nav.append(bar,pill,cv,input);nav.classList.add('webgl');nav.dataset.webgl='1';
+ var lens=null;try{lens=window.gsIdleLens(nav,cv,S);}catch(e){} /* v229 */
+ var pos=active,v=0,target=active,open=0,vo=0,want=0,drag=null,raf=0,last=0,timer=null,navTimer=null;
+ function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}} /* v221 haptic */
+ function blackBehind(){ /* v241: full expanded slider over only black (no widget edge, no colour/text) */
+  if(innerWidth<=768)return false;
+  var r=nav.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var cards=document.querySelectorAll('.card');
+  for(var i=0;i<cards.length;i++){var c=cards[i].getBoundingClientRect();
+   if(c.width&&c.left<cx+W/2&&c.right>cx-W/2&&c.top<cy+40&&c.bottom>cy-40)return false;}
+  return lens&&lens.black?lens.black(W/2,40):true;
+ }
+ function updateOutline(){
+  nav.classList.toggle('black-held',innerWidth>768&&!hc.matches&&(!!drag||want>0)&&blackBehind());
+ }
+ addEventListener('scroll',function(){if(drag||want>0)updateOutline();},{passive:true}); /* v241 fade as widgets pass under */
+ function draw(){
+  var st=Math.min(.2,Math.abs(v)*.045),bw=S+(W-S)*open,bh=80-12*open; /* v221 stretch */
+  var pw=(S-12)*(1+.28*open)*(1+st),ph=(68+12*open)*(1-st*.45);
+  bar.style.width=bw+'px';bar.style.height=bh+'px';pill.style.width=pw+'px';pill.style.height=ph+'px';
+  var t=Math.max(0,Math.min(1,open));
+  function mx(a2,b2){return a2+(b2-a2)*t;}
+  pill.style.visibility=hc.matches?'visible':'hidden'; /* v239: no inner layer ever (contrast only) */
+  if(hc.matches){bar.style.backdropFilter=bar.style.webkitBackdropFilter='';pill.style.backdropFilter=pill.style.webkitBackdropFilter='';}
+  else{ /* v239: zero blur/frost/grade both states; lens canvas is the glass */
+   bar.style.backdropFilter=bar.style.webkitBackdropFilter='none';
+   pill.style.backdropFilter=pill.style.webkitBackdropFilter='none';
+  }
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.uniform2f(U.res,W,H);gl.uniform2f(U.P,pw/2,ph/2);gl.uniform2f(U.B,bw/2,bh/2);
+  gl.uniform1f(U.dpr,cv.width/W);gl.uniform1f(U.off,(pos+.5)*S);gl.uniform1f(U.len,N*S);
+  gl.uniform1f(U.open,t);gl.uniform1f(U.bend,hc.matches?0:1);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  if(lens)lens.sync(t,hc.matches,bw/2,bh/2); /* v229 */
+  updateOutline(); /* v241 */
+ }
+ function frame(now){ /* v221 spring/substep/busy */
+  var dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;
+  var steps=Math.max(1,Math.ceil(dt/.016)),h=dt/steps;
+  for(var s=0;s<steps;s++){
+   if(drag)v*=Math.pow(.88,h*60);
+   else{v+=((target-pos)*210-v*25)*h;pos+=v*h;}
+   vo+=((want-open)*47-vo*10.3)*h;open+=vo*h;
+  }
+  if(calm.matches&&innerWidth<=768){if(!drag)pos=target;open=want;v=vo=0;} /* v240 desktop: phone spring, no reduced-motion pop */
+  var busy=drag||Math.abs(target-pos)>.001||Math.abs(v)>.01||
+           Math.abs(want-open)>.001||Math.abs(vo)>.01;
+  if(!busy){pos=target;open=want;v=vo=0;}
+  nav.classList.toggle('held',open>.5||!!drag);
+  draw();raf=busy?requestAnimationFrame(frame):0;
+ }
+ function wake(){if(!raf){last=performance.now();raf=requestAnimationFrame(frame);}}
+ function go(i){ /* v221 */
+  i=Math.max(0,Math.min(N-1,i));var changed=i!==target;target=i;
+  clearTimeout(timer);
+  want=i!==active?1:0;if(!want&&vo>0)vo=0;
+  input.value=i;input.setAttribute('aria-valuetext',names[i]);
+  if(changed&&i!==active){clearTimeout(navTimer);navTimer=setTimeout(function(){location.href=links[i].href;},560);}
+  wake();
+ }
+ function mid(){var r=nav.getBoundingClientRect();return r.left+r.width/2;}
+ nav.addEventListener('pointerdown',function(e){
+  if(!e.isPrimary||(open<.5&&Math.abs(e.clientX-mid())>S/2))return;
+  e.preventDefault();try{nav.setPointerCapture(e.pointerId);}catch(err){}
+  clearTimeout(timer);clearTimeout(navTimer);
+  drag={id:e.pointerId,x:e.clientX,pos:pos,t:e.timeStamp,moved:false,near:Math.round(pos)};
+  v=0;want=1;wake();
+ });
+ nav.addEventListener('pointermove',function(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  var dx=e.clientX-drag.x;if(Math.abs(dx)>6)drag.moved=true;
+  var n=drag.pos-dx/S;if(n<0)n*=.3;if(n>N-1)n=N-1+(n-N+1)*.3;
+  v=Math.max(-12,Math.min(12,(n-pos)/(Math.max(8,e.timeStamp-drag.t)/1000)));pos=n;drag.t=e.timeStamp;
+  var near=Math.max(0,Math.min(N-1,Math.round(pos)));
+  if(near!==drag.near){drag.near=near;tick();}
+  wake();
+ });
+ function end(e){ /* v221 release/cancel */
+  if(!drag||e.pointerId!==drag.id)return;var d=drag;drag=null;
+  if(e.type==='pointerup'&&!d.moved)go(Math.round(d.pos)+Math.round((e.clientX-mid())/S));
+  else{tick();go(Math.round(pos+(e.timeStamp-d.t<80?v*.12:0)));}
+ }
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(t){nav.addEventListener(t,end);});
+ input.addEventListener('input',function(){go(+input.value);});
+ var wheelLock=0; /* v236 desktop: wheel/arrows, same spring+nav as phone drag */
+ nav.addEventListener('wheel',function(e){if(innerWidth<=768)return;e.preventDefault();
+  var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();
+  if(Math.abs(d)<4||now-wheelLock<450)return;wheelLock=now;go(Math.round(pos)+(d>0?1:-1));},{passive:false});
+ nav.addEventListener('keydown',function(e){if(innerWidth<=768)return;
+  if(e.key==='ArrowRight')go(Math.round(pos)+1);if(e.key==='ArrowLeft')go(Math.round(pos)-1);});
+ cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});
+ cv.addEventListener('webglcontextrestored',function(){if(setup())draw();});
+ if(hc.addEventListener)hc.addEventListener('change',draw);
+ addEventListener('pageshow',function(e){if(e.persisted){pos=target=active;open=want=v=vo=0;input.value=active;draw();}});
+ var w0=innerWidth,rz=null;
+ addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(Math.min(340,innerWidth-32)!==W)location.reload();},250);}); /* v236 */
+ if(/[?&]lgdemo/.test(location.search)){
+  var bg=el('div','gs-demo');bg.style.cssText='position:fixed;left:0;right:0;'+(innerWidth>768?'top:0;':'bottom:0;')+'height:170px;pointer-events:none;z-index:'+getComputedStyle(nav).zIndex+';background:repeating-linear-gradient(115deg,#ff375f 0 40px,#ff9f0a 40px 80px,#30d158 80px 120px,#0a84ff 120px 160px)';
+  nav.before(bg);
+ }
+ go(active);want=0;open=0;draw();
+})();
+</script>
+<script>
+/* v165 bottom section slider: drag/wheel scrolls sections under
+   fixed center lens; release snaps to nearest and navigates.
+   Tap a side section to jump. Haptic tick per crossing/snap
+   (Android/Chrome; iOS Safari blocks web vibration). */
+(function(){
+  var nav=document.querySelector(".secnav"); if(!nav||nav.dataset.webgl) return; /* v215 WebGL phone slider active */
+  var track=nav.querySelector(".sec-track"),
+      links=[].slice.call(track.querySelectorAll("a")),
+      active=parseInt(nav.dataset.active||"0",10), N=links.length, pos=active;
+  var tracks=[track]; /* v214 single label track, no duplicate */
+  var trackLinks=[links];
+  if(window.CSS&&CSS.supports&&(CSS.supports("backdrop-filter","url(#lg-chroma)")||CSS.supports("-webkit-backdrop-filter","url(#lg-chroma)"))&&!/Apple/.test(navigator.vendor||"")&&innerWidth<=768)nav.classList.add("lens-ok"); /* v236 */ /* v213: phone uses pre-rendered element-filter refraction, not backdrop */
+  function tick(){try{if(navigator.vibrate)navigator.vibrate(8);}catch(e){}}
+  function slotPx(){return Math.min(340,innerWidth-32)/3;}
+  function render(){
+    tracks.forEach(function(t){t.style.transform="translateX(calc("+(-pos)+" * var(--slot)))";});
+    nav.style.setProperty("--fringe",Math.sin(Math.PI*Math.min(1,Math.abs(pos-Math.round(pos)) )).toFixed(3)); /* v212 fringe only mid-crossing */
+    links.forEach(function(a,i){
+      var d=Math.abs(i-pos), t=Math.max(0,1-d);
+      trackLinks.forEach(function(list){
+        list[i].style.opacity=(0.55+0.45*t).toFixed(3);
+        list[i].style.color=t>0.6?"#fff":"rgba(255,255,255,.55)";});
+      if(i===active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+    });
+  }
+  var anim=null;
+  function snapTo(target,navigate){
+    target=Math.max(0,Math.min(N-1,Math.round(target)));
+    cancelAnimationFrame(anim);
+    var from=pos,start=performance.now(),dur=340;
+    (function step(now){
+      var k=Math.min(1,(now-start)/dur), e=1-Math.pow(1-k,3);
+      pos=from+(target-from)*e; render();
+      if(k<1) anim=requestAnimationFrame(step);
+      else if(navigate&&target!==active) setTimeout(function(){location.href=links[target].href;},140);
+    })(start);
+    return target;
+  }
+  render(); addEventListener("resize",render);
+  var down=null;
+  nav.addEventListener("pointerdown",function(e){
+    var r0=nav.getBoundingClientRect();
+    if(!nav.classList.contains("held")&&Math.abs(e.clientX-(r0.left+r0.width/2))>slotPx()/2)return; /* v183 idle hit area = single section */
+    nav.setPointerCapture(e.pointerId); cancelAnimationFrame(anim);
+    down={x:e.clientX,pos:pos,near:Math.round(pos),moved:false};
+    nav.classList.add("held");nav.classList.add("is-dragging"); /* v214 */
+  });
+  nav.addEventListener("pointermove",function(e){
+    if(!down) return;
+    var dx=e.clientX-down.x;
+    if(Math.abs(dx)>4) down.moved=true;
+    var slot=slotPx(), raw=down.pos-dx/slot;
+    pos=raw<0?raw*0.35:(raw>N-1?(N-1)+(raw-(N-1))*0.35:raw);
+    render();
+    var near=Math.max(0,Math.min(N-1,Math.round(pos)));
+    if(near!==down.near){down.near=near;tick();}
+  });
+  function up(e){
+    if(!down) return;
+    var wasMoved=down.moved; down=null; nav.classList.remove("held");nav.classList.remove("is-dragging");
+    if(wasMoved){tick();snapTo(pos,true);}
+    else{
+      var r=nav.getBoundingClientRect(), slot=slotPx();
+      var idx=Math.round(pos+(e.clientX-r.left-r.width/2)/slot);
+      idx=Math.max(0,Math.min(N-1,idx));
+      if(idx!==active){tick();snapTo(idx,true);}
+    }
+  }
+  nav.addEventListener("pointerup",up);
+  nav.addEventListener("pointercancel",function(){down=null;nav.classList.remove("held");nav.classList.remove("is-dragging");snapTo(active,false);});
+  var wheelTimer=null;
+  nav.addEventListener("wheel",function(e){
+    e.preventDefault(); cancelAnimationFrame(anim); nav.classList.add("held");
+    var slot=slotPx(), raw=pos+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/slot;
+    var before=Math.round(pos);
+    pos=Math.max(-0.35,Math.min(N-1+0.35,raw)); render();
+    if(Math.round(pos)!==before) tick();
+    clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(function(){nav.classList.remove("held");nav.classList.remove("is-dragging");tick();snapTo(pos,true);},160);
+  },{passive:false});
+  nav.tabIndex=0;
+  nav.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"){tick();snapTo(Math.round(pos)+1,true);}
+    if(e.key==="ArrowLeft"){tick();snapTo(Math.round(pos)-1,true);}
+  });
+})();
+</script>
+
+<style>.card{font-variant-numeric:tabular-nums}.bar i,.hrow .track i{transition:width 1.4s cubic-bezier(.25,.46,.45,.94)}</style>
+<!-- v236: desktop dg idle glass removed; desktop uses exact iPhone WebGL slider above -->
+<script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/Daily-Journal-App/sw.js").catch(function(){});});}</script>
+
+<script>
+/* v195 boot animation (detail pages): hero/stat/history numbers
+   count up, bars + history tracks fill — ~1s ease-out, matching
+   the homescreen. Denominators stay; reduced motion: static. */
+(function bootDetail() {
+  /* v238: 2.5s easeOutQuad, start after first paint, no reduced gate */
+  var DUR = 2500, EASE = "cubic-bezier(.25,.46,.45,.94)", anims = [], bootT = null;
+  requestAnimationFrame(function(){requestAnimationFrame(function(t){bootT=t+120;
+    anims.forEach(function(a){a.play();});});});
+  document.querySelectorAll(".bar i, .hrow .track i")
+    .forEach(function (el, i) {
+      var final = el.style.width;
+      if (!final || parseFloat(final) === 0) return;
+      var a = el.animate([{ width: "0%" }, { width: final }],
+        { duration: DUR, delay: Math.min(i, 14) * 40,
+          easing: EASE, fill: "backwards" });
+      a.pause(); a.currentTime = 0; anims.push(a);
+    });
+  var NUM = /-?\d[\d,]*(?:\.\d+)?/g, jobs = [], seen = new Set();
+  document.querySelectorAll(".hero, .stat, .hrow, .sub")
+    .forEach(function (el) {
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      var node;
+      while ((node = walker.nextNode())) {
+        if (seen.has(node)) continue; seen.add(node);
+        if (node.parentElement.closest(".quote,.by,.label,.when")) continue;
+        var text = node.nodeValue, parts = [], last = 0, m, has = false;
+        NUM.lastIndex = 0;
+        while ((m = NUM.exec(text))) {
+          var before = text.slice(Math.max(0, m.index - 4), m.index);
+          var raw = m[0].replace(/,/g, ""), value = parseFloat(raw);
+          if (!value) continue;
+          parts.push(text.slice(last, m.index));
+          parts.push({ value: value,
+            decimals: (raw.split(".")[1] || "").length,
+            commas: m[0].includes(",") });
+          last = m.index + m[0].length; has = true;
+        }
+        if (!has) continue;
+        parts.push(text.slice(last));
+        jobs.push({ node: node, parts: parts, last: text });
+      }
+    });
+  function render(job, e) {
+    return job.parts.map(function (p) {
+      if (typeof p === "string") return p;
+      var v = p.value * e;
+      return p.commas
+        ? v.toLocaleString("en-US",
+            { minimumFractionDigits: p.decimals,
+              maximumFractionDigits: p.decimals })
+        : v.toFixed(p.decimals);
+    }).join("");
+  }
+  jobs.forEach(function (job) {
+    job.last = render(job, 0); job.node.nodeValue = job.last;
+  });
+  (function tick(t) {
+    if (bootT === null) { requestAnimationFrame(tick); return; }
+    var start = bootT, active = false;
+    jobs.forEach(function (job) {
+      if (job.done) return;
+      if (!job.node.isConnected || job.node.nodeValue !== job.last) {
+        job.done = true; return;
+      }
+      var k = Math.min(1, Math.max(0, (t - start) / DUR));
+      job.last = render(job, k*(2-k));
+      job.node.nodeValue = job.last;
+      if (k < 1) active = true; else job.done = true;
+    });
+    if (active) requestAnimationFrame(tick);
+  })(performance.now());
+})();
+</script>
+</body>
+</html>

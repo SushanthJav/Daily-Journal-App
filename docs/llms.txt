@@ -1,0 +1,14 @@
+# today (demo)
+
+> today is a personal homescreen for daily journaling and everyday wellbeing: water, books, workout, activity, food and mood, each as its own widget. This is a public demo with fake data only; nothing can be saved and no real journal data is present.
+
+## Pages
+
+- [Home](/Daily-Journal-App/): homescreen widgets (demo data).
+- [Journal](/Daily-Journal-App/journal/): demo journal entries.
+- [Water](/Daily-Journal-App/water/): water tracking demo.
+- [Books](/Daily-Journal-App/books/): reading demo.
+- [Workout](/Daily-Journal-App/body/): workout demo.
+- [Food](/Daily-Journal-App/food/): food demo.
+- [Mood](/Daily-Journal-App/mood/): mood demo.
+- [Settings](/Daily-Journal-App/settings/): settings demo (read-only).

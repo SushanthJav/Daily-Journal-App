@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# today public demo: fake data only, read-only.
