@@ -737,8 +737,8 @@
    rim-only shader. Centre stays real backdrop. Held: hidden and never drawn. */
 window.GS_IDLE={barBlur:0,barSat:2,barBright:1.16,contrast:1.05,
  mag:.18,bend:14,curve:4,vBend:.2,fringe:.22,vFringe:.16,spec:.6,speed:28};
-window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0 (no specular); phone omits -> GS_IDLE.spec */
- var G=window.GS_IDLE,PAD=28,W=Math.ceil(S)+PAD*2,H=80+PAD*2,dpr=Math.min(3,devicePixelRatio||1);
+window.gsIdleLens=function(nav,before,S,overrides){ /* v235: desktop passes neutral grade overrides; phone omits -> GS_IDLE */
+ var G=Object.assign({},window.GS_IDLE,overrides||{}),PAD=28,W=Math.ceil(S)+PAD*2,H=80+PAD*2,dpr=Math.min(3,devicePixelRatio||1);
  var out=document.createElement('canvas'),src=document.createElement('canvas'),x=src.getContext('2d');
  out.className='gs-idle';out.setAttribute('aria-hidden','true');
  out.width=Math.round(W*dpr);out.height=Math.round(H*dpr);src.width=Math.round(W*dpr*1.25);src.height=Math.round(H*dpr*1.25);
@@ -920,7 +920,7 @@ window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0
    gl.viewport(0,0,out.width,out.height);
    gl.uniform2f(U.res,W,H);gl.uniform2f(U.B,bx,by);
    gl.uniform3f(U.g1,G.barSat,G.barBright,G.contrast);
-   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,specOverride===undefined?G.spec:specOverride);
+   gl.uniform1f(U.dpr,out.width/W);gl.uniform1f(U.mag,G.mag*k);gl.uniform1f(U.curve,G.curve);gl.uniform1f(U.spec,G.spec);
    gl.uniform1f(U.bend,G.bend*k*(1+G.vBend*vel));gl.uniform1f(U.fr,G.fringe+G.vFringe*vel);
    gl.drawArrays(gl.TRIANGLES,0,3);
   }catch(e){dead=true;out.style.display='none';if(window.console)console.warn('idle lens off:',e);}
@@ -1202,13 +1202,15 @@ window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0
 /* v233 DESKTOP idle glass (>768px): v232 phone lens on the top slider.
    Idle = one clear pill; held/sliding keeps its existing look.
    v234: specular deleted (constant red top arc over black) — idle
-   colour only from background passing behind while scrolling. */
+   colour only from background passing behind while scrolling.
+   v235: colour-accurate neutral grade (sat 1, bright 1, spec 0,
+   bend 11, fringe .12, no shadow) merged from Claude's v234. */
 @media (min-width:769px){
  .secnav .dg-lens{position:absolute;z-index:0;left:50%;top:-20px;height:120px;transform:translateX(-50%);
   pointer-events:none;transition:opacity .3s ease,visibility .3s}
  .secnav.dg.held .dg-lens{opacity:0;visibility:hidden}
  .secnav.dg .dg-shadow{position:absolute;left:50%;top:0;height:80px;width:var(--slot);transform:translateX(-50%);
-  border-radius:40px;box-shadow:0 8px 28px rgba(0,0,0,.3);pointer-events:none;transition:opacity .3s ease}
+  border-radius:40px;box-shadow:none;pointer-events:none;transition:opacity .3s ease}
  .secnav.dg.held .dg-shadow{opacity:0}
  /* old idle shell and inner pill: invisible at idle, fade back in when held */
  .secnav.dg .sec-bg{opacity:0;transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring),opacity .3s ease}
@@ -1233,8 +1235,9 @@ window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0
 (function(){
  var nav=document.querySelector('.secnav'),mq=matchMedia('(min-width:769px)');
  if(!nav||nav.dataset.webgl||!mq.matches)return;
- /* TUNING (v232 values) */
- var T={mag:.18,bend:14,curve:4,fringe:.22,vFringe:.16,vBend:.2,speed:28,sat:2,bright:1.16,contrast:1.05}; /* v234: no spec — colour only from background */
+ /* TUNING. sat 1, bright 1, spec 0 = exact background colour (v235).
+    Keep bend*(1+fringe) under 14: pill is 14px from top of window. */
+ var T={mag:.18,bend:11,curve:4,fringe:.12,vFringe:.08,vBend:.1,speed:28,sat:1,bright:1,spec:0};
  var S=340/3,P=20,W=Math.ceil(S)+P*2,H=80+P*2,SC=48,NS='http://www.w3.org/2000/svg';
  var shadow=document.createElement('div');shadow.className='dg-shadow';shadow.setAttribute('aria-hidden','true');
  var before=nav.querySelector('.sec-view');
@@ -1242,9 +1245,9 @@ window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0
  var live=!!window.chrome&&/Chrome\//.test(navigator.userAgent)&&CSS.supports('backdrop-filter','url(#a)');
  nav.classList.add('dg');
 
- if(!live){ /* Safari / Firefox: reuse the v232 lens untouched */
-  var copy=null;try{copy=window.gsIdleLens(nav,before,S,0);}catch(e){} /* v234 desktop: specular off */
-  if(!copy){var f=document.createElement('div');f.className='dg-lens';f.style.cssText='top:0;height:80px;width:'+S+'px;border-radius:40px;-webkit-backdrop-filter:saturate(2) brightness(1.16);backdrop-filter:saturate(2) brightness(1.16)';nav.insertBefore(f,before);nav.insertBefore(shadow,before);return;}
+ if(!live){ /* Safari / Firefox: v232 repaint lens, neutral grade via overrides (GS_IDLE/phone untouched) */
+  var copy=null;try{copy=window.gsIdleLens(nav,before,S,{mag:T.mag,bend:T.bend,fringe:T.fringe,vFringe:T.vFringe,vBend:T.vBend,spec:T.spec,barSat:T.sat,barBright:T.bright,contrast:1});}catch(e){}
+  if(!copy){var f=document.createElement('div');f.className='dg-lens';f.style.cssText='top:0;height:80px;width:'+S+'px;border-radius:40px;';nav.insertBefore(f,before);nav.insertBefore(shadow,before);return;}
   var sync=function(){copy.sync(nav.classList.contains('held')?1:0,matchMedia('(prefers-contrast:more)').matches,S/2,40);};
   new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
   addEventListener('load',function(){setTimeout(sync,2000);});nav.insertBefore(shadow,before);sync();return;
@@ -1273,15 +1276,18 @@ window.gsIdleLens=function(nav,before,S,specOverride){ /* v234: desktop passes 0
  function disp(m,res){return '<feDisplacementMap in="SourceGraphic" in2="'+m+'" scale="'+SC+'" xChannelSelector="R" yChannelSelector="G" result="'+res+'"/>';}
  function only(i,inp,res){var m=[0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,1,0];m[i*6]=1;return '<feColorMatrix in="'+inp+'" values="'+m.join(' ')+'" result="'+res+'"/>';}
  function add(a,b,res){return '<feComposite in="'+a+'" in2="'+b+'" operator="arithmetic" k2="1" k3="1" result="'+res+'"/>';}
- var lin='type="linear" slope="'+T.bright*T.contrast+'" intercept="'+(.5-.5*T.contrast)+'"';
  var svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');
  svg.setAttribute('aria-hidden','true');svg.style.position='absolute';
  svg.innerHTML='<filter id="dg-f" x="0" y="0" width="'+W+'" height="'+H+'" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'+
   img(lens(1),'mr')+img(lens(0),'mg')+img(lens(-1),'mb')+
   disp('mr','dr')+disp('mg','dg')+disp('mb','db')+only(0,'dr','r')+only(1,'dg','g')+only(2,'db','b')+
-  add('r','g','rg')+add('rg','b','rgb')+
-  '<feColorMatrix in="rgb" type="saturate" values="'+T.sat+'"/>'+
-  '<feComponentTransfer><feFuncR '+lin+'/><feFuncG '+lin+'/><feFuncB '+lin+'/></feComponentTransfer></filter>';
+  add('r','g','rg')+add('rg','b','out')+grade()+'</filter>';
+ function grade(){ /* v235: nothing added at neutral sat 1 / bright 1; no specular stage (v234) */
+  var g='',last='out',l='type="linear" slope="'+T.bright+'"';
+  if(T.sat!==1){g+='<feColorMatrix in="'+last+'" type="saturate" values="'+T.sat+'" result="sa"/>';last='sa';}
+  if(T.bright!==1)g+='<feComponentTransfer in="'+last+'"><feFuncR '+l+'/><feFuncG '+l+'/><feFuncB '+l+'/></feComponentTransfer>';
+  return g;
+ }
  document.body.appendChild(svg);
 
  var el=document.createElement('div');el.className='dg-lens';el.setAttribute('aria-hidden','true');
