@@ -3186,6 +3186,114 @@ window.gsIdleLens=function(nav,before,S){
   });
 })();
 </script>
+<style>
+@property --dg-a{syntax:"<number>";inherits:false;initial-value:0}
+/* v233 DESKTOP idle glass (>768px): v232 phone lens on the top slider.
+   Idle = one clear pill; held/sliding keeps its existing look. */
+@media (min-width:769px){
+ .secnav .dg-lens{position:absolute;z-index:0;left:50%;top:-20px;height:120px;transform:translateX(-50%);
+  pointer-events:none;transition:opacity .3s ease,visibility .3s}
+ .secnav.dg.held .dg-lens{opacity:0;visibility:hidden}
+ .secnav.dg .dg-shadow{position:absolute;left:50%;top:0;height:80px;width:var(--slot);transform:translateX(-50%);
+  border-radius:40px;box-shadow:0 8px 28px rgba(0,0,0,.3);pointer-events:none;transition:opacity .3s ease}
+ .secnav.dg.held .dg-shadow{opacity:0}
+ /* old idle shell and inner pill: invisible at idle, fade back in when held */
+ .secnav.dg .sec-bg{opacity:0;transition:transform var(--sec-dur) var(--sec-spring),border-radius var(--sec-dur) var(--sec-spring),opacity .3s ease}
+ .secnav.dg.held .sec-bg{opacity:1}
+ .secnav.dg .sec-lens,.secnav.dg.held .sec-lens{--dg-a:0;transition:transform var(--sec-dur) var(--sec-spring),box-shadow var(--sec-dur) var(--sec-spring),--dg-a .3s ease;
+  background:linear-gradient(180deg,rgba(255,255,255,calc(.13*var(--dg-a))),rgba(255,255,255,calc(.06*var(--dg-a))))}
+ .secnav.dg.held .sec-lens{--dg-a:1}
+ .secnav.dg:not(.held) .sec-lens{box-shadow:none}
+ /* Safari/Firefox: v232 repaint canvas */
+ .secnav.dg canvas.gs-idle{position:absolute;z-index:0;left:50%;top:50%;transform:translate(-50%,-50%);
+  pointer-events:none;transition:opacity .3s ease,visibility .3s}
+}
+@media (min-width:769px) and (prefers-contrast:more){
+ .secnav.dg .dg-lens,.secnav.dg canvas.gs-idle{display:none}
+ .secnav.dg:not(.held) .dg-shadow{background:#000;border:2px solid #fff;box-sizing:border-box}
+}
+@media (min-width:769px) and (prefers-reduced-motion:reduce){
+ .secnav .dg-lens,.secnav.dg .dg-shadow,.secnav.dg .sec-bg,.secnav.dg .sec-lens,.secnav.dg.held .sec-lens,.secnav.dg canvas.gs-idle{transition:none}
+}
+</style>
+<script>
+(function(){
+ var nav=document.querySelector('.secnav'),mq=matchMedia('(min-width:769px)');
+ if(!nav||nav.dataset.webgl||!mq.matches)return;
+ /* TUNING (v232 values) */
+ var T={mag:.18,bend:14,curve:4,fringe:.22,vFringe:.16,vBend:.2,spec:.6,speed:28,sat:2,bright:1.16,contrast:1.05};
+ var S=340/3,P=20,W=Math.ceil(S)+P*2,H=80+P*2,SC=48,NS='http://www.w3.org/2000/svg';
+ var shadow=document.createElement('div');shadow.className='dg-shadow';shadow.setAttribute('aria-hidden','true');
+ var before=nav.querySelector('.sec-view');
+ /* url() backdrop filters parse everywhere but only render in Chromium */
+ var live=!!window.chrome&&/Chrome\//.test(navigator.userAgent)&&CSS.supports('backdrop-filter','url(#a)');
+ nav.classList.add('dg');
+
+ if(!live){ /* Safari / Firefox: reuse the v232 lens untouched */
+  var copy=null;try{copy=window.gsIdleLens(nav,before,S);}catch(e){}
+  if(!copy){var f=document.createElement('div');f.className='dg-lens';f.style.cssText='top:0;height:80px;width:'+S+'px;border-radius:40px;-webkit-backdrop-filter:saturate(2) brightness(1.16);backdrop-filter:saturate(2) brightness(1.16)';nav.insertBefore(f,before);nav.insertBefore(shadow,before);return;}
+  var sync=function(){copy.sync(nav.classList.contains('held')?1:0,matchMedia('(prefers-contrast:more)').matches,S/2,40);};
+  new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
+  addEventListener('load',function(){setTimeout(sync,2000);});nav.insertBefore(shadow,before);sync();return;
+ }
+
+ /* ---- bake the v232 shader into displacement maps ---- */
+ function clamp(v){return Math.max(0,Math.min(1,v));}
+ function map(fn){
+  var c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;
+  var x=c.getContext('2d'),im=x.createImageData(c.width,c.height),d=im.data,bx=S/2,by=40,i=0,px,py;
+  for(py=0;py<c.height;py++)for(px=0;px<c.width;px++,i+=4){
+   var X=(px+.5)/k-W/2,Y=(py+.5)/k-H/2,qx=Math.max(Math.abs(X)-bx+by,0),
+    D=Math.hypot(qx,Y)-by,nx=qx*Math.sign(X),ny=Y+.0001,n=Math.hypot(nx,ny),
+    r=Math.min(1,Math.pow(Math.pow(Math.abs(X)/bx,2.6)+Math.pow(Math.abs(Y)/by,2.6),1/2.6));
+   var v=fn(X,Y,nx/n,ny/n,r,D);d[i]=v[0];d[i+1]=v[1];d[i+2]=v[2];d[i+3]=255;
+  }
+  x.putImageData(im,0,0);return c.toDataURL();
+ }
+ function enc(ox,oy){return[Math.round(127.5+ox/SC*255),Math.round(127.5+oy/SC*255),128];}
+ function lens(ch){return map(function(X,Y,mx,my,r,D){
+  if(D>1)return enc(0,0);
+  var a=-T.mag*(1-r*r),o=T.bend*Math.pow(r,T.curve)*(1+ch*T.fringe*r*r);
+  return enc(X*a+mx*o,Y*a+my*o);});}
+ var specOff=map(function(X,Y,mx,my){return enc(mx*18,my*18);});
+ var specW=map(function(X,Y,mx,my,r,D){
+  var e=clamp((D+3)/2.2),w=Math.pow(Math.abs(mx*-.41+my*-.912),3)*e*e*(3-2*e)*(1-clamp((D+.7)/1.4))*T.spec;
+  w=Math.round(255*w);return[w,w,w];});
+ function img(href,res){return '<feImage href="'+href+'" x="0" y="0" width="'+W+'" height="'+H+'" preserveAspectRatio="none" result="'+res+'"/>';}
+ function disp(m,res){return '<feDisplacementMap in="SourceGraphic" in2="'+m+'" scale="'+SC+'" xChannelSelector="R" yChannelSelector="G" result="'+res+'"/>';}
+ function only(i,inp,res){var m=[0,0,0,0,0, 0,0,0,0,0, 0,0,0,0,0, 0,0,0,1,0];m[i*6]=1;return '<feColorMatrix in="'+inp+'" values="'+m.join(' ')+'" result="'+res+'"/>';}
+ function add(a,b,res){return '<feComposite in="'+a+'" in2="'+b+'" operator="arithmetic" k2="1" k3="1" result="'+res+'"/>';}
+ var lin='type="linear" slope="'+T.bright*T.contrast+'" intercept="'+(.5-.5*T.contrast)+'"';
+ var svg=document.createElementNS(NS,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');
+ svg.setAttribute('aria-hidden','true');svg.style.position='absolute';
+ svg.innerHTML='<filter id="dg-f" x="0" y="0" width="'+W+'" height="'+H+'" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">'+
+  img(lens(1),'mr')+img(lens(0),'mg')+img(lens(-1),'mb')+img(specOff,'so')+img(specW,'sw')+
+  disp('mr','dr')+disp('mg','dg')+disp('mb','db')+only(0,'dr','r')+only(1,'dg','g')+only(2,'db','b')+
+  add('r','g','rg')+add('rg','b','rgb')+
+  '<feColorMatrix in="rgb" type="saturate" values="'+T.sat+'"/>'+
+  '<feComponentTransfer result="graded"><feFuncR '+lin+'/><feFuncG '+lin+'/><feFuncB '+lin+'/></feComponentTransfer>'+
+  disp('so','sd')+'<feComposite in="sd" in2="sw" operator="arithmetic" k1="1" result="s"/>'+add('graded','s','out')+'</filter>';
+ document.body.appendChild(svg);
+
+ var el=document.createElement('div');el.className='dg-lens';el.setAttribute('aria-hidden','true');
+ el.style.width=W+'px';el.style.clipPath='inset('+P+'px '+(W-S)/2+'px round 40px)';
+ nav.insertBefore(el,before);nav.insertBefore(shadow,before); /* shadow after lens, so the lens never bends it */
+ var n=0;function apply(){ /* a fresh id makes Chrome re-read changed scales */
+  svg.firstChild.id='dg-f'+(n^=1);el.style.backdropFilter='url(#dg-f'+n+')';}
+ apply();
+
+ /* scroll reaction: bend and rainbow grow with speed, then settle */
+ var ds=svg.querySelectorAll('feDisplacementMap'),lastY=scrollY,vel=0,raf=0,calm=matchMedia('(prefers-reduced-motion:reduce)');
+ function step(){
+  var move=calm.matches?0:Math.min(1,Math.abs(scrollY-lastY)/T.speed);lastY=scrollY;
+  vel+=(move-vel)*(move>vel?.35:.12);if(vel<.02)vel=0;
+  var s=SC*(1+T.vBend*.5*vel),fr=T.vFringe*.25*vel;
+  ds[0].setAttribute('scale',s*(1+fr));ds[1].setAttribute('scale',s);ds[2].setAttribute('scale',s*(1-fr));
+  apply();raf=vel||move?requestAnimationFrame(step):0;
+ }
+ addEventListener('scroll',function(){if(!raf&&mq.matches&&!nav.classList.contains('held'))raf=requestAnimationFrame(step);},{passive:true});
+})();
+</script>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
 </body>
 </html>
